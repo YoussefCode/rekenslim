@@ -20,20 +20,34 @@ const DomainResultCard: React.FC<DomainResultCardProps> = ({ resultData, submitt
   const details = Array.isArray(raw.details)
     ? raw.details.map((d: any) => {
         if (!d || typeof d !== "object") return d;
+        const isOpen = typeof d.status === "string" && d.status.toUpperCase() === "OPEN";
+        const rawTime = d.time ?? d.tijdSec ?? d.tijd_sec;
+        const parsedTime =
+          typeof rawTime === "number"
+            ? rawTime
+            : rawTime !== undefined && rawTime !== null && rawTime !== "" && !isNaN(Number(rawTime))
+              ? Number(rawTime)
+              : null;
         return {
-          // per-question correctness flag normalization
-          correct: d.correct ?? d.isCorrect ?? (typeof d.status === "string" ? d.status.toLowerCase().startsWith("g") : undefined),
-          // preserve numeric time when provided
-          time: typeof d.time === "number" ? d.time : (d.time ? Number(d.time) : null),
           ...d,
+          // per-question correctness flag normalization
+          correct: isOpen
+            ? undefined
+            : d.correct ?? d.isCorrect ?? (typeof d.status === "string" ? d.status.toLowerCase().startsWith("g") : undefined),
+          // preserve numeric time when provided (exclude unanswered OPEN entries)
+          time: isOpen ? null : parsedTime,
         };
       })
     : [];
 
-  const answeredCount = details.filter((d: any) => d !== null && d !== undefined).length;
+  const answeredCount = details.filter((d: any) => {
+    if (d === null || d === undefined) return false;
+    if (typeof d === "object" && typeof d.status === "string" && d.status.toUpperCase() === "OPEN") return false;
+    return true;
+  }).length;
   const correctCount = details.filter((d: any) => d && d.correct === true).length;
   const incorrectCount = details.filter((d: any) => d && d.correct === false).length;
-  const skippedCount = total ? total - answeredCount : 0;
+  const skippedCount = total ? Math.max(0, Number(total) - answeredCount) : 0;
 
   const hasScoreData = score !== null && total !== null;
 
@@ -45,7 +59,7 @@ const DomainResultCard: React.FC<DomainResultCardProps> = ({ resultData, submitt
     const totalNum = Number(total) || 0;
     const scoreNum = Number(score) || 0;
 
-    const detailsContainCorrectFlag = details.some((d: any) => d && Object.prototype.hasOwnProperty.call(d, "correct"));
+    const detailsContainCorrectFlag = details.some((d: any) => d && typeof d === "object" && d.correct !== undefined);
 
     if (!detailsContainCorrectFlag) {
       // Prefer to use `score` as number of correct answers when details lack flags.
@@ -58,7 +72,7 @@ const DomainResultCard: React.FC<DomainResultCardProps> = ({ resultData, submitt
 
   // Compute average time per question (in seconds) when available in details
   const timeValues = details
-    .map((d: any) => (d && (typeof d.time === "number" || !isNaN(Number(d.time))) ? Number(d.time) : null))
+    .map((d: any) => (d && typeof d === "object" && typeof d.time === "number" && !isNaN(d.time) ? d.time : null))
     .filter((t: number | null) => t !== null) as number[];
   const avgTimeSeconds = timeValues.length > 0 ? Math.round(timeValues.reduce((s, v) => s + v, 0) / timeValues.length) : null;
 
