@@ -102,21 +102,21 @@ const Index = () => {
           className="pointer-events-none absolute -bottom-28 -left-10 h-64 w-64 rounded-full bg-primary-foreground/5 blur-3xl"
         />
 
-        <div className="container relative z-10 mx-auto px-4 py-11 text-center sm:py-12">
+        <div className="container relative z-10 mx-auto px-4 py-5 text-center sm:py-6">
           <span className="inline-flex items-center rounded-full bg-primary-foreground px-3 py-1 text-xs font-semibold text-primary">
             Rekenonderzoek &amp; begeleiding
           </span>
 
-          <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
+          <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
             Rekenslim.nl
           </h1>
-          <p className="mx-auto mt-3 max-w-md text-sm text-primary-foreground/85 sm:text-base">
+          <p className="mx-auto mt-1 max-w-md text-sm text-primary-foreground/85">
             Kies je niveau en start direct.
           </p>
 
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
             <Button
-              size="lg"
+              size="default"
               variant="secondary"
               onClick={() => navigate("/quiz-selection")}
               className="gap-2 shadow-sm transition-transform hover:-translate-y-0.5"
@@ -125,7 +125,7 @@ const Index = () => {
               Start quiz
             </Button>
             <Button
-              size="lg"
+              size="default"
               variant="outline"
               onClick={() => navigate("/dyscalculie-test")}
               className="gap-2 border-primary-foreground/40 bg-transparent text-primary-foreground transition-transform hover:-translate-y-0.5 hover:bg-primary-foreground/10 hover:text-primary-foreground"
@@ -134,7 +134,7 @@ const Index = () => {
               Maak dyscalculie test
             </Button>
             <Button
-              size="lg"
+              size="default"
               variant="outline"
               onClick={() => navigate("/oefenen")}
               className="gap-2 border-primary-foreground/40 bg-transparent text-primary-foreground transition-transform hover:-translate-y-0.5 hover:bg-primary-foreground/10 hover:text-primary-foreground"
@@ -144,7 +144,7 @@ const Index = () => {
             </Button>
             {isStudent && (
               <Button
-                size="lg"
+                size="default"
                 variant="outline"
                 onClick={() => navigate("/mijn-omgeving")}
                 className="gap-2 border-primary-foreground/40 bg-transparent text-primary-foreground transition-transform hover:-translate-y-0.5 hover:bg-primary-foreground/10 hover:text-primary-foreground"
@@ -155,7 +155,7 @@ const Index = () => {
             )}
             {isAdmin && (
               <Button
-                size="lg"
+                size="default"
                 variant="outline"
                 onClick={() => navigate("/admin")}
                 className="gap-2 border-primary-foreground/40 bg-transparent text-primary-foreground transition-transform hover:-translate-y-0.5 hover:bg-primary-foreground/10 hover:text-primary-foreground"
@@ -169,16 +169,16 @@ const Index = () => {
       </section>
 
       {/* Pillars */}
-      <section className="py-12">
+      <section className="py-5">
         <div className="container mx-auto px-4">
-          <div className="mx-auto grid max-w-4xl gap-4 sm:grid-cols-3">
+          <div className="mx-auto grid max-w-4xl gap-3 sm:grid-cols-3">
             {pillars.map(({ icon: Icon, title, text }) => (
               <div
                 key={title}
-                className="rounded-lg border border-border bg-card p-5 text-center shadow-sm transition-all hover:-translate-y-1 hover:shadow-md"
+                className="rounded-lg border border-border bg-card p-3 text-center shadow-sm transition-all hover:-translate-y-1 hover:shadow-md"
               >
-                <div className="mx-auto mb-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-                  <Icon className="h-5 w-5 text-primary" />
+                <div className="mx-auto mb-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary/10">
+                  <Icon className="h-4 w-4 text-primary" />
                 </div>
                 <h2 className="text-sm font-semibold text-foreground">
                   {title}
@@ -193,7 +193,7 @@ const Index = () => {
       </section>
 
       {/* Interactive lesson & practice material */}
-      <section className="pb-14">
+      <section className="pb-10">
         <div className="container mx-auto px-4">
           <div className="mx-auto max-w-4xl">
             <h2 className="text-center text-lg font-semibold text-foreground">
@@ -203,7 +203,7 @@ const Index = () => {
               Kies een domein en bekijk de uitleg of maak direct oefenvragen.
             </p>
 
-            <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
               {domains.map(({ id, title, icon: Icon }) => {
                 const isActive = id === activeDomain;
                 return (
@@ -212,7 +212,7 @@ const Index = () => {
                     type="button"
                     aria-pressed={isActive}
                     onClick={() => setActiveDomain(id)}
-                    className={`flex items-center gap-3 rounded-lg border p-3 text-left transition-all ${
+                    className={`flex items-center gap-2.5 rounded-lg border p-2.5 text-left transition-all ${
                       isActive
                         ? "border-primary bg-primary/10 shadow-sm"
                         : "border-border bg-card hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/5"
@@ -235,7 +235,7 @@ const Index = () => {
               })}
             </div>
 
-            <div className="mt-4 rounded-lg border border-border bg-card p-5 shadow-sm">
+            <div className="mt-3 rounded-lg border border-border bg-card p-4 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-start gap-3">
                   <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
