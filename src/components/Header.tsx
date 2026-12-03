@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import logoBadge from "@/assets/logo-badge.png";
+import logoBrain from "@/assets/logo-brain.png";
 const Header = () => {
   const {
     user,
@@ -13,7 +13,7 @@ const Header = () => {
         <div className="flex items-center justify-between">
           <Link to="/" className="flex items-center space-x-3">
             <img
-              src={logoBadge}
+              src={logoBrain}
               alt="Rekenslim.nl logo"
               width={40}
               height={40}
