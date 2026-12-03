@@ -55,7 +55,7 @@ const Index = () => {
         />
 
         <div className="container relative z-10 mx-auto px-4 py-11 text-center sm:py-12">
-          <span className="inline-flex items-center rounded-full bg-primary-foreground/20 px-3 py-1 text-xs font-medium">
+          <span className="inline-flex items-center rounded-full bg-primary-foreground px-3 py-1 text-xs font-semibold text-primary">
             Rekenonderzoek &amp; begeleiding
           </span>
 
