@@ -24,6 +24,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           class_id: string
           created_at?: string
@@ -59,6 +60,7 @@ export type Database = {
           id: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           class_id: string
           created_at?: string
@@ -90,6 +92,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -117,6 +120,7 @@ export type Database = {
           updated_at: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -146,6 +150,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           answer: string
           created_at?: string
@@ -186,6 +191,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -218,6 +224,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -249,17 +256,18 @@ export type Database = {
           domain: string | null
           id: string
           level: string
-          options: Json
+          options: NonNullable<Json>
           question_text: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           correct_answer: number
           created_at?: string
           domain?: string | null
           id?: string
           level?: string
-          options: Json
+          options: NonNullable<Json>
           question_text: string
           updated_at?: string
         }
@@ -269,7 +277,7 @@ export type Database = {
           domain?: string | null
           id?: string
           level?: string
-          options?: Json
+          options?: NonNullable<Json>
           question_text?: string
           updated_at?: string
         }
@@ -277,7 +285,7 @@ export type Database = {
       }
       quiz_submissions: {
         Row: {
-          answers: Json
+          answers: NonNullable<Json>
           domain_results: Json | null
           email: string
           first_name: string
@@ -291,8 +299,9 @@ export type Database = {
           submitted_at: string
           total_questions: number
         }
+        ComputedFields: never
         Insert: {
-          answers: Json
+          answers: NonNullable<Json>
           domain_results?: Json | null
           email: string
           first_name: string
@@ -307,7 +316,7 @@ export type Database = {
           total_questions: number
         }
         Update: {
-          answers?: Json
+          answers?: NonNullable<Json>
           domain_results?: Json | null
           email?: string
           first_name?: string
@@ -326,21 +335,22 @@ export type Database = {
       student_domain_results: {
         Row: {
           id: string
-          result_data: Json
+          result_data: NonNullable<Json>
           student_domain_id: string
           student_id: string
           submitted_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
-          result_data?: Json
+          result_data?: NonNullable<Json>
           student_domain_id: string
           student_id: string
           submitted_at?: string
         }
         Update: {
           id?: string
-          result_data?: Json
+          result_data?: NonNullable<Json>
           student_domain_id?: string
           student_id?: string
           submitted_at?: string
@@ -366,6 +376,7 @@ export type Database = {
           student_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           class_domain_id?: string | null
           created_at?: string
@@ -406,6 +417,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           content?: string | null
           created_at?: string
@@ -440,17 +452,18 @@ export type Database = {
           created_at: string
           explanation: string | null
           id: string
-          options: Json
+          options: NonNullable<Json>
           question_text: string
           student_domain_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           correct_answer: number
           created_at?: string
           explanation?: string | null
           id?: string
-          options?: Json
+          options?: NonNullable<Json>
           question_text: string
           student_domain_id: string
           updated_at?: string
@@ -460,7 +473,7 @@ export type Database = {
           created_at?: string
           explanation?: string | null
           id?: string
-          options?: Json
+          options?: NonNullable<Json>
           question_text?: string
           student_domain_id?: string
           updated_at?: string
@@ -482,7 +495,7 @@ export type Database = {
     Functions: {
       get_quiz_questions:
         | {
-            Args: never
+            Args: Record<PropertyKey, never>
             Returns: {
               correct_answer: number
               created_at: string
@@ -506,7 +519,7 @@ export type Database = {
             }[]
           }
       get_students_with_last_login: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           email: string
           first_name: string
