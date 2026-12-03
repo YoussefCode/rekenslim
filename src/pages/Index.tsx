@@ -1,25 +1,69 @@
+import { useState } from "react";
 import {
-  ArrowRight,
   BookOpen,
   Brain,
   Calculator,
   ClipboardList,
+  Divide,
   GraduationCap,
   HeartHandshake,
   Mail,
   MapPin,
-  Target
+  Percent,
+  Ruler,
+  Target,
+  TrendingUp
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import Header from "@/components/Header";
 
+const domains = [
+  {
+    id: "getallen",
+    title: "Getallen",
+    description: "Rekenen met hele getallen, kommagetallen en percentages",
+    icon: Calculator
+  },
+  {
+    id: "verhoudingen",
+    title: "Verhoudingen",
+    description: "Verhoudingstabellen, procenten en schaal",
+    icon: TrendingUp
+  },
+  {
+    id: "procenten",
+    title: "Procenten",
+    description: "Percentages omzetten, korting, btw en groei",
+    icon: Percent
+  },
+  {
+    id: "breuken",
+    title: "Breuken",
+    description: "Tellers, noemers, gelijknamig maken en gemengde getallen",
+    icon: Divide
+  },
+  {
+    id: "meten",
+    title: "Meten en meetkunde",
+    description: "Lengte, oppervlakte, inhoud, hoeken, driehoeken en symmetrie",
+    icon: Ruler
+  },
+  {
+    id: "verbanden",
+    title: "Verbanden",
+    description: "Formules, tabellen en grafieken",
+    icon: BookOpen
+  }
+];
+
 const Index = () => {
   const navigate = useNavigate();
   const { user, profile } = useAuth();
   const isStudent = !!user && profile?.role === "student";
   const isAdmin = !!user && profile?.role === "admin";
+  const [activeDomain, setActiveDomain] = useState(domains[0].id);
 
   const pillars = [
     {
@@ -38,6 +82,10 @@ const Index = () => {
       text: "Samen groeien in resultaat en zelfvertrouwen."
     }
   ];
+
+  const current =
+    domains.find((d) => d.id === activeDomain) ?? domains[0];
+  const CurrentIcon = current.icon;
 
   return (
     <div className="min-h-screen bg-background">
@@ -141,16 +189,89 @@ const Index = () => {
               </div>
             ))}
           </div>
+        </div>
+      </section>
 
-          <div className="mx-auto mt-8 flex max-w-4xl justify-center">
-            <Button
-              variant="ghost"
-              onClick={() => navigate("/quiz-selection")}
-              className="gap-2 text-primary hover:bg-primary/10 hover:text-primary"
-            >
-              Bekijk de domeinen
-              <ArrowRight className="h-4 w-4" />
-            </Button>
+      {/* Interactive lesson & practice material */}
+      <section className="pb-14">
+        <div className="container mx-auto px-4">
+          <div className="mx-auto max-w-4xl">
+            <h2 className="text-center text-lg font-semibold text-foreground">
+              Les- en oefenmateriaal
+            </h2>
+            <p className="mx-auto mt-1 max-w-md text-center text-sm text-muted-foreground">
+              Kies een domein en bekijk de uitleg of maak direct oefenvragen.
+            </p>
+
+            <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {domains.map(({ id, title, icon: Icon }) => {
+                const isActive = id === activeDomain;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => setActiveDomain(id)}
+                    className={`flex items-center gap-3 rounded-lg border p-3 text-left transition-all ${
+                      isActive
+                        ? "border-primary bg-primary/10 shadow-sm"
+                        : "border-border bg-card hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/5"
+                    }`}
+                  >
+                    <span
+                      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
+                        isActive
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-primary/10 text-primary"
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    <span className="text-sm font-medium text-foreground">
+                      {title}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-4 rounded-lg border border-border bg-card p-5 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-start gap-3">
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                    <CurrentIcon className="h-5 w-5 text-primary" />
+                  </span>
+                  <div>
+                    <h3 className="text-sm font-semibold text-foreground">
+                      {current.title}
+                    </h3>
+                    <p className="mt-1 max-w-md text-xs leading-relaxed text-muted-foreground">
+                      {current.description}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-2"
+                    onClick={() => navigate(`/oefenen/${current.id}`)}
+                  >
+                    <BookOpen className="h-4 w-4" />
+                    Uitleg bekijken
+                  </Button>
+                  <Button
+                    size="sm"
+                    className="gap-2"
+                    onClick={() => navigate(`/oefenen/${current.id}/vragen`)}
+                  >
+                    <Target className="h-4 w-4" />
+                    Oefenvragen maken
+                  </Button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
