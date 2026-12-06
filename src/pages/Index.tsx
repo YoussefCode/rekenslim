@@ -89,7 +89,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
+      <Header compact />
 
       {/* Hero */}
       <section className="relative overflow-hidden bg-gradient-to-br from-primary to-primary/80 text-primary-foreground">
