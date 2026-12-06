@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { Trash2, Edit, Plus, ArrowLeft, ChevronDown, ChevronUp } from 'lucide-react';
+import { Trash2, Edit, Plus, ArrowLeft, ChevronDown, ChevronUp, Upload, FileText } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -37,6 +37,14 @@ interface PracticeQuestion {
   sort_order: number;
 }
 
+interface PracticeMaterial {
+  id: string;
+  title: string;
+  description: string | null;
+  html_file_url: string | null;
+  sort_order: number;
+}
+
 const AdminPractice = () => {
   const [currentDomain, setCurrentDomain] = useState('getallen');
   const [sets, setSets] = useState<PracticeSet[]>([]);
@@ -58,9 +66,22 @@ const AdminPractice = () => {
   const [questionAnswer, setQuestionAnswer] = useState('');
   const [questionExplanation, setQuestionExplanation] = useState('');
 
+  // Oefenmateriaal: HTML-bestanden met een eigen naam
+  const [materials, setMaterials] = useState<PracticeMaterial[]>([]);
+  const [isMaterialDialogOpen, setIsMaterialDialogOpen] = useState(false);
+  const [editingMaterial, setEditingMaterial] = useState<PracticeMaterial | null>(null);
+  const [materialTitle, setMaterialTitle] = useState('');
+  const [materialDescription, setMaterialDescription] = useState('');
+  const [materialFile, setMaterialFile] = useState<File | null>(null);
+  const [uploadingMaterial, setUploadingMaterial] = useState(false);
+
   useEffect(() => {
     fetchSets();
   }, [currentDomain]);
+
+  useEffect(() => {
+    fetchMaterials();
+  }, []);
 
   const fetchSets = async () => {
     setLoading(true);
@@ -210,6 +231,94 @@ const AdminPractice = () => {
     }
   };
 
+  // Oefenmateriaal CRUD
+  const fetchMaterials = async () => {
+    const { data, error } = await supabase
+      .from('practice_materials')
+      .select('id, title, description, html_file_url, sort_order')
+      .order('sort_order', { ascending: true })
+      .order('created_at', { ascending: true });
+    if (error) return;
+    setMaterials((data as PracticeMaterial[]) || []);
+  };
+
+  const openNewMaterial = () => {
+    setEditingMaterial(null);
+    setMaterialTitle('');
+    setMaterialDescription('');
+    setMaterialFile(null);
+    setIsMaterialDialogOpen(true);
+  };
+
+  const openEditMaterial = (m: PracticeMaterial) => {
+    setEditingMaterial(m);
+    setMaterialTitle(m.title);
+    setMaterialDescription(m.description || '');
+    setMaterialFile(null);
+    setIsMaterialDialogOpen(true);
+  };
+
+  const saveMaterial = async () => {
+    if (!materialTitle.trim()) return;
+    setUploadingMaterial(true);
+    try {
+      let htmlFileUrl: string | null = editingMaterial?.html_file_url || null;
+
+      if (materialFile) {
+        const filePath = `practice/${Date.now()}_${materialFile.name}`;
+        const { error: uploadError } = await supabase.storage
+          .from('student-files')
+          .upload(filePath, materialFile, { contentType: 'text/html', upsert: true });
+        if (uploadError) throw uploadError;
+        const { data: urlData } = supabase.storage
+          .from('student-files')
+          .getPublicUrl(filePath);
+        htmlFileUrl = urlData.publicUrl;
+      }
+
+      if (editingMaterial) {
+        const { error } = await supabase.from('practice_materials').update({
+          title: materialTitle,
+          description: materialDescription || null,
+          html_file_url: htmlFileUrl,
+        }).eq('id', editingMaterial.id);
+        if (error) throw error;
+        toast({ title: 'Oefenmateriaal bijgewerkt' });
+      } else {
+        const { error } = await supabase.from('practice_materials').insert({
+          title: materialTitle,
+          description: materialDescription || null,
+          html_file_url: htmlFileUrl,
+          sort_order: materials.length,
+        });
+        if (error) throw error;
+        toast({ title: 'Oefenmateriaal toegevoegd' });
+      }
+
+      setIsMaterialDialogOpen(false);
+      setMaterialTitle('');
+      setMaterialDescription('');
+      setMaterialFile(null);
+      setEditingMaterial(null);
+      fetchMaterials();
+    } catch {
+      toast({ title: 'Fout bij opslaan oefenmateriaal', variant: 'destructive' });
+    } finally {
+      setUploadingMaterial(false);
+    }
+  };
+
+  const deleteMaterial = async (id: string) => {
+    if (!confirm('Dit oefenmateriaal verwijderen?')) return;
+    const { error } = await supabase.from('practice_materials').delete().eq('id', id);
+    if (error) {
+      toast({ title: 'Fout bij verwijderen', variant: 'destructive' });
+      return;
+    }
+    toast({ title: 'Oefenmateriaal verwijderd' });
+    fetchMaterials();
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary/5 to-secondary/5 p-4">
       <div className="max-w-4xl mx-auto">
@@ -309,6 +418,45 @@ const AdminPractice = () => {
           </Accordion>
         )}
 
+        {/* Oefenmateriaal: HTML-bestanden met eigen naam */}
+        <Card className="mt-8">
+          <CardHeader className="flex flex-row items-center justify-between gap-4">
+            <div>
+              <CardTitle>Oefenmateriaal</CardTitle>
+              <p className="text-sm text-muted-foreground">
+                Upload een HTML-bestand en geef het zelf een naam, bijvoorbeeld "Oefeningen level 1".
+              </p>
+            </div>
+            <Button onClick={openNewMaterial} className="shrink-0">
+              <Plus className="w-4 h-4 mr-2" /> Nieuw oefenmateriaal
+            </Button>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {materials.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Nog geen oefenmateriaal toegevoegd.</p>
+            ) : (
+              materials.map((m) => (
+                <div key={m.id} className="flex items-center gap-3 p-3 bg-background rounded border">
+                  <FileText className="w-4 h-4 text-primary shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium text-sm">{m.title}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {m.html_file_url ? 'HTML-bestand gekoppeld' : 'Nog geen HTML-bestand uploaded'}
+                      {m.description ? ` · ${m.description}` : ''}
+                    </p>
+                  </div>
+                  <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => openEditMaterial(m)}>
+                    <Edit className="w-3 h-3" />
+                  </Button>
+                  <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive" onClick={() => deleteMaterial(m.id)}>
+                    <Trash2 className="w-3 h-3" />
+                  </Button>
+                </div>
+              ))
+            )}
+          </CardContent>
+        </Card>
+
         {/* Set Dialog */}
         <Dialog open={isSetDialogOpen} onOpenChange={setIsSetDialogOpen}>
           <DialogContent>
@@ -349,6 +497,50 @@ const AdminPractice = () => {
                 <Textarea value={questionExplanation} onChange={e => setQuestionExplanation(e.target.value)} placeholder="Stapsgewijze uitleg..." />
               </div>
               <Button onClick={saveQuestion} className="w-full">Opslaan</Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Oefenmateriaal Dialog */}
+        <Dialog open={isMaterialDialogOpen} onOpenChange={setIsMaterialDialogOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{editingMaterial ? 'Oefenmateriaal bewerken' : 'Nieuw oefenmateriaal'}</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div>
+                <Label>Naam van het oefentype</Label>
+                <Input
+                  value={materialTitle}
+                  onChange={e => setMaterialTitle(e.target.value)}
+                  placeholder="bijv. Oefeningen level 1"
+                />
+              </div>
+              <div>
+                <Label>Beschrijving (optioneel)</Label>
+                <Textarea
+                  value={materialDescription}
+                  onChange={e => setMaterialDescription(e.target.value)}
+                  placeholder="Korte beschrijving voor de leerling..."
+                />
+              </div>
+              <div>
+                <Label>HTML-bestand</Label>
+                <Input
+                  type="file"
+                  accept=".html,text/html"
+                  onChange={e => setMaterialFile(e.target.files?.[0] || null)}
+                />
+                {editingMaterial?.html_file_url && (
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Er staat al een bestand. Kies een nieuw bestand om het te vervangen.
+                  </p>
+                )}
+              </div>
+              <Button onClick={saveMaterial} className="w-full" disabled={uploadingMaterial}>
+                <Upload className="w-4 h-4 mr-2" />
+                {uploadingMaterial ? 'Bezig met opslaan...' : 'Opslaan'}
+              </Button>
             </div>
           </DialogContent>
         </Dialog>

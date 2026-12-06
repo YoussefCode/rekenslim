@@ -1,8 +1,16 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
-import { Calculator, BookOpen, TrendingUp, Divide, ArrowLeft, Percent, Ruler } from "lucide-react";
+import { Calculator, BookOpen, TrendingUp, Divide, ArrowLeft, Percent, Ruler, FileText } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { supabase } from "@/integrations/supabase/client";
+
+interface PracticeMaterial {
+  id: string;
+  title: string;
+  description: string | null;
+  html_file_url: string | null;
+}
 
 const domains = [
   {
@@ -51,6 +59,25 @@ const domains = [
 
 const Practice = () => {
   const navigate = useNavigate();
+  const [materials, setMaterials] = useState<PracticeMaterial[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    (async () => {
+      const { data } = await supabase
+        .from("practice_materials")
+        .select("id, title, description, html_file_url")
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: true });
+
+      if (!cancelled) setMaterials((data as PracticeMaterial[]) || []);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary/5 to-secondary/5 p-6">
@@ -82,6 +109,34 @@ const Practice = () => {
             );
           })}
         </div>
+
+        {materials.length > 0 && (
+          <div className="mt-10">
+            <h2 className="text-xl font-bold text-foreground mb-1">Oefenmateriaal</h2>
+            <p className="text-sm text-muted-foreground mb-4">
+              Kies een onderdeel en start direct met de oefeningen.
+            </p>
+            <div className="grid gap-3">
+              {materials.map((m) => (
+                <Card
+                  key={m.id}
+                  className="cursor-pointer hover:shadow-lg transition-shadow"
+                  onClick={() => navigate(`/oefenen/materiaal/${m.id}`)}
+                >
+                  <CardHeader className="flex flex-row items-center gap-4">
+                    <div className="w-14 h-14 rounded-full bg-gradient-to-r from-primary to-primary/80 flex items-center justify-center text-white shrink-0">
+                      <FileText size={28} />
+                    </div>
+                    <div>
+                      <CardTitle className="text-xl">{m.title}</CardTitle>
+                      <CardDescription>{m.description || "Klik om te starten"}</CardDescription>
+                    </div>
+                  </CardHeader>
+                </Card>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="mt-8">
           <Button variant="outline" onClick={() => navigate("/")}>

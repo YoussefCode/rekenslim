@@ -17,6 +17,7 @@ import AdminStudents from "./pages/AdminStudents";
 import AdminStudentsDayOverview from "./pages/AdminStudentsDayOverview";
 import AdminClasses from "./pages/AdminClasses";
 import AdminPractice from "./pages/AdminPractice";
+import PracticeMaterial from "./pages/PracticeMaterial";
 import StudentDashboard from "./pages/StudentDashboard";
 import NotFound from "./pages/NotFound";
 import AuthReset from "./pages/AuthReset";
@@ -42,6 +43,7 @@ const App = () => (
             <Route path="/auth-confirm" element={<AuthConfirm />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="/oefenen" element={<Practice />} />
+            <Route path="/oefenen/materiaal/:id" element={<PracticeMaterial />} />
             <Route path="/oefenen/:domain" element={<PracticeDomain />} />
             <Route path="/oefenen/:domain/vragen" element={<PracticeQuestions />} />
             <Route path="/dyscalculie-test" element={<DyscalculieTest />} />
