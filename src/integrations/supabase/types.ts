@@ -139,6 +139,37 @@ export type Database = {
         }
         Relationships: []
       }
+      practice_materials: {
+        Row: {
+          created_at: string
+          description: string | null
+          html_file_url: string | null
+          id: string
+          sort_order: number
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description?: string | null
+          html_file_url?: string | null
+          id?: string
+          sort_order?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          html_file_url?: string | null
+          id?: string
+          sort_order?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       practice_questions: {
         Row: {
           answer: string
