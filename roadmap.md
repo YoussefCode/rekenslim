@@ -5,4 +5,4 @@
 - [x] Hersenen + plus verwerkt: pictogram in de header + favicon (64px), ongekozen concepten opgeruimd
 - [x] Blauwe balk bovenaan op de homepagina dunner gemaakt (48px)
 - [x] Tabel oefenmateriaal gemaakt: beheerder uploadt HTML en geeft zelf een naam aan het oefentype
-- [ ] Oefenmateriaal end-to-end testen in de preview: uploaden via beheer, openen via oefenen, terugknop
+- [x] Oefenmateriaal end-to-end getest: lijst op oefenen, HTML openen, terugknop, adminlijst
