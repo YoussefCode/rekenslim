@@ -18,7 +18,6 @@ export default {
 			}
 		},
 		extend: {
-			fontFamily: { sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
 			colors: {
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
@@ -56,10 +55,6 @@ export default {
 				success: {
 					DEFAULT: 'hsl(var(--success))',
 					foreground: 'hsl(var(--success-foreground))'
-				},
-				highlight: {
-					DEFAULT: 'hsl(var(--highlight))',
-					foreground: 'hsl(var(--highlight-foreground))'
 				},
 				sidebar: {
 					DEFAULT: 'hsl(var(--sidebar-background))',
