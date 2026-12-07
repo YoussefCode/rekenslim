@@ -232,38 +232,55 @@ const Index = () => {
       </section>
 
       {/* Voor scholen */}
-      <section className="border-t border-border">
-        <div className="container mx-auto px-4 py-10">
-          <div className="grid items-center gap-8 sm:grid-cols-[260px_1fr]">
-            <img
-              src={scholenMug}
-              alt="Mok met potloden en een liniaal op een bureau"
-              width={420}
-              height={315}
-              loading="lazy"
-              className="h-44 w-full object-cover sm:h-52"
-            />
-            <div>
-              <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-                Voor scholen
-              </h2>
-              <p className="mt-2 max-w-lg text-sm text-muted-foreground">
-                Ondersteuning bij rekenproblematiek en leerlingontwikkeling.
+      <section className="border-t border-border bg-secondary/60">
+        <div className="container mx-auto px-4 py-12 sm:py-16">
+          <div className="grid items-stretch gap-0 overflow-hidden border border-border bg-card lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+            <div className="relative min-h-[220px]">
+              <img
+                src={scholenMug}
+                alt="Mok met potloden en een liniaal op een bureau"
+                width={420}
+                height={315}
+                loading="lazy"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+              <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-primary/70 via-primary/10 to-transparent" />
+              <p className="absolute bottom-4 left-5 right-5 text-sm font-medium text-primary-foreground">
+                Basis- en voortgezet onderwijs
               </p>
-              <ul className="mt-5 grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
-                {schoolBullets.map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-start gap-2.5 text-sm text-foreground"
-                  >
-                    <span
-                      aria-hidden
-                      className="mt-2 h-px w-3 shrink-0 bg-primary"
-                    />
-                    {item}
+            </div>
+            <div className="p-6 sm:p-10">
+              <div className="flex items-center gap-3">
+                <span aria-hidden className="h-px w-8 bg-primary" />
+                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+                  Voor scholen
+                </span>
+              </div>
+              <h2 className="mt-3 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                Samen grip op rekenproblematiek
+              </h2>
+              <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground">
+                Ondersteuning bij rekenproblematiek en leerlingontwikkeling, van
+                eerste signaal tot begeleiding in de klas.
+              </p>
+              <ol className="mt-7 grid gap-px bg-border sm:grid-cols-2">
+                {schoolBullets.map((item, i) => (
+                  <li key={item} className="flex items-baseline gap-3 bg-card py-3 pr-4 sm:py-4">
+                    <span className="text-xs font-semibold tabular-nums text-primary">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="text-sm font-medium text-foreground">{item}</span>
                   </li>
                 ))}
-              </ul>
+              </ol>
+              <a
+                href="mailto:info@rekenslim.nl"
+                className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-primary/80"
+              >
+                <Mail className="h-4 w-4" />
+                Neem contact op voor uw school
+                <ArrowRight className="h-4 w-4" />
+              </a>
             </div>
           </div>
         </div>
