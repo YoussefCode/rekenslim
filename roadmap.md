@@ -6,3 +6,5 @@
 - [x] Blauwe balk bovenaan op de homepagina dunner gemaakt (48px)
 - [x] Tabel oefenmateriaal gemaakt: beheerder uploadt HTML en geeft zelf een naam aan het oefentype
 - [x] Oefenmateriaal end-to-end getest: lijst op oefenen, HTML openen, terugknop, adminlijst
+- [x] Voorpagina nagebouwd naar screenshot: foto-banner, vier vakken, "Voor scholen"-blok; zonder mogelijkheden-knop en zonder cijferrij
+- [x] Balk bovenaan wit met donkerblauwe tekst, gecontroleerd op de voorpagina

@@ -1,16 +1,19 @@
 import { useState } from "react";
 import {
+  ArrowRight,
+  BarChart3,
   BookOpen,
-  Brain,
   Calculator,
+  CheckCircle2,
   ClipboardList,
   Divide,
   GraduationCap,
-  HeartHandshake,
+  Laptop,
   Mail,
   MapPin,
   Percent,
   Ruler,
+  Search,
   Target,
   TrendingUp
 } from "lucide-react";
@@ -18,6 +21,8 @@ import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import Header from "@/components/Header";
+import heroClassroom from "@/assets/hero-classroom.jpg";
+import scholenMug from "@/assets/scholen-mug.jpg";
 
 const domains = [
   {
@@ -58,6 +63,40 @@ const domains = [
   }
 ];
 
+const features = [
+  {
+    icon: Search,
+    title: "Rekenonderzoek en screening",
+    text: "Inzicht in rekenvaardigheid en mogelijke dyscalculie.",
+    to: "/dyscalculie-test"
+  },
+  {
+    icon: BarChart3,
+    title: "Analyse en handelingsplan",
+    text: "Duidelijke rapportage en persoonlijk plan."
+  },
+  {
+    icon: Laptop,
+    title: "Begeleiding en monitoring",
+    text: "Oefenen via onze digitale leeromgeving.",
+    to: "/oefenen"
+  },
+  {
+    icon: GraduationCap,
+    title: "Voor scholen",
+    text: "Ondersteuning bij rekenproblematiek."
+  }
+];
+
+const schoolBullets = [
+  "Rekentoetsen en analyses",
+  "Vooronderzoek dyscalculie",
+  "Handelingsplannen",
+  "Leerlingbegeleiding en monitoring"
+];
+
+const audience = ["Voor leerlingen", "Voor ouders", "Voor scholen"];
+
 const Index = () => {
   const navigate = useNavigate();
   const { user, profile } = useAuth();
@@ -65,26 +104,7 @@ const Index = () => {
   const isAdmin = !!user && profile?.role === "admin";
   const [activeDomain, setActiveDomain] = useState(domains[0].id);
 
-  const pillars = [
-    {
-      icon: Brain,
-      title: "Vooronderzoek",
-      text: "Bij dyscalculie of een hardnekkige rekenachterstand."
-    },
-    {
-      icon: ClipboardList,
-      title: "Handelingsplan",
-      text: "Duidelijke doelen en een werkplan op maat."
-    },
-    {
-      icon: HeartHandshake,
-      title: "Begeleiding",
-      text: "Samen groeien in resultaat en zelfvertrouwen."
-    }
-  ];
-
-  const current =
-    domains.find((d) => d.id === activeDomain) ?? domains[0];
+  const current = domains.find((d) => d.id === activeDomain) ?? domains[0];
   const CurrentIcon = current.icon;
 
   return (
@@ -92,102 +112,159 @@ const Index = () => {
       <Header compact />
 
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-primary to-primary/80 text-primary-foreground">
-        <div
+      <section className="relative overflow-hidden">
+        <img
+          src={heroClassroom}
+          alt=""
           aria-hidden
-          className="pointer-events-none absolute -top-24 -right-16 h-64 w-64 rounded-full bg-primary-foreground/10 blur-3xl"
+          className="absolute inset-0 h-full w-full object-cover"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute -bottom-28 -left-10 h-64 w-64 rounded-full bg-primary-foreground/5 blur-3xl"
+          className="absolute inset-0 bg-gradient-to-br from-primary/95 via-primary/85 to-primary/65"
         />
 
-        <div className="container relative z-10 mx-auto px-4 py-5 text-center sm:py-6">
-          <span className="inline-flex items-center rounded-full bg-primary-foreground px-3 py-1 text-xs font-semibold text-primary">
-            Rekenonderzoek &amp; begeleiding
-          </span>
+        <div className="container relative z-10 mx-auto px-4 py-10 sm:py-14">
+          <div className="max-w-xl">
+            <span className="inline-flex -rotate-2 items-center rounded-full bg-primary-foreground/90 px-3 py-1 text-xs font-bold text-success shadow-sm">
+              Samen sterker in rekenen!
+            </span>
 
-          <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
-            Rekenslim.nl
-          </h1>
-          <p className="mx-auto mt-1 max-w-md text-sm text-primary-foreground/85">
-            Kies je niveau en start direct.
-          </p>
+            <h1 className="mt-3 text-3xl font-bold tracking-tight text-primary-foreground sm:text-5xl">
+              Rekenslim.nl
+            </h1>
+            <p className="mt-2 text-lg font-semibold text-primary-foreground sm:text-2xl">
+              Ontdek waar rekenen vastloopt.
+            </p>
+            <p className="text-lg font-semibold text-highlight sm:text-2xl">
+              Werk gericht aan vooruitgang.
+            </p>
 
-          <div className="mt-3 flex flex-wrap justify-center gap-2">
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-primary-foreground/85">
+              Rekenonderzoek, leerlingbegeleiding en persoonlijke
+              handelingsplannen voor het basis- en voortgezet onderwijs.
+            </p>
+
             <Button
-              size="default"
+              size="lg"
               variant="secondary"
+              className="mt-5 gap-2 rounded-full px-6 shadow-md transition-transform hover:-translate-y-0.5"
               onClick={() => navigate("/quiz-selection")}
-              className="gap-2 shadow-sm transition-transform hover:-translate-y-0.5"
             >
-              <Calculator className="h-4 w-4" />
-              Start quiz
+              <ClipboardList className="h-4 w-4" />
+              Start een rekenonderzoek
+              <ArrowRight className="h-4 w-4" />
             </Button>
-            <Button
-              size="default"
-              variant="outline"
-              onClick={() => navigate("/dyscalculie-test")}
-              className="gap-2 border-primary-foreground/40 bg-transparent text-primary-foreground transition-transform hover:-translate-y-0.5 hover:bg-primary-foreground/10 hover:text-primary-foreground"
-            >
-              <Brain className="h-4 w-4" />
-              Maak dyscalculie test
-            </Button>
-            <Button
-              size="default"
-              variant="outline"
-              onClick={() => navigate("/oefenen")}
-              className="gap-2 border-primary-foreground/40 bg-transparent text-primary-foreground transition-transform hover:-translate-y-0.5 hover:bg-primary-foreground/10 hover:text-primary-foreground"
-            >
-              <BookOpen className="h-4 w-4" />
-              Oefenen
-            </Button>
-            {isStudent && (
-              <Button
-                size="default"
-                variant="outline"
-                onClick={() => navigate("/mijn-omgeving")}
-                className="gap-2 border-primary-foreground/40 bg-transparent text-primary-foreground transition-transform hover:-translate-y-0.5 hover:bg-primary-foreground/10 hover:text-primary-foreground"
-              >
-                <GraduationCap className="h-4 w-4" />
-                Mijn leeromgeving
-              </Button>
-            )}
-            {isAdmin && (
-              <Button
-                size="default"
-                variant="outline"
-                onClick={() => navigate("/admin")}
-                className="gap-2 border-primary-foreground/40 bg-transparent text-primary-foreground transition-transform hover:-translate-y-0.5 hover:bg-primary-foreground/10 hover:text-primary-foreground"
-              >
-                <Target className="h-4 w-4" />
-                Beheer
-              </Button>
+
+            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium text-primary-foreground">
+              {audience.map((item) => (
+                <span key={item} className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="h-4 w-4 text-success" />
+                  {item}
+                </span>
+              ))}
+            </div>
+
+            {(isStudent || isAdmin) && (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {isStudent && (
+                  <Button
+                    variant="outline"
+                    className="gap-2 border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
+                    onClick={() => navigate("/mijn-omgeving")}
+                  >
+                    <GraduationCap className="h-4 w-4" />
+                    Mijn leeromgeving
+                  </Button>
+                )}
+                {isAdmin && (
+                  <Button
+                    variant="outline"
+                    className="gap-2 border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
+                    onClick={() => navigate("/admin")}
+                  >
+                    <Target className="h-4 w-4" />
+                    Beheer
+                  </Button>
+                )}
+              </div>
             )}
           </div>
         </div>
       </section>
 
-      {/* Pillars */}
-      <section className="py-5">
+      {/* Feature cards */}
+      <section className="py-8">
         <div className="container mx-auto px-4">
-          <div className="mx-auto grid max-w-4xl gap-3 sm:grid-cols-3">
-            {pillars.map(({ icon: Icon, title, text }) => (
-              <div
-                key={title}
-                className="rounded-lg border border-border bg-card p-3 text-center shadow-sm transition-all hover:-translate-y-1 hover:shadow-md"
-              >
-                <div className="mx-auto mb-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary/10">
-                  <Icon className="h-4 w-4 text-primary" />
+          <div className="mx-auto grid max-w-5xl gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {features.map(({ icon: Icon, title, text, to }) => {
+              const inner = (
+                <>
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                    <Icon className="h-5 w-5 text-primary" />
+                  </span>
+                  <h2 className="mt-3 text-sm font-bold text-foreground">
+                    {title}
+                  </h2>
+                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                    {text}
+                  </p>
+                </>
+              );
+
+              return to ? (
+                <button
+                  key={title}
+                  type="button"
+                  onClick={() => navigate(to)}
+                  className="rounded-xl border border-primary/15 bg-primary/[0.06] p-4 text-left transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-md"
+                >
+                  {inner}
+                </button>
+              ) : (
+                <div
+                  key={title}
+                  className="rounded-xl border border-primary/15 bg-primary/[0.06] p-4"
+                >
+                  {inner}
                 </div>
-                <h2 className="text-sm font-semibold text-foreground">
-                  {title}
-                </h2>
-                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                  {text}
-                </p>
-              </div>
-            ))}
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Voor scholen */}
+      <section className="pb-10">
+        <div className="container mx-auto px-4">
+          <div className="mx-auto flex max-w-5xl flex-col items-center gap-6 rounded-2xl border border-primary/15 bg-primary/[0.06] p-5 sm:flex-row sm:p-7">
+            <img
+              src={scholenMug}
+              alt="Mok met potloden en een liniaal op een bureau"
+              width={420}
+              height={315}
+              loading="lazy"
+              className="h-44 w-full shrink-0 rounded-xl object-cover sm:h-52 sm:w-64"
+            />
+            <div className="flex-1">
+              <h2 className="text-xl font-bold text-primary sm:text-2xl">
+                Voor scholen
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Ondersteuning bij rekenproblematiek en leerlingontwikkeling.
+              </p>
+              <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+                {schoolBullets.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-center gap-2 text-sm text-foreground"
+                  >
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
       </section>
