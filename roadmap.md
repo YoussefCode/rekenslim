@@ -10,3 +10,4 @@
 - [x] Balk bovenaan wit met donkerblauwe tekst, gecontroleerd op de voorpagina
 - [x] Onderste blokken op de voorpagina breder gemaakt
 - [x] Voorpagina strakker en minder generiek maken
+- [x] Voorpagina professioneel herontworpen (nieuw lettertype, hero met foto, werkwijze-kaarten, nieuwe footer)
