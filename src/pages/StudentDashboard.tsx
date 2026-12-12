@@ -221,10 +221,10 @@ const StudentDashboard = () => {
               >
                 <CardContent className="h-full p-4 flex flex-col gap-4">
                   <div className="flex items-center justify-between">
-                    <div className="bg-primary/10 p-2 rounded-full shrink-0">
-                      <BookOpen className="h-5 w-5 text-primary" />
+                    <div className="bg-card-accent/10 p-2 rounded-full shrink-0">
+                      <BookOpen className="h-5 w-5 text-card-accent" />
                     </div>
-                    <ChevronRight className="h-5 w-5 text-muted-foreground shrink-0" />
+                    <ChevronRight className="h-5 w-5 text-card-accent/60 shrink-0" />
                   </div>
                     <div className="flex flex-1 flex-col gap-2 min-w-0">
                       <p className="font-semibold break-words">{d.domain_name}</p>
