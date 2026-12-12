@@ -141,7 +141,7 @@ const Index = () => {
             {pillars.map(({ icon: Icon, title, text }, index) => (
               <div
                 key={index}
-                className="rounded-lg border border-border bg-card p-3 text-center shadow-sm transition-all hover:-translate-y-1 hover:shadow-md"
+                className="site-hover-card rounded-lg border border-border bg-card p-3 text-center shadow-sm transition-all hover:-translate-y-1 hover:shadow-md"
               >
                 <div className="mx-auto mb-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary/10">
                   <Icon className="h-4 w-4 text-primary" />

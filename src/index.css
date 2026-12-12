@@ -34,6 +34,7 @@ All colors MUST be HSL.
     --accent-foreground: 0 0% 98%;
     --figure-yellow: 45 100% 62%; /* Visible math figures on the blue banner */
     --card-accent: 25 85% 55%; /* Subtle orange tint on learning blocks */
+    --hover-foreground: 213 45% 23%; /* Readable navy on orange in both themes */
 
     /* Success green for checkmarks */
     --success: 145 65% 45%;
@@ -136,13 +137,14 @@ All colors MUST be HSL.
 }
 
 @layer components {
-  .learning-domain-card {
+  .learning-domain-card.learning-domain-card {
     position: relative;
-    border-bottom: 4px solid hsl(var(--primary) / 0.3);
+    min-height: 210px;
+    border-bottom: 10px solid hsl(var(--card-accent) / 0.55);
     background: linear-gradient(145deg, hsl(var(--card)), hsl(var(--card-accent) / 0.09));
-    box-shadow: 0 4px 0 hsl(var(--primary) / 0.1), 0 8px 16px hsl(var(--foreground) / 0.08);
+    box-shadow: 0 8px 0 hsl(var(--card-accent) / 0.2), 0 14px 22px hsl(var(--foreground) / 0.1);
     transform: perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0);
-    transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+    transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease, background-color 220ms ease;
   }
 
   .learning-domain-card:focus-visible {
@@ -154,19 +156,36 @@ All colors MUST be HSL.
   @media (hover: hover) and (pointer: fine) {
     .learning-domain-card:hover {
       z-index: 1;
-      border-bottom-color: hsl(var(--primary) / 0.65);
+      border-bottom-color: hsl(var(--card-accent));
       transform: perspective(900px) translateY(-8px) rotateX(5deg) rotateY(-3deg);
-      box-shadow: 3px 8px 0 hsl(var(--card-accent) / 0.22), 0 22px 32px hsl(var(--card-accent) / 0.18);
+      box-shadow: 3px 10px 0 hsl(var(--card-accent) / 0.5), 0 24px 36px hsl(var(--card-accent) / 0.25);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .learning-domain-card {
+    .learning-domain-card.learning-domain-card {
       transition: none;
     }
 
     .learning-domain-card:hover {
       transform: none;
+    }
+  }
+}
+
+/* A single hover treatment across the website; uploaded iframe documents stay untouched. */
+@layer utilities {
+  @media (hover: hover) and (pointer: fine) {
+    :is(button, a[href], [role="button"], [role="tab"], [role="menuitem"], .cursor-pointer, .site-hover-card):not(:disabled):not([aria-disabled="true"]):not(.cursor-text):hover,
+    :is(button, a[href], [role="button"], .cursor-pointer):not(:disabled):not([aria-disabled="true"]):not(.cursor-text):hover > .bg-card {
+      background-color: hsl(var(--card-accent)) !important;
+      background-image: none !important;
+      color: hsl(var(--hover-foreground)) !important;
+      border-color: hsl(var(--card-accent)) !important;
+    }
+
+    :is(button, a[href], [role="button"], [role="tab"], [role="menuitem"], .cursor-pointer, .site-hover-card):not(:disabled):not([aria-disabled="true"]):not(.cursor-text):hover :is(span, p, h2, h3, svg) {
+      color: hsl(var(--hover-foreground)) !important;
     }
   }
 }

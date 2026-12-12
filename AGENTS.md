@@ -7,3 +7,4 @@
 - Website copy uses stable keys in src/lib/site-texts.ts and the shared useContent query; the admin editor saves content overrides under existing server-enforced admin policies, never modifying HTML question documents.
 - Render visible website copy with useContent.renderContent for keyed inline selection; keep getContent for string-only attributes and logic. WebsiteEditingProvider verifies admin status through is_admin and shares the existing content cache, so editing never changes navigation or HTML test documents.
 - Keep Bun-only frontend logic tests in tests/ outside the browser TypeScript project, so bun:test imports never enter the app bundle checks.
+- Centralize orange pointer-hover styling in src/index.css for website controls and opt-in informational cards; keep iframe documents and disabled controls untouched.
