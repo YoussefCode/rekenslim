@@ -29,6 +29,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import DomainResultCard from "@/components/DomainResultCard";
 import ModuleDurationChart from "@/components/ModuleDurationChart";
+import { formatModuleDuration, getModuleDuration } from "@/lib/module-duration";
 
 interface Student {
   user_id: string;
@@ -1548,7 +1549,7 @@ const AdminStudents = () => {
                           <CardContent>
                             <div className="h-64 w-full">
                               <ResponsiveContainer width="100%" height="100%">
-                                <BarChart data={domainOverviewChartData} margin={{ top: 8, right: 8, left: 0, bottom: 8 }}>
+                                <BarChart data={domainOverviewChartData} margin={{ top: 20, right: 0, left: 0, bottom: 8 }}>
                                   <CartesianGrid strokeDasharray="3 3" />
                                   <XAxis dataKey="domein" tick={{ fontSize: 12 }} />
                                   <YAxis domain={[0, 100]} tick={{ fontSize: 12 }} />
@@ -1584,7 +1585,9 @@ const AdminStudents = () => {
                             <CardContent className="space-y-3">
                               <div className="rounded-md border bg-muted/20 p-3">
                                 <p className="text-xs font-medium text-muted-foreground mb-2">Trend per poging</p>
-                                <div className="h-44 w-full">
+                                <div className="w-full" role="region" aria-label="Trend per poging: score en tijd">
+                                  <div className="flex justify-between text-[11px] text-muted-foreground mb-1"><span>Score (%)</span><span>Tijd (min)</span></div>
+                                  <div className="h-56 w-full">
                                   <ResponsiveContainer width="100%" height="100%">
                                     <LineChart
                                       data={results
@@ -1596,24 +1599,32 @@ const AdminStudents = () => {
                                         .map((result, index) => ({
                                           poging: index + 1,
                                           percentage: getResultPercentage(result.result_data),
-                                        }))
-                                        .filter((entry) => typeof entry.percentage === "number")}
-                                      margin={{ top: 8, right: 8, left: 0, bottom: 8 }}
+                                          seconds: getModuleDuration(result.result_data)?.seconds ?? null,
+                                        }))}
+                                      margin={{ top: 20, right: 0, left: 0, bottom: 8 }}
                                     >
                                       <CartesianGrid strokeDasharray="3 3" />
                                       <XAxis dataKey="poging" allowDecimals={false} tick={{ fontSize: 12 }} />
-                                      <YAxis domain={[0, 100]} tick={{ fontSize: 12 }} />
-                                      <Tooltip formatter={(value) => [`${value}%`, "Score"]} />
+                                      <YAxis yAxisId="score" domain={[0, 100]} width={42} tick={{ fontSize: 11 }} tickFormatter={(value) => `${value}%`} />
+                                      <YAxis yAxisId="time" orientation="right" domain={[0, 'auto']} width={48} tick={{ fontSize: 11 }} tickFormatter={(value) => `${Math.round(Number(value) / 60 * 10) / 10}`} />
+                                      <Tooltip labelFormatter={(attempt) => `Poging ${attempt}`} formatter={(value, name) => name === 'Tijd' ? [formatModuleDuration(Number(value)), 'Tijd'] : [`${value}%`, 'Score']} />
+                                      <Legend wrapperStyle={{ fontSize: 12 }} />
                                       <Line
                                         type="monotone"
                                         dataKey="percentage"
-                                        stroke="#1d4ed8"
+                                        yAxisId="score"
+                                        name="Score"
+                                        isAnimationActive={false}
+                                        connectNulls={false}
+                                        stroke="hsl(var(--primary))"
                                         strokeWidth={2}
                                         dot={{ r: 3 }}
                                         activeDot={{ r: 5 }}
                                       />
+                                      <Line type="linear" dataKey="seconds" yAxisId="time" name="Tijd" stroke="hsl(var(--card-accent))" strokeDasharray="5 3" strokeWidth={2} isAnimationActive={false} connectNulls={false} dot={{ r: 3 }} activeDot={{ r: 5 }} />
                                     </LineChart>
                                   </ResponsiveContainer>
+                                  </div>
                                 </div>
                               </div>
                               <button

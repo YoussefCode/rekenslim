@@ -10,3 +10,5 @@
 - Centralize orange pointer-hover styling in src/index.css; shared cards use site-card so nested action buttons stay primary blue while the card turns orange. Keep iframe documents and disabled controls untouched.
 - Normalize module attempt durations in src/lib/module-duration.ts for both charts and result cards; prefer explicit unit-labelled HTML durations, then the module's own reported start and end moments, then measured module-open elapsed time, each labelled with its basis, and never derive totals from per-question averages or invented timestamps.
 - Capture missing module elapsed time from the loaded student iframe in existing result_data, accepting messages only from that iframe; no timer changes to uploaded documents.
+
+- Show module score and elapsed duration in one attempt trend chart with independent percentage and time axes; keep the duration table for exact times and timing sources.
