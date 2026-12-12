@@ -54,6 +54,35 @@ const Index = () => {
           aria-hidden
           className="pointer-events-none absolute -bottom-28 -left-10 h-64 w-64 rounded-full bg-primary-foreground/5 blur-3xl"
         />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden text-primary-foreground">
+          <svg viewBox="0 0 220 180" fill="none" className="absolute left-0 top-1/2 h-40 w-36 -translate-y-1/2 opacity-20 sm:left-4 sm:w-48 lg:left-[8%]" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <g transform="translate(38 28) rotate(-12)">
+              <path d="M0 12h24M12 0v24" strokeWidth="3" />
+            </g>
+            <path d="M112 22l36 58H76z" />
+            <path d="M103 67h11v11" />
+            <g transform="translate(22 100) rotate(-10)">
+              <rect width="75" height="25" rx="3" />
+              <path d="M12 0v10m12-10v6m12-6v10m12-10v6m12-6v10" />
+            </g>
+            <circle cx="149" cy="132" r="24" />
+            <path d="M149 132l17-17" strokeDasharray="3 4" />
+          </svg>
+          <svg viewBox="0 0 220 180" fill="none" className="absolute right-0 top-1/2 h-40 w-36 -translate-y-1/2 opacity-20 sm:right-4 sm:w-48 lg:right-[8%]" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <g transform="translate(143 24) rotate(12)">
+              <path d="M0 24L24 0" strokeWidth="3" />
+              <circle cx="3" cy="3" r="4" />
+              <circle cx="21" cy="21" r="4" />
+            </g>
+            <path d="M37 52l25-15 25 15v29L62 96 37 81zM37 52l25 15 25-15M62 67v29" />
+            <g transform="translate(128 108) rotate(-8)">
+              <path d="M0 15h32" strokeWidth="3" />
+              <circle cx="16" cy="2" r="2" fill="currentColor" />
+              <circle cx="16" cy="28" r="2" fill="currentColor" />
+            </g>
+            <path d="M36 139h30m-30 10h30" strokeWidth="3" />
+          </svg>
+        </div>
 
         <div className="container relative z-10 mx-auto px-4 py-5 text-center sm:py-6">
           <span className="inline-flex items-center rounded-full bg-primary-foreground px-3 py-1 text-xs font-semibold text-primary">{getContent("site.index.1", "Rekenonderzoek & begeleiding")}</span>
