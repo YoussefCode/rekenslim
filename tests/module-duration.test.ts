@@ -35,4 +35,33 @@ describe('module attempt duration', () => {
     expect(addMeasuredModuleDuration({ duurMs: 60000 }, 500)).toEqual({ duurMs: 60000 });
     expect(getModuleDuration({ duurMs: 60000, moduleElapsedSeconds: 500 })).toEqual({ seconds: 60, source: 'module' });
   });
+  test('a module-reported start and end moment give the attempt duration', () => {
+    const duration = getModuleDuration({
+      gestartOp: '2026-12-10T11:48:13.058Z',
+      bijgewerktOp: '2026-12-10T11:51:43.408Z',
+    });
+    expect(duration).toEqual({ seconds: 210.35, source: 'module-timestamps' });
+    expect(formatModuleDuration(duration?.seconds)).toBe('3 min 30 sec');
+  });
+  test('a reported delivery moment wins over the last update moment', () => {
+    expect(getModuleDuration({
+      gestartOp: '2026-12-10T11:48:13.058Z',
+      ingeleverdOp: '2026-12-10T11:51:43.408Z',
+      bijgewerktOp: '2026-12-10T11:59:43.408Z',
+    })).toEqual({ seconds: 210.35, source: 'module-timestamps' });
+  });
+  test('a start moment without an end moment is not a duration', () => {
+    expect(getModuleDuration({ gestartOp: '2026-12-10T11:48:13.058Z', score: 8 })).toBeNull();
+  });
+  test('implausible or reversed module timestamps are rejected', () => {
+    expect(getModuleDuration({ gestartOp: '2026-12-10T11:51:43.408Z', ingeleverdOp: '2026-12-10T11:48:13.058Z' })).toBeNull();
+    expect(getModuleDuration({ gestartOp: '2026-12-01T09:00:00.000Z', ingeleverdOp: '2026-12-01T19:00:01.000Z' })).toBeNull();
+  });
+  test('a clock time without a date is never turned into a duration', () => {
+    expect(getModuleDuration({ ontvangenTijd: '18:58:00', tijdstip: '2026-12-11T17:58:00.526Z' })).toBeNull();
+  });
+  test('measured opening time is only used when the module reports nothing itself', () => {
+    expect(addMeasuredModuleDuration({ gestartOp: '2026-12-10T11:48:13.058Z', bijgewerktOp: '2026-12-10T11:51:43.408Z' }, 999))
+      .toEqual({ gestartOp: '2026-12-10T11:48:13.058Z', bijgewerktOp: '2026-12-10T11:51:43.408Z' });
+  });
 });

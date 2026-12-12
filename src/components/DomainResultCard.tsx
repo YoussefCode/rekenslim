@@ -1,7 +1,7 @@
 import React from "react";
 import { CheckCircle, XCircle, Clock, Trophy, Target } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
-import { formatModuleDuration, getModuleDuration } from '@/lib/module-duration';
+import { formatModuleDuration, getModuleDuration, MODULE_DURATION_SOURCE_LABELS } from '@/lib/module-duration';
 
 interface DomainResultCardProps {
   resultData: Record<string, any>;
@@ -115,7 +115,7 @@ const DomainResultCard: React.FC<DomainResultCardProps> = ({ resultData, submitt
         <Clock className="h-4 w-4 text-primary" />
         <span>Duur van deze poging:</span>
         <strong>{formatModuleDuration(duration?.seconds)}</strong>
-        {duration?.source === 'since-open' && <span className="w-full text-xs text-muted-foreground">Gemeten vanaf openen module, inclusief pauzes.</span>}
+        {duration?.source && duration.source !== 'module' && <span className="w-full text-xs text-muted-foreground">{MODULE_DURATION_SOURCE_LABELS[duration.source]}.</span>}
       </div>
 
       {hasScoreData ? (

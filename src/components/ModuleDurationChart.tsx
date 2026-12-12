@@ -1,6 +1,6 @@
 import { Clock } from 'lucide-react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { formatModuleDuration, getModuleDuration } from '@/lib/module-duration';
+import { formatModuleDuration, getModuleDuration, MODULE_DURATION_SOURCE_LABELS } from '@/lib/module-duration';
 
 interface TimedResult {
   id: string;
@@ -37,10 +37,10 @@ export default function ModuleDurationChart({ results }: { results: TimedResult[
         <tbody>{attempts.map((attempt) => <tr key={attempt.id} className="border-b last:border-0">
           <td className="py-2 pr-2 align-top">{attempt.poging}</td>
           <td className="py-2 pr-2 align-top text-muted-foreground">{new Date(attempt.submitted_at).toLocaleString('nl-NL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</td>
-          <td className="py-2 align-top font-medium">{formatModuleDuration(attempt.seconds)}{attempt.source === 'since-open' && <span className="block font-normal text-muted-foreground">Vanaf openen module</span>}</td>
+          <td className="py-2 align-top font-medium">{formatModuleDuration(attempt.seconds)}{attempt.source && attempt.source !== 'module' && <span className="block font-normal text-muted-foreground">{MODULE_DURATION_SOURCE_LABELS[attempt.source]}</span>}</td>
         </tr>)}</tbody>
       </table>
     </div>
-    <p className="text-[11px] text-muted-foreground">Module-tijd indien beschikbaar. ‘Vanaf openen module’ bevat ook eventuele pauzes; ontbrekende tijden worden niet geschat.</p>
+    <p className="text-[11px] text-muted-foreground">Module-tijd indien beschikbaar. ‘Gemeten vanaf openen module’ bevat ook eventuele pauzes; ‘Berekend uit de start- en eindtijd’ komt uit de module zelf. Ontbrekende tijden worden niet geschat.</p>
   </section>;
 }
