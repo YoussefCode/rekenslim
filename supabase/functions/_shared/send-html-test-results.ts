@@ -38,7 +38,7 @@ export async function sendHtmlTestResults(payload: any, allowedKinds: TestKind[]
       const text = error.message ?? String(error);
       const testingLimit = ['only send testing emails', 'verify a domain', 'verify your domain', 'is not verified'].some(p => text.includes(p));
       if (!testingLimit) throw new Error('E-mail verzenden mislukt');
-      const { error: fallbackError } = await sendEmail({ from: 'Rekenslim <info@rekenslim.nl>', to: ['yelmourabit@outlook.com'], subject: `[FALLBACK] ${subject}`, html: `<p>Bedoelde ontvanger: ${primaryRecipients.join(', ')}</p>${html}` }, `${attemptId}-fallback`);
+      const { error: fallbackError } = await sendEmail({ from: 'Rekenslim <onboarding@resend.dev>', to: ['info@rekenslim.nl'], subject: `[FALLBACK] ${subject}`, html: `<p>Bedoelde ontvanger: ${primaryRecipients.join(', ')}</p>${html}` }, `${attemptId}-fallback`);
       if (fallbackError) throw new Error('E-mail verzenden mislukt');
     }
     return new Response(JSON.stringify({ success: true, submissionId, score: graded.score, total_questions: graded.total, percentage: graded.percentage }), { headers });

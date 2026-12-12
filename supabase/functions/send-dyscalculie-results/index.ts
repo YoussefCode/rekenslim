@@ -68,9 +68,9 @@ const handler = async (req: Request): Promise<Response> => {
       console.error("Resend primary send failed:", JSON.stringify(emailError));
       const errText = `${emailError.error ?? ''} ${emailError.message ?? ''} ${JSON.stringify(emailError)}`;
       if (["only send testing emails", "verify a domain", "verify your domain", "is not verified"].some(p => errText.includes(p))) {
-        const fallbackRecipient = "yelmourabit@outlook.com";
+        const fallbackRecipient = "info@rekenslim.nl";
         const { error: fallbackError }: any = await resend.emails.send({
-          from: "Rekenslim <info@rekenslim.nl>",
+          from: "Rekenslim <onboarding@resend.dev>",
           to: [fallbackRecipient],
           subject: `[FALLBACK] Dyscalculie Screening - ${userInfo.firstName} ${userInfo.lastName}`,
           html: `<p><b>FALLBACK:</b> Bedoelde ontvanger: ${primaryRecipients.join(", ")}</p><hr/>${html}`,

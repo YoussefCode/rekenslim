@@ -160,14 +160,14 @@ const handler = async (req: Request): Promise<Response> => {
       // Fallback to the owner email so you still receive results while the domain is unverified.
       const errText = `${emailError.error ?? ''} ${emailError.message ?? ''} ${JSON.stringify(emailError)}`;
       if (['only send testing emails', 'verify a domain', 'verify your domain', 'is not verified'].some(p => errText.includes(p))) {
-        const fallbackRecipient = "yelmourabit@outlook.com";
+        const fallbackRecipient = "info@rekenslim.nl";
         const fallbackHtml = `
           <p><strong>LET OP:</strong> Fallback geactiveerd wegens Resend testlimiet. Bedoelde ontvanger: ${primaryRecipients.join(", ")}.</p>
           <hr />
           ${html}
         `;
         const { error: fallbackError }: any = await resend.emails.send({
-          from: "Rekenslim <info@rekenslim.nl>",
+          from: "Rekenslim <onboarding@resend.dev>",
           to: [fallbackRecipient],
           subject: `[FALLBACK] Nieuwe Quiz Resultaten ${level === 'basis' ? 'Basis' : 'Niveau 2F'} - ${userInfo.firstName} ${userInfo.lastName}`,
           html: fallbackHtml,
