@@ -10,7 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import { ArrowLeft } from 'lucide-react';
 
 const AuthReset = () => {
-  const { getContent } = useContent();
+  const { getContent, renderContent } = useContent();
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [loading, setLoading] = useState(false);
@@ -78,16 +78,16 @@ const AuthReset = () => {
     <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-primary/5 to-secondary/5 p-4 gap-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center space-y-2">
-          <CardTitle className="text-2xl font-bold">{getContent("site.authreset.1", "Reset wachtwoord")}</CardTitle>
+          <CardTitle className="text-2xl font-bold">{renderContent("site.authreset.1", "Reset wachtwoord")}</CardTitle>
           <CardDescription>
-            {ready ? getContent("site.authreset.15", "Stel je nieuwe wachtwoord in.") : getContent("site.authreset.16", "Open deze pagina via de link uit je e-mail.")}
+            {ready ? renderContent("site.authreset.15", "Stel je nieuwe wachtwoord in.") : renderContent("site.authreset.16", "Open deze pagina via de link uit je e-mail.")}
           </CardDescription>
         </CardHeader>
         <CardContent>
           {ready ? (
             <form onSubmit={handleUpdate} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="password">{getContent("site.authreset.2", "Nieuw wachtwoord")}</Label>
+                <Label htmlFor="password">{renderContent("site.authreset.2", "Nieuw wachtwoord")}</Label>
                 <Input
                   id="password"
                   type="password"
@@ -97,7 +97,7 @@ const AuthReset = () => {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="confirm-password">{getContent("site.authreset.3", "Bevestig wachtwoord")}</Label>
+                <Label htmlFor="confirm-password">{renderContent("site.authreset.3", "Bevestig wachtwoord")}</Label>
                 <Input
                   id="confirm-password"
                   type="password"
@@ -107,20 +107,20 @@ const AuthReset = () => {
                 />
               </div>
               <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? getContent("site.authreset.17", "Bezig met opslaan...") : getContent("site.authreset.18", "Wachtwoord opslaan")}
+                {loading ? renderContent("site.authreset.17", "Bezig met opslaan...") : renderContent("site.authreset.18", "Wachtwoord opslaan")}
               </Button>
             </form>
           ) : (
             <div className="space-y-3 text-sm text-muted-foreground text-center">
-              <p>{getContent("site.authreset.4", "Geen geldige resetlink gevonden. Vraag een nieuwe resetlink aan en klik die direct aan.")}</p>
-              <Button variant="outline" className="w-full" onClick={() => navigate('/auth')}>{getContent("site.authreset.5", "Terug naar inloggen")}</Button>
+              <p>{renderContent("site.authreset.4", "Geen geldige resetlink gevonden. Vraag een nieuwe resetlink aan en klik die direct aan.")}</p>
+              <Button variant="outline" className="w-full" onClick={() => navigate('/auth')}>{renderContent("site.authreset.5", "Terug naar inloggen")}</Button>
             </div>
           )}
         </CardContent>
       </Card>
       <div className="text-center">
         <Button variant="ghost" onClick={() => navigate('/')}> 
-          <ArrowLeft className="mr-2 h-4 w-4" />{getContent("site.authreset.6", "Terug naar home")}</Button>
+          <ArrowLeft className="mr-2 h-4 w-4" />{renderContent("site.authreset.6", "Terug naar home")}</Button>
       </div>
     </div>
   );

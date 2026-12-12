@@ -8,7 +8,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 const MagicLinkRelay = () => {
-  const { getContent } = useContent();
+  const { getContent, renderContent } = useContent();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [verifying, setVerifying] = useState(false);
@@ -49,15 +49,15 @@ const MagicLinkRelay = () => {
   const hasToken = hasLegacyToken || hasTokenHash;
 
   const forwardLegacyUrl = `${window.location.origin}/#/auth-reset#${linkData.legacyToken}`;
-  const heading = isSignupFlow ? getContent("site.magiclinkrelay.3", "Bevestig je account") : getContent("site.magiclinkrelay.4", "Reset je wachtwoord");
+  const heading = isSignupFlow ? renderContent("site.magiclinkrelay.3", "Bevestig je account") : renderContent("site.magiclinkrelay.4", "Reset je wachtwoord");
   const description = isSignupFlow
-    ? getContent("site.magiclinkrelay.5", "Klik hieronder om je account te activeren en toegang te krijgen tot Rekenslim.")
-    : getContent("site.magiclinkrelay.6", "Klik hieronder om door te gaan naar het reset-scherm. Dit voorkomt dat e-mail scanners de link al verbruiken.");
+    ? renderContent("site.magiclinkrelay.5", "Klik hieronder om je account te activeren en toegang te krijgen tot Rekenslim.")
+    : renderContent("site.magiclinkrelay.6", "Klik hieronder om door te gaan naar het reset-scherm. Dit voorkomt dat e-mail scanners de link al verbruiken.");
   const buttonLabel = verifying
-    ? getContent("site.magiclinkrelay.7", "Bevestigen...")
+    ? renderContent("site.magiclinkrelay.7", "Bevestigen...")
     : isSignupFlow
-      ? getContent("site.magiclinkrelay.8", "Account bevestigen")
-      : getContent("site.magiclinkrelay.9", "Ga verder");
+      ? renderContent("site.magiclinkrelay.8", "Account bevestigen")
+      : renderContent("site.magiclinkrelay.9", "Ga verder");
 
   const handleContinue = async () => {
     if (hasLegacyToken) {
@@ -116,17 +116,17 @@ const MagicLinkRelay = () => {
             <div className="text-sm text-muted-foreground text-center space-y-3">
               <p>
                 {isSignupFlow
-                  ? getContent("site.magiclinkrelay.18", "Geen geldige bevestigingslink gevonden. Vraag een nieuwe mail aan en klik die direct aan.")
-                  : getContent("site.magiclinkrelay.19", "Geen geldige resetlink gevonden. Vraag een nieuwe resetlink aan en klik hem direct aan.")}
+                  ? renderContent("site.magiclinkrelay.18", "Geen geldige bevestigingslink gevonden. Vraag een nieuwe mail aan en klik die direct aan.")
+                  : renderContent("site.magiclinkrelay.19", "Geen geldige resetlink gevonden. Vraag een nieuwe resetlink aan en klik hem direct aan.")}
               </p>
-              <Button variant="outline" className="w-full" onClick={() => navigate('/auth')}>{getContent("site.magiclinkrelay.1", "Terug naar inloggen")}</Button>
+              <Button variant="outline" className="w-full" onClick={() => navigate('/auth')}>{renderContent("site.magiclinkrelay.1", "Terug naar inloggen")}</Button>
             </div>
           )}
         </CardContent>
       </Card>
       <div className="text-center">
         <Button variant="ghost" onClick={() => navigate('/')}>
-          <ArrowLeft className="mr-2 h-4 w-4" />{getContent("site.magiclinkrelay.2", "Terug naar home")}</Button>
+          <ArrowLeft className="mr-2 h-4 w-4" />{renderContent("site.magiclinkrelay.2", "Terug naar home")}</Button>
       </div>
     </div>
   );

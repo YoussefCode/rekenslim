@@ -21,6 +21,7 @@ import NotFound from "./pages/NotFound";
 import AuthReset from "./pages/AuthReset";
 import MagicLinkRelay from "./pages/MagicLinkRelay";
 import AuthConfirm from "./pages/AuthConfirm";
+import WebsiteEditingProvider from "./components/WebsiteEditingProvider";
 
 const queryClient = new QueryClient();
 
@@ -31,6 +32,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <HashRouter>
+          <WebsiteEditingProvider>
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/quiz-selection" element={<QuizSelection />} />
@@ -53,6 +55,7 @@ const App = () => (
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </WebsiteEditingProvider>
         </HashRouter>
       </TooltipProvider>
     </AuthProvider>

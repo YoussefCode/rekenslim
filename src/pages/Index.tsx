@@ -16,7 +16,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import Header from "@/components/Header";
 
 const Index = () => {
-  const { getContent } = useContent();
+  const { getContent, renderContent } = useContent();
   const navigate = useNavigate();
   const { user, profile } = useAuth();
   const isStudent = !!user && profile?.role === "student";
@@ -25,18 +25,18 @@ const Index = () => {
   const pillars = [
     {
       icon: Brain,
-      title: getContent("site.index.16", "Vooronderzoek"),
-      text: getContent("site.index.17", "Bij dyscalculie of een hardnekkige rekenachterstand.")
+      title: renderContent("site.index.16", "Vooronderzoek"),
+      text: renderContent("site.index.17", "Bij dyscalculie of een hardnekkige rekenachterstand.")
     },
     {
       icon: ClipboardList,
-      title: getContent("site.index.18", "Handelingsplan"),
-      text: getContent("site.index.19", "Duidelijke doelen en een werkplan op maat.")
+      title: renderContent("site.index.18", "Handelingsplan"),
+      text: renderContent("site.index.19", "Duidelijke doelen en een werkplan op maat.")
     },
     {
       icon: HeartHandshake,
-      title: getContent("site.index.20", "Begeleiding"),
-      text: getContent("site.index.21", "Samen groeien in resultaat en zelfvertrouwen.")
+      title: renderContent("site.index.20", "Begeleiding"),
+      text: renderContent("site.index.21", "Samen groeien in resultaat en zelfvertrouwen.")
     }
   ];
 
@@ -85,10 +85,10 @@ const Index = () => {
         </div>
 
         <div className="container relative z-10 mx-auto px-4 py-5 text-center sm:py-6">
-          <span className="inline-flex items-center rounded-full bg-primary-foreground px-3 py-1 text-xs font-semibold text-primary">{getContent("site.index.1", "Rekenonderzoek & begeleiding")}</span>
+          <span className="inline-flex items-center rounded-full bg-primary-foreground px-3 py-1 text-xs font-semibold text-primary">{renderContent("site.index.1", "Rekenonderzoek & begeleiding")}</span>
 
-          <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{getContent("site.index.2", "Rekenslim.nl")}</h1>
-          <p className="mx-auto mt-1 max-w-md text-sm text-primary-foreground/85">{getContent("site.index.3", "Kies je niveau en start direct.")}</p>
+          <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{renderContent("site.index.2", "Rekenslim.nl")}</h1>
+          <p className="mx-auto mt-1 max-w-md text-sm text-primary-foreground/85">{renderContent("site.index.3", "Kies je niveau en start direct.")}</p>
 
           <div className="mt-3 flex flex-wrap justify-center gap-2">
             <Button
@@ -97,21 +97,21 @@ const Index = () => {
               onClick={() => navigate("/quiz-selection")}
               className="gap-2 shadow-sm transition-transform hover:-translate-y-0.5"
             >
-              <Calculator className="h-4 w-4" />{getContent("site.index.4", "Start rekentest")}</Button>
+              <Calculator className="h-4 w-4" />{renderContent("site.index.4", "Start rekentest")}</Button>
             <Button
               size="default"
               variant="outline"
               onClick={() => navigate("/dyscalculie-test")}
               className="gap-2 border-primary-foreground/40 bg-transparent text-primary-foreground transition-transform hover:-translate-y-0.5 hover:bg-primary-foreground/10 hover:text-primary-foreground"
             >
-              <Brain className="h-4 w-4" />{getContent("site.index.5", "Maak dyscalculie test")}</Button>
+              <Brain className="h-4 w-4" />{renderContent("site.index.5", "Maak dyscalculie test")}</Button>
             <Button
               size="default"
               variant="outline"
               onClick={() => navigate("/oefenen")}
               className="gap-2 border-primary-foreground/40 bg-transparent text-primary-foreground transition-transform hover:-translate-y-0.5 hover:bg-primary-foreground/10 hover:text-primary-foreground"
             >
-              <BookOpen className="h-4 w-4" />{getContent("site.index.6", "Oefenen")}</Button>
+              <BookOpen className="h-4 w-4" />{renderContent("site.index.6", "Oefenen")}</Button>
             {isStudent && (
               <Button
                 size="default"
@@ -119,7 +119,7 @@ const Index = () => {
                 onClick={() => navigate("/mijn-omgeving")}
                 className="gap-2 border-primary-foreground/40 bg-transparent text-primary-foreground transition-transform hover:-translate-y-0.5 hover:bg-primary-foreground/10 hover:text-primary-foreground"
               >
-                <GraduationCap className="h-4 w-4" />{getContent("site.index.7", "Mijn leeromgeving")}</Button>
+                <GraduationCap className="h-4 w-4" />{renderContent("site.index.7", "Mijn leeromgeving")}</Button>
             )}
             {isAdmin && (
               <Button
@@ -128,7 +128,7 @@ const Index = () => {
                 onClick={() => navigate("/admin")}
                 className="gap-2 border-primary-foreground/40 bg-transparent text-primary-foreground transition-transform hover:-translate-y-0.5 hover:bg-primary-foreground/10 hover:text-primary-foreground"
               >
-                <Target className="h-4 w-4" />{getContent("site.index.8", "Beheer")}</Button>
+                <Target className="h-4 w-4" />{renderContent("site.index.8", "Beheer")}</Button>
             )}
           </div>
         </div>
@@ -138,9 +138,9 @@ const Index = () => {
       <section className="py-5">
         <div className="container mx-auto px-4">
           <div className="mx-auto grid max-w-4xl gap-3 sm:grid-cols-3">
-            {pillars.map(({ icon: Icon, title, text }) => (
+            {pillars.map(({ icon: Icon, title, text }, index) => (
               <div
-                key={title}
+                key={index}
                 className="rounded-lg border border-border bg-card p-3 text-center shadow-sm transition-all hover:-translate-y-1 hover:shadow-md"
               >
                 <div className="mx-auto mb-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary/10">
@@ -162,11 +162,11 @@ const Index = () => {
       <section className="pb-10">
         <div className="container mx-auto px-4">
           <div className="mx-auto max-w-4xl">
-            <h2 className="text-center text-lg font-semibold text-foreground">{getContent("site.index.9", "Les- en oefenmateriaal")}</h2>
-            <p className="mx-auto mt-1 max-w-md text-center text-sm text-muted-foreground">{getContent("site.index.10", "Bekijk de beschikbare oefensets en start direct met oefenen.")}</p>
+            <h2 className="text-center text-lg font-semibold text-foreground">{renderContent("site.index.9", "Les- en oefenmateriaal")}</h2>
+            <p className="mx-auto mt-1 max-w-md text-center text-sm text-muted-foreground">{renderContent("site.index.10", "Bekijk de beschikbare oefensets en start direct met oefenen.")}</p>
             <div className="mt-3 text-center">
               <Button onClick={() => navigate("/oefenen")} className="gap-2">
-                <BookOpen className="h-4 w-4" />{getContent("site.index.11", "Bekijk oefenmateriaal")}</Button>
+                <BookOpen className="h-4 w-4" />{renderContent("site.index.11", "Bekijk oefenmateriaal")}</Button>
             </div>
           </div>
         </div>
@@ -181,16 +181,16 @@ const Index = () => {
               target="_blank"
               rel="noreferrer"
               className="transition-opacity hover:opacity-80"
-            >{getContent("site.index.12", "www.rekenslim.nl")}</a>
+            >{renderContent("site.index.12", "www.rekenslim.nl")}</a>
             <a
               href="mailto:info@rekenslim.nl"
               className="inline-flex items-center gap-2 transition-opacity hover:opacity-80"
             >
-              <Mail className="h-4 w-4" />{getContent("site.index.13", "info@rekenslim.nl")}</a>
+              <Mail className="h-4 w-4" />{renderContent("site.index.13", "info@rekenslim.nl")}</a>
             <span className="inline-flex items-center gap-2">
-              <MapPin className="h-4 w-4" />{getContent("site.index.14", "Amsterdam")}</span>
+              <MapPin className="h-4 w-4" />{renderContent("site.index.14", "Amsterdam")}</span>
           </div>
-          <p className="text-xs text-primary-foreground/75">{getContent("site.index.15", "Samen bouwen we aan rekenvaardigheid")}</p>
+          <p className="text-xs text-primary-foreground/75">{renderContent("site.index.15", "Samen bouwen we aan rekenvaardigheid")}</p>
         </div>
       </footer>
     </div>

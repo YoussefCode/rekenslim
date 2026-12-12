@@ -6,7 +6,7 @@ import logoBrain from "@/assets/logo-brain.png";
 type HeaderProps = { compact?: boolean };
 
 const Header = ({ compact = false }: HeaderProps) => {
-  const { getContent } = useContent();
+  const { getContent, renderContent } = useContent();
   const {
     user,
     profile,
@@ -26,38 +26,38 @@ const Header = ({ compact = false }: HeaderProps) => {
             />
             {compact ? (
               <div className="flex items-baseline gap-2">
-                <h1 className="text-base font-bold">{getContent("site.header.1", "Rekenslim.nl")}</h1>
-                <p className="hidden text-[11px] opacity-80 sm:block">{getContent("site.header.2", "Slim leren omgaan met rekenen")}</p>
+                <h1 className="text-base font-bold">{renderContent("site.header.1", "Rekenslim.nl")}</h1>
+                <p className="hidden text-[11px] opacity-80 sm:block">{renderContent("site.header.2", "Slim leren omgaan met rekenen")}</p>
               </div>
             ) : (
               <div>
-                <h1 className="text-xl font-bold">{getContent("site.header.1", "Rekenslim.nl")}</h1>
-                <p className="text-xs opacity-90">{getContent("site.header.2", "Slim leren omgaan met rekenen")}</p>
+                <h1 className="text-xl font-bold">{renderContent("site.header.1", "Rekenslim.nl")}</h1>
+                <p className="text-xs opacity-90">{renderContent("site.header.2", "Slim leren omgaan met rekenen")}</p>
               </div>
             )}
           </Link>
           
           <nav className="hidden md:flex items-center space-x-6">
-            <Link to="/" className="hover:opacity-80 transition-opacity">{getContent("site.header.3", "Home")}</Link>
+            <Link to="/" className="hover:opacity-80 transition-opacity">{renderContent("site.header.3", "Home")}</Link>
             
             {profile?.role === 'admin' && (
-              <Link to="/admin" className="hover:opacity-80 transition-opacity">{getContent("site.header.4", "Admin")}</Link>
+              <Link to="/admin" className="hover:opacity-80 transition-opacity">{renderContent("site.header.4", "Admin")}</Link>
             )}
             {user ? (
-              <Button variant="secondary" size="sm" onClick={signOut}>{getContent("site.header.5", "Uitloggen")}</Button>
+              <Button variant="secondary" size="sm" onClick={signOut}>{renderContent("site.header.5", "Uitloggen")}</Button>
             ) : (
               <Link to="/auth">
-                <Button variant="secondary" size="sm">{getContent("site.header.6", "Inloggen")}</Button>
+                <Button variant="secondary" size="sm">{renderContent("site.header.6", "Inloggen")}</Button>
               </Link>
             )}
           </nav>
 
           <div className="md:hidden">
             {user ? (
-              <Button variant="secondary" size="sm" onClick={signOut}>{getContent("site.header.5", "Uitloggen")}</Button>
+              <Button variant="secondary" size="sm" onClick={signOut}>{renderContent("site.header.5", "Uitloggen")}</Button>
             ) : (
               <Link to="/auth">
-                <Button variant="secondary" size="sm">{getContent("site.header.6", "Inloggen")}</Button>
+                <Button variant="secondary" size="sm">{renderContent("site.header.6", "Inloggen")}</Button>
               </Link>
             )}
           </div>

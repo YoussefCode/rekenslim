@@ -26,7 +26,7 @@ interface UserInfoFormProps {
 }
 
 const UserInfoForm = ({ onSubmit }: UserInfoFormProps) => {
-  const { getContent } = useContent();
+  const { getContent, renderContent } = useContent();
   const navigate = useNavigate();
   const form = useForm<UserInfo>({
     resolver: zodResolver(formSchema),
@@ -46,8 +46,8 @@ const UserInfoForm = ({ onSubmit }: UserInfoFormProps) => {
   return (
     <Card>
       <CardHeader className="text-center">
-        <CardTitle className="text-2xl text-foreground">{getContent("site.userinfoform.1", "Persoonlijke Informatie")}</CardTitle>
-        <p className="text-muted-foreground">{getContent("site.userinfoform.2", "Vul je gegevens in om de quiz te starten")}</p>
+        <CardTitle className="text-2xl text-foreground">{renderContent("site.userinfoform.1", "Persoonlijke Informatie")}</CardTitle>
+        <p className="text-muted-foreground">{renderContent("site.userinfoform.2", "Vul je gegevens in om de quiz te starten")}</p>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -58,7 +58,7 @@ const UserInfoForm = ({ onSubmit }: UserInfoFormProps) => {
                 name="firstName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{getContent("site.userinfoform.3", "Voornaam *")}</FormLabel>
+                    <FormLabel>{renderContent("site.userinfoform.3", "Voornaam *")}</FormLabel>
                     <FormControl>
                       <Input placeholder={getContent("site.userinfoform.10", "Je voornaam")} {...field} />
                     </FormControl>
@@ -72,7 +72,7 @@ const UserInfoForm = ({ onSubmit }: UserInfoFormProps) => {
                 name="lastName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{getContent("site.userinfoform.4", "Achternaam *")}</FormLabel>
+                    <FormLabel>{renderContent("site.userinfoform.4", "Achternaam *")}</FormLabel>
                     <FormControl>
                       <Input placeholder={getContent("site.userinfoform.11", "Je achternaam")} {...field} />
                     </FormControl>
@@ -87,7 +87,7 @@ const UserInfoForm = ({ onSubmit }: UserInfoFormProps) => {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{getContent("site.userinfoform.5", "E-mailadres *")}</FormLabel>
+                  <FormLabel>{renderContent("site.userinfoform.5", "E-mailadres *")}</FormLabel>
                   <FormControl>
                     <Input type="email" placeholder={getContent("site.userinfoform.12", "je@email.com")} {...field} />
                   </FormControl>
@@ -101,7 +101,7 @@ const UserInfoForm = ({ onSubmit }: UserInfoFormProps) => {
               name="phoneNumber"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{getContent("site.userinfoform.6", "Telefoonnummer *")}</FormLabel>
+                  <FormLabel>{renderContent("site.userinfoform.6", "Telefoonnummer *")}</FormLabel>
                   <FormControl>
                     <Input placeholder={getContent("site.userinfoform.13", "06 12345678")} {...field} />
                   </FormControl>
@@ -115,7 +115,7 @@ const UserInfoForm = ({ onSubmit }: UserInfoFormProps) => {
               name="parentName"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{getContent("site.userinfoform.7", "Ouder/Begeleider (optioneel)")}</FormLabel>
+                  <FormLabel>{renderContent("site.userinfoform.7", "Ouder/Begeleider (optioneel)")}</FormLabel>
                   <FormControl>
                     <Input placeholder={getContent("site.userinfoform.14", "Naam van ouder of begeleider")} {...field} />
                   </FormControl>
@@ -124,10 +124,10 @@ const UserInfoForm = ({ onSubmit }: UserInfoFormProps) => {
               )}
             />
 
-            <Button type="submit" className="w-full">{getContent("site.userinfoform.8", "Start Quiz")}</Button>
+            <Button type="submit" className="w-full">{renderContent("site.userinfoform.8", "Start Quiz")}</Button>
 
             <Button type="button" variant="ghost" className="w-full" onClick={() => navigate(-1)}>
-              <ArrowLeft className="mr-2 h-4 w-4" />{getContent("site.userinfoform.9", "Terug")}</Button>
+              <ArrowLeft className="mr-2 h-4 w-4" />{renderContent("site.userinfoform.9", "Terug")}</Button>
           </form>
         </Form>
       </CardContent>

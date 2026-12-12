@@ -14,7 +14,7 @@ interface PracticeMaterial {
 }
 
 const Practice = () => {
-  const { getContent } = useContent();
+  const { getContent, renderContent } = useContent();
   const navigate = useNavigate();
   const { data: materials = [], isLoading, isError } = useQuery({
     queryKey: ["practice-materials"],
@@ -33,20 +33,20 @@ const Practice = () => {
     <div className="min-h-screen bg-gradient-to-br from-primary/5 to-secondary/5 p-6">
       <div className="max-w-2xl mx-auto">
         <div className="text-center mb-10 mt-8">
-          <h1 className="text-3xl font-bold text-foreground">{getContent("site.practice.1", "Oefenen")}</h1>
-          <p className="text-muted-foreground mt-2">{getContent("site.practice.2", "Kies een oefenset om te starten")}</p>
+          <h1 className="text-3xl font-bold text-foreground">{renderContent("site.practice.1", "Oefenen")}</h1>
+          <p className="text-muted-foreground mt-2">{renderContent("site.practice.2", "Kies een oefenset om te starten")}</p>
         </div>
 
-        {isLoading && <p className="text-center text-muted-foreground">{getContent("site.practice.3", "Oefenmateriaal laden...")}</p>}
-        {isError && <p className="text-center text-muted-foreground">{getContent("site.practice.4", "Het oefenmateriaal kon niet worden geladen. Probeer het opnieuw.")}</p>}
+        {isLoading && <p className="text-center text-muted-foreground">{renderContent("site.practice.3", "Oefenmateriaal laden...")}</p>}
+        {isError && <p className="text-center text-muted-foreground">{renderContent("site.practice.4", "Het oefenmateriaal kon niet worden geladen. Probeer het opnieuw.")}</p>}
         {!isLoading && !isError && materials.length === 0 && (
-          <p className="text-center text-muted-foreground">{getContent("site.practice.5", "Er is nog geen oefenmateriaal beschikbaar.")}</p>
+          <p className="text-center text-muted-foreground">{renderContent("site.practice.5", "Er is nog geen oefenmateriaal beschikbaar.")}</p>
         )}
 
         {materials.length > 0 && (
           <div className="mt-6">
-            <h2 className="text-xl font-bold text-foreground mb-1">{getContent("site.practice.6", "Oefenmateriaal")}</h2>
-            <p className="text-sm text-muted-foreground mb-4">{getContent("site.practice.7", "Kies een onderdeel en start direct met de oefeningen.")}</p>
+            <h2 className="text-xl font-bold text-foreground mb-1">{renderContent("site.practice.6", "Oefenmateriaal")}</h2>
+            <p className="text-sm text-muted-foreground mb-4">{renderContent("site.practice.7", "Kies een onderdeel en start direct met de oefeningen.")}</p>
             <div className="grid gap-3">
               {materials.map((m) => (
                 <button
@@ -74,7 +74,7 @@ const Practice = () => {
 
         <div className="mt-8">
           <Button variant="outline" onClick={() => navigate("/")}>
-            <ArrowLeft className="mr-2 h-4 w-4" />{getContent("site.practice.8", "Terug naar home")}</Button>
+            <ArrowLeft className="mr-2 h-4 w-4" />{renderContent("site.practice.8", "Terug naar home")}</Button>
         </div>
       </div>
     </div>

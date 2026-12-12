@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { resolveSiteText } from '@/lib/site-texts';
+import { EditableSiteText } from '@/components/EditableSiteText';
 
 export const useContent = () => {
   const { data: content = {}, isLoading: loading, refetch } = useQuery({
@@ -12,5 +13,6 @@ export const useContent = () => {
     },
   });
   const getContent = (key: string, defaultValue = '') => resolveSiteText(content, key, defaultValue);
-  return { content, loading, getContent, refetch };
+  const renderContent = (key: string, defaultValue = '') => <EditableSiteText key={key} textKey={key} value={getContent(key, defaultValue)} defaultValue={defaultValue} />;
+  return { content, loading, getContent, renderContent, refetch };
 };

@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ArrowLeft } from 'lucide-react';
 
 const Auth = () => {
-  const { getContent } = useContent();
+  const { getContent, renderContent } = useContent();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [firstName, setFirstName] = useState('');
@@ -178,24 +178,24 @@ const Auth = () => {
     <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-primary/5 to-secondary/5 p-4 gap-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold">{getContent("site.auth.1", "Rekenslim.nl")}</CardTitle>
-          <CardDescription>{getContent("site.auth.2", "Log in als leerling of beheerder")}</CardDescription>
+          <CardTitle className="text-2xl font-bold">{renderContent("site.auth.1", "Rekenslim.nl")}</CardTitle>
+          <CardDescription>{renderContent("site.auth.2", "Log in als leerling of beheerder")}</CardDescription>
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="login" className="space-y-4">
             <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="login">{getContent("site.auth.3", "Inloggen")}</TabsTrigger>
-              <TabsTrigger value="signup">{getContent("site.auth.4", "Registreren")}</TabsTrigger>
+              <TabsTrigger value="login">{renderContent("site.auth.3", "Inloggen")}</TabsTrigger>
+              <TabsTrigger value="signup">{renderContent("site.auth.4", "Registreren")}</TabsTrigger>
             </TabsList>
             
             <TabsContent value="login">
               {forgotOpen ? (
                 <form onSubmit={handleResetSubmit} className="space-y-4">
                   <div className="space-y-2 text-sm text-muted-foreground">
-                    <p>{getContent("site.auth.5", "Vul je e-mailadres in en we sturen direct een resetlink.")}</p>
+                    <p>{renderContent("site.auth.5", "Vul je e-mailadres in en we sturen direct een resetlink.")}</p>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="forgot-email">{getContent("site.auth.6", "E-mailadres")}</Label>
+                    <Label htmlFor="forgot-email">{renderContent("site.auth.6", "E-mailadres")}</Label>
                     <Input
                       id="forgot-email"
                       type="email"
@@ -206,19 +206,19 @@ const Auth = () => {
                     />
                   </div>
                   <Button type="submit" className="w-full" disabled={resetLoading}>
-                    {resetLoading ? getContent("site.auth.32", "Versturen...") : getContent("site.auth.33", "Stuur resetlink")}
+                    {resetLoading ? renderContent("site.auth.32", "Versturen...") : renderContent("site.auth.33", "Stuur resetlink")}
                   </Button>
                   <Button
                     type="button"
                     variant="ghost"
                     className="w-full"
                     onClick={() => setForgotOpen(false)}
-                  >{getContent("site.auth.7", "Terug naar inloggen")}</Button>
+                  >{renderContent("site.auth.7", "Terug naar inloggen")}</Button>
                 </form>
               ) : (
                 <form onSubmit={handleLogin} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="email">{getContent("site.auth.8", "Email")}</Label>
+                    <Label htmlFor="email">{renderContent("site.auth.8", "Email")}</Label>
                     <Input
                       id="email"
                       type="email"
@@ -228,7 +228,7 @@ const Auth = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="password">{getContent("site.auth.9", "Wachtwoord")}</Label>
+                    <Label htmlFor="password">{renderContent("site.auth.9", "Wachtwoord")}</Label>
                     <Input
                       id="password" 
                       type="password"
@@ -238,7 +238,7 @@ const Auth = () => {
                     />
                   </div>
                   <Button type="submit" className="w-full" disabled={loading}>
-                    {loading ? getContent("site.auth.34", "Bezig met inloggen...") : getContent("site.auth.3", "Inloggen")}
+                    {loading ? renderContent("site.auth.34", "Bezig met inloggen...") : renderContent("site.auth.3", "Inloggen")}
                   </Button>
                   <div className="text-sm text-muted-foreground text-center space-y-2">
                     <Button
@@ -251,7 +251,7 @@ const Auth = () => {
                         }
                         setForgotOpen(true);
                       }}
-                    >{getContent("site.auth.10", "Wachtwoord resetten?")}</Button>
+                    >{renderContent("site.auth.10", "Wachtwoord resetten?")}</Button>
                   </div>
                 </form>
               )}
@@ -261,7 +261,7 @@ const Auth = () => {
               <form onSubmit={handleSignUp} className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="signup-firstname">{getContent("site.auth.11", "Voornaam")}</Label>
+                    <Label htmlFor="signup-firstname">{renderContent("site.auth.11", "Voornaam")}</Label>
                     <Input
                       id="signup-firstname"
                       value={firstName}
@@ -270,7 +270,7 @@ const Auth = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="signup-lastname">{getContent("site.auth.12", "Achternaam")}</Label>
+                    <Label htmlFor="signup-lastname">{renderContent("site.auth.12", "Achternaam")}</Label>
                     <Input
                       id="signup-lastname"
                       value={lastName}
@@ -280,7 +280,7 @@ const Auth = () => {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="signup-email">{getContent("site.auth.8", "Email")}</Label>
+                  <Label htmlFor="signup-email">{renderContent("site.auth.8", "Email")}</Label>
                   <Input
                     id="signup-email"
                     type="email"
@@ -290,7 +290,7 @@ const Auth = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="signup-password">{getContent("site.auth.9", "Wachtwoord")}</Label>
+                  <Label htmlFor="signup-password">{renderContent("site.auth.9", "Wachtwoord")}</Label>
                   <Input
                     id="signup-password"
                     type="password"
@@ -300,7 +300,7 @@ const Auth = () => {
                   />
                 </div>
                 <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? getContent("site.auth.35", "Bezig met registreren...") : getContent("site.auth.4", "Registreren")}
+                  {loading ? renderContent("site.auth.35", "Bezig met registreren...") : renderContent("site.auth.4", "Registreren")}
                 </Button>
               </form>
             </TabsContent>
@@ -309,7 +309,7 @@ const Auth = () => {
       </Card>
       <div className="text-center">
         <Button variant="ghost" onClick={() => navigate('/')}>
-          <ArrowLeft className="mr-2 h-4 w-4" />{getContent("site.auth.13", "Terug naar home")}</Button>
+          <ArrowLeft className="mr-2 h-4 w-4" />{renderContent("site.auth.13", "Terug naar home")}</Button>
       </div>
     </div>
   );

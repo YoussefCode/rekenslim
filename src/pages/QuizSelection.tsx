@@ -6,21 +6,21 @@ import { useNavigate } from "react-router-dom";
 import { Calculator, TrendingUp } from "lucide-react";
 
 const QuizSelection = () => {
-  const { getContent } = useContent();
+  const { getContent, renderContent } = useContent();
   const navigate = useNavigate();
 
   const quizLevels = [
     {
       id: "1f",
-      title: getContent("site.quizselection.4", "Test 1F"),
-      description: getContent("site.quizselection.5", "Test je basisvaardigheden in rekenen niveau 1F"),
+      title: renderContent("site.quizselection.4", "Test 1F"),
+      description: renderContent("site.quizselection.5", "Test je basisvaardigheden in rekenen niveau 1F"),
       icon: Calculator,
       color: "from-primary to-primary/80",
     },
     {
       id: "2f",
-      title: getContent("site.quizselection.6", "Test 2F"),
-      description: getContent("site.quizselection.7", "Gevorderde rekenvaardigheden voor niveau 2F"),
+      title: renderContent("site.quizselection.6", "Test 2F"),
+      description: renderContent("site.quizselection.7", "Gevorderde rekenvaardigheden voor niveau 2F"),
       icon: TrendingUp,
       color: "from-primary to-primary/80",
     }
@@ -34,8 +34,8 @@ const QuizSelection = () => {
     <div className="min-h-screen bg-gradient-to-br from-primary/5 to-secondary/5 p-4">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-foreground mb-4">{getContent("site.quizselection.1", "Kies je rekentest niveau")}</h1>
-          <p className="text-lg text-muted-foreground">{getContent("site.quizselection.2", "Selecteer het niveau dat bij jou past")}</p>
+          <h1 className="text-4xl font-bold text-foreground mb-4">{renderContent("site.quizselection.1", "Kies je rekentest niveau")}</h1>
+          <p className="text-lg text-muted-foreground">{renderContent("site.quizselection.2", "Selecteer het niveau dat bij jou past")}</p>
         </div>
 
         <div className="grid md:grid-cols-2 gap-6">
@@ -65,7 +65,7 @@ const QuizSelection = () => {
                       handleQuizSelect(level.id);
                     }}
                   >
-                    {getContent("site.quizselection.8", "Start")} {level.title}
+                    {renderContent("site.quizselection.8", "Start")} {level.title}
                   </Button>
                 </CardContent>
               </Card>
@@ -78,7 +78,7 @@ const QuizSelection = () => {
             variant="outline" 
             onClick={() => navigate('/')}
             size="lg"
-          >{getContent("site.quizselection.3", "Terug naar home")}</Button>
+          >{renderContent("site.quizselection.3", "Terug naar home")}</Button>
         </div>
       </div>
     </div>

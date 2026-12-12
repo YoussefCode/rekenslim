@@ -14,7 +14,7 @@ interface PracticeMaterial {
 }
 
 const PracticeMaterial = () => {
-  const { getContent } = useContent();
+  const { getContent, renderContent } = useContent();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
@@ -87,7 +87,7 @@ const PracticeMaterial = () => {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <p>{getContent("site.practicematerial.4", "Laden...")}</p>
+        <p>{renderContent("site.practicematerial.4", "Laden...")}</p>
       </div>
     );
   }
@@ -95,9 +95,9 @@ const PracticeMaterial = () => {
   if (!material) {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4 px-4 text-center">
-        <p className="text-muted-foreground">{getContent("site.practicematerial.5", "Dit oefenmateriaal bestaat niet (meer).")}</p>
+        <p className="text-muted-foreground">{renderContent("site.practicematerial.5", "Dit oefenmateriaal bestaat niet (meer).")}</p>
         <Button variant="outline" onClick={() => navigate("/oefenen")}>
-          <ArrowLeft className="h-4 w-4 mr-2" />{getContent("site.practicematerial.6", "Terug naar oefenen")}</Button>
+          <ArrowLeft className="h-4 w-4 mr-2" />{renderContent("site.practicematerial.6", "Terug naar oefenen")}</Button>
       </div>
     );
   }
@@ -112,14 +112,14 @@ const PracticeMaterial = () => {
             onClick={() => navigate("/oefenen")}
             className="text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
           >
-            <ArrowLeft className="h-4 w-4 mr-1" />{getContent("site.practicematerial.6", "Terug naar oefenen")}</Button>
+            <ArrowLeft className="h-4 w-4 mr-1" />{renderContent("site.practicematerial.6", "Terug naar oefenen")}</Button>
           <p className="truncate text-sm font-semibold">{material.title}</p>
         </div>
       </div>
 
       {loadingHtml ? (
         <div className="flex-1 flex items-center justify-center">
-          <p>{getContent("site.practicematerial.4", "Laden...")}</p>
+          <p>{renderContent("site.practicematerial.4", "Laden...")}</p>
         </div>) : htmlContent ? (<iframe
           srcDoc={htmlContent}
           className="flex-1 w-full border-0"
@@ -136,8 +136,8 @@ const PracticeMaterial = () => {
           <Card className="max-w-md">
             <CardContent className="py-12 text-center text-muted-foreground">
               <BookOpen className="h-10 w-10 mx-auto mb-3 opacity-50" />
-              <p>{getContent("site.practicematerial.9", "Er is nog geen materiaal gekoppeld aan dit onderdeel.")}</p>
-              <p className="text-sm">{getContent("site.practicematerial.10", "Neem contact op met je docent.")}</p>
+              <p>{renderContent("site.practicematerial.9", "Er is nog geen materiaal gekoppeld aan dit onderdeel.")}</p>
+              <p className="text-sm">{renderContent("site.practicematerial.10", "Neem contact op met je docent.")}</p>
             </CardContent>
           </Card>
         </div>

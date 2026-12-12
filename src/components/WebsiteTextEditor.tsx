@@ -9,8 +9,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
+import { useContext } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { WebsiteEditingContext } from './EditableSiteText';
 
 export default function WebsiteTextEditor() {
+  const { startEditing } = useContext(WebsiteEditingContext);
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { data: isAdmin, isLoading, isError } = useQuery({
     queryKey: ['website-text-admin', user?.id],
@@ -46,6 +51,11 @@ export default function WebsiteTextEditor() {
   if (!isAdmin) return <p>Alleen beheerders kunnen websiteteksten wijzigen.</p>;
   const visible = siteTexts.filter(item => (group === 'Alle pagina’s' || item.group === group) && `${item.group} ${item.label} ${content[item.key] || ''}`.toLowerCase().includes(search.toLowerCase()));
   return <div className="space-y-5">
+    <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 space-y-3">
+      <h2 className="text-lg font-semibold">Bewerk teksten op de website zelf</h2>
+      <p className="text-sm text-muted-foreground">Open de website in bewerkstand en klik op een omlijnde tekst. Zo zie je precies waar je iets aanpast. De lijst hieronder blijft beschikbaar voor meldingen en andere teksten.</p>
+      <Button onClick={() => { startEditing(); navigate('/'); }}>Teksten op de website aanpassen</Button>
+    </div>
     <div><h2 className="text-2xl font-semibold">Website Tekst</h2><p className="text-sm text-muted-foreground mt-1">Pas koppen, knoppen en meldingen aan. Sla elke tekst apart op. De inhoud van HTML-bestanden blijft ongewijzigd; namen van oefensets wijzig je bij Oefenvragen.</p></div>
     <div className="grid gap-3 sm:grid-cols-2">
       <div><Label htmlFor="text-search">Zoek tekst</Label><Input id="text-search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Zoek op tekst of pagina" /></div>

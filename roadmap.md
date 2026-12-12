@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Bewerkstand op de website: teksten op hun eigen plek aanklikken, wijzigen en opslaan, uitsluitend voor beheerders.
+- [x] Bewerkstand gecontroleerd op computer en telefoon met gesimuleerde beheerdersverbinding: opslaan, annuleren, opnieuw proberen, standaardtekst terugzetten en gewone navigatie.
+
 - [x] Vervang 1F, 2F en dyscalculie door aangeleverde HTML-testen met bestaande resultaatdeling
 - [x] Controleer alle drie de testen, inzendingen en terugknoppen; proefuitslagen opgeslagen en e-mails geaccepteerd
 

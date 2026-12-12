@@ -18,7 +18,7 @@ interface StudentDomain {
 }
 
 const StudentDashboard = () => {
-  const { getContent } = useContent();
+  const { getContent, renderContent } = useContent();
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
   const { toast } = useToast();
@@ -136,7 +136,7 @@ const StudentDashboard = () => {
   if (authLoading || loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <p>{getContent("site.studentdashboard.1", "Laden...")}</p>
+        <p>{renderContent("site.studentdashboard.1", "Laden...")}</p>
       </div>
     );
   }
@@ -148,12 +148,12 @@ const StudentDashboard = () => {
         <Header />
         <div className="px-4 py-2">
           <Button variant="ghost" size="sm" onClick={handleBack} className="mb-2">
-            <ArrowLeft className="h-4 w-4 mr-1" />{getContent("site.studentdashboard.2", "Terug naar domeinen")}</Button>
+            <ArrowLeft className="h-4 w-4 mr-1" />{renderContent("site.studentdashboard.2", "Terug naar domeinen")}</Button>
         </div>
 
         {loadingHtml ? (
           <div className="flex-1 flex items-center justify-center">
-            <p>{getContent("site.studentdashboard.1", "Laden...")}</p>
+            <p>{renderContent("site.studentdashboard.1", "Laden...")}</p>
           </div>
         ) : htmlContent ? (
           <iframe
@@ -173,8 +173,8 @@ const StudentDashboard = () => {
           <div className="flex-1 flex items-center justify-center">
             <Card>
               <CardContent className="py-12 text-center text-muted-foreground">
-                <p>{getContent("site.studentdashboard.3", "Er is nog geen inhoud beschikbaar voor dit domein.")}</p>
-                <p className="text-sm">{getContent("site.studentdashboard.4", "Neem contact op met je docent.")}</p>
+                <p>{renderContent("site.studentdashboard.3", "Er is nog geen inhoud beschikbaar voor dit domein.")}</p>
+                <p className="text-sm">{renderContent("site.studentdashboard.4", "Neem contact op met je docent.")}</p>
               </CardContent>
             </Card>
           </div>
@@ -189,17 +189,17 @@ const StudentDashboard = () => {
       <Header />
       <div className="container mx-auto px-4 py-8 max-w-3xl">
         <Button variant="ghost" size="sm" onClick={() => navigate("/")} className="mb-4">
-          <ArrowLeft className="h-4 w-4 mr-1" />{getContent("site.studentdashboard.5", "Terug naar home")}</Button>
+          <ArrowLeft className="h-4 w-4 mr-1" />{renderContent("site.studentdashboard.5", "Terug naar home")}</Button>
 
-        <h1 className="text-2xl font-bold text-foreground mb-2">{getContent("site.studentdashboard.6", "Mijn Leeromgeving")}</h1>
-        <p className="text-muted-foreground mb-6">{getContent("site.studentdashboard.7", "Jouw persoonlijke domeinen met lesstof en oefenvragen")}</p>
+        <h1 className="text-2xl font-bold text-foreground mb-2">{renderContent("site.studentdashboard.6", "Mijn Leeromgeving")}</h1>
+        <p className="text-muted-foreground mb-6">{renderContent("site.studentdashboard.7", "Jouw persoonlijke domeinen met lesstof en oefenvragen")}</p>
 
         {domains.length === 0 ? (
           <Card>
             <CardContent className="py-12 text-center text-muted-foreground">
               <BookOpen className="h-12 w-12 mx-auto mb-4 opacity-50" />
-              <p>{getContent("site.studentdashboard.8", "Er zijn nog geen domeinen aan jou toegewezen.")}</p>
-              <p className="text-sm">{getContent("site.studentdashboard.4", "Neem contact op met je docent.")}</p>
+              <p>{renderContent("site.studentdashboard.8", "Er zijn nog geen domeinen aan jou toegewezen.")}</p>
+              <p className="text-sm">{renderContent("site.studentdashboard.4", "Neem contact op met je docent.")}</p>
             </CardContent>
           </Card>
         ) : (
@@ -221,7 +221,7 @@ const StudentDashboard = () => {
                         <p className="text-sm text-muted-foreground">{d.description}</p>
                       )}
                       <p className="text-xs text-muted-foreground mt-1">
-                        {getContent("site.studentdashboard.14", "Toegevoegd op:")} {formatAddedAt(d.created_at)}
+                        {renderContent("site.studentdashboard.14", "Toegevoegd op:")} {formatAddedAt(d.created_at)}
                       </p>
                     </div>
                   </div>
