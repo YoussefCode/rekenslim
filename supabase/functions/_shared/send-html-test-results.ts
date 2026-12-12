@@ -29,11 +29,11 @@ export async function sendHtmlTestResults(payload: any, allowedKinds: TestKind[]
     const html = `<h2>${label} - Rekenslim.nl</h2><p><b>Naam:</b> ${escape(userInfo.firstName)} ${escape(userInfo.lastName)}<br><b>Email:</b> ${escape(userInfo.email)}<br><b>Telefoon:</b> ${escape(userInfo.phoneNumber)}<br><b>Ouder/begeleider:</b> ${escape(userInfo.parentName)}</p><p><b>Score:</b> ${graded.score} van ${graded.total} (${graded.percentage}%)<br><b>Datum:</b> ${new Date(result.tijdstip ?? result.ingeleverdOp ?? 0).toLocaleString('nl-NL', { timeZone: 'Europe/Amsterdam' })}</p><h3>Resultaten per onderdeel</h3><ul>${Object.entries(graded.domainResults).map(([domain, d]) => `<li>${escape(domain)}: ${d.correct} van ${d.total}</li>`).join('')}</ul><h3>Detail per vraag</h3><ol>${graded.details.map(d => `<li><b>${escape(d.question)}</b><br>Ingevuld: ${escape(d.answer)} — ${d.isCorrect ? 'Goed' : `Fout (correct: ${escape(d.expected)})`}</li>`).join('')}</ol><p>Inzending: ${attemptId}</p>`;
     const primaryRecipients = ['testuitslagen@rekenslim.nl', 'info@rekenslim.nl'];
     const subject = `${label} - ${userInfo.firstName} ${userInfo.lastName} - ${graded.percentage}%`;
-    const { error } = await sendEmail({ from: 'Rekenslim <onboarding@resend.dev>', to: primaryRecipients, subject, html }, `${attemptId}-primary`);
+    const { error } = await sendEmail({ from: 'Rekenslim <info@rekenslim.nl>', to: primaryRecipients, subject, html }, `${attemptId}-primary`);
     if (error) {
       const text = JSON.stringify(error);
       if (!text.includes('only send testing emails') && !text.includes('verify a domain')) throw new Error('E-mail verzenden mislukt');
-      const { error: fallbackError } = await sendEmail({ from: 'Rekenslim <onboarding@resend.dev>', to: ['yelmourabit@outlook.com'], subject: `[FALLBACK] ${subject}`, html: `<p>Bedoelde ontvanger: ${primaryRecipients.join(', ')}</p>${html}` }, `${attemptId}-fallback`);
+      const { error: fallbackError } = await sendEmail({ from: 'Rekenslim <info@rekenslim.nl>', to: ['yelmourabit@outlook.com'], subject: `[FALLBACK] ${subject}`, html: `<p>Bedoelde ontvanger: ${primaryRecipients.join(', ')}</p>${html}` }, `${attemptId}-fallback`);
       if (fallbackError) throw new Error('E-mail verzenden mislukt');
     }
     return new Response(JSON.stringify({ success: true, submissionId, score: graded.score, total_questions: graded.total, percentage: graded.percentage }), { headers });

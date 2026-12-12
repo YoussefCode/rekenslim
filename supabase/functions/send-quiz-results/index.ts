@@ -148,7 +148,7 @@ const handler = async (req: Request): Promise<Response> => {
     const primaryRecipients = ["testuitslagen@rekenslim.nl", "info@rekenslim.nl"];
 
     const { data: emailData, error: emailError }: any = await resend.emails.send({
-      from: "Rekenslim <onboarding@resend.dev>",
+      from: "Rekenslim <info@rekenslim.nl>",
       to: primaryRecipients,
       subject: `Nieuwe Quiz Resultaten ${level === 'basis' ? 'Basis' : 'Niveau 2F'} - ${userInfo.firstName} ${userInfo.lastName}`,
       html,
@@ -167,7 +167,7 @@ const handler = async (req: Request): Promise<Response> => {
           ${html}
         `;
         const { error: fallbackError }: any = await resend.emails.send({
-          from: "Rekenslim <onboarding@resend.dev>",
+          from: "Rekenslim <info@rekenslim.nl>",
           to: [fallbackRecipient],
           subject: `[FALLBACK] Nieuwe Quiz Resultaten ${level === 'basis' ? 'Basis' : 'Niveau 2F'} - ${userInfo.firstName} ${userInfo.lastName}`,
           html: fallbackHtml,

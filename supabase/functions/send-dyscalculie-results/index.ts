@@ -58,7 +58,7 @@ const handler = async (req: Request): Promise<Response> => {
     const primaryRecipients = ["testuitslagen@rekenslim.nl", "info@rekenslim.nl"];
 
     const { error: emailError }: any = await resend.emails.send({
-      from: "Rekenslim <onboarding@resend.dev>",
+      from: "Rekenslim <info@rekenslim.nl>",
       to: primaryRecipients,
       subject: `Dyscalculie Screening - ${userInfo.firstName} ${userInfo.lastName} - ${conclusie}`,
       html,
@@ -70,7 +70,7 @@ const handler = async (req: Request): Promise<Response> => {
       if (errText.includes("only send testing emails") || errText.includes("verify a domain")) {
         const fallbackRecipient = "yelmourabit@outlook.com";
         const { error: fallbackError }: any = await resend.emails.send({
-          from: "Rekenslim <onboarding@resend.dev>",
+          from: "Rekenslim <info@rekenslim.nl>",
           to: [fallbackRecipient],
           subject: `[FALLBACK] Dyscalculie Screening - ${userInfo.firstName} ${userInfo.lastName}`,
           html: `<p><b>FALLBACK:</b> Bedoelde ontvanger: ${primaryRecipients.join(", ")}</p><hr/>${html}`,
