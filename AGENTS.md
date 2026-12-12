@@ -16,3 +16,5 @@
 - Mark admin selection rows with site-list-item to isolate their blue hover from card action-button styling; hovering a list container must never highlight every row.
 
 - Website text formatting uses a shared plain-text parser and React phrasing elements (never raw HTML) so paragraphs, emphasis and lists work safely inside existing labels; both admin editors share the formatting toolbar and preview.
+- Scope independent rich text panels and soft orange hover to site-rich-copy on homepage descriptions and editor previews, without site-hover-card on the enclosing column, so hovering one panel never recolors the whole column.
+- Keep homepage summaries on separate editable keys and preserve original descriptions inside native details; expand details in editing mode so existing texts stay directly selectable.

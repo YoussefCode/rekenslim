@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Homepage-teksten als losse vlakken zonder witte buitenkaart; afzonderlijk zacht oranje aanwijseffect op computer en telefoon gecontroleerd.
+- [x] Korte samenvattingen met gelijke hoogte en uitlijning; bestaande lange teksten onder Lees meer behouden. Beide teksten bewerkbaar, gecontroleerd met gesimuleerde beheerder; 36 tests geslaagd.
+
 - [x] Per module tijdgrafiek en duur per opgeslagen poging in minuten/seconden; oude ontbrekende tijden als onbekend getoond.
 - [x] Ontbrekende moduletijden vanaf openen meten; omrekening, iframe-opslag en beheerweergave op computer en mobiel getest met proefgegevens, 25 tests geslaagd.
 

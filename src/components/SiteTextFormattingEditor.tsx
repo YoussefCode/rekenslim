@@ -21,7 +21,7 @@ export default function SiteTextFormattingEditor({ id, value, onChange, disabled
     <p className="text-xs text-muted-foreground">Selecteer tekst en kies de opmaak. Enter maakt een nieuwe regel; een lege regel maakt een nieuwe alinea.</p>
     <details open className="rounded-lg border bg-background p-3">
       <summary className="cursor-pointer text-xs font-semibold text-muted-foreground">Voorbeeld van de opmaak</summary>
-      <div role="region" aria-label="Voorbeeld van de opmaak" className="mt-3 text-sm leading-relaxed text-foreground"><FormattedSiteText value={value} />{!value && <span className="text-muted-foreground">Je tekstvoorbeeld verschijnt hier.</span>}</div>
+      <div role="region" aria-label="Voorbeeld van de opmaak" className="site-rich-copy mt-3 text-sm leading-relaxed text-foreground"><FormattedSiteText value={value} />{!value && <span className="text-muted-foreground">Je tekstvoorbeeld verschijnt hier.</span>}</div>
     </details>
   </div>;
 }

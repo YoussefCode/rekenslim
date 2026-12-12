@@ -1,8 +1,11 @@
 import { useContent } from "@/hooks/useContent";
+import { useContext } from "react";
+import { WebsiteEditingContext } from "@/components/EditableSiteText";
 import {
   BookOpen,
   Brain,
   Calculator,
+  ChevronDown,
   ClipboardList,
   GraduationCap,
   HeartHandshake,
@@ -17,6 +20,7 @@ import Header from "@/components/Header";
 
 const Index = () => {
   const { getContent, renderContent } = useContent();
+  const { editing } = useContext(WebsiteEditingContext);
   const navigate = useNavigate();
   const { user, profile } = useAuth();
   const isStudent = !!user && profile?.role === "student";
@@ -26,16 +30,19 @@ const Index = () => {
     {
       icon: Brain,
       title: renderContent("site.index.16", "Vooronderzoek"),
+      summary: renderContent("site.index.summary.research", "Ontdek waar rekenen vastloopt. We brengen de rekenontwikkeling helder in kaart."),
       text: renderContent("site.index.17", "Bij dyscalculie of een hardnekkige rekenachterstand.")
     },
     {
       icon: ClipboardList,
       title: renderContent("site.index.18", "Handelingsplan"),
+      summary: renderContent("site.index.summary.plan", "Van inzicht naar een helder plan. Met gerichte doelen en concrete stappen op maat."),
       text: renderContent("site.index.19", "Duidelijke doelen en een werkplan op maat.")
     },
     {
       icon: HeartHandshake,
       title: renderContent("site.index.20", "Begeleiding"),
+      summary: renderContent("site.index.summary.guidance", "Oefenen met wat écht nodig is. Persoonlijk lesmateriaal voor resultaat en zelfvertrouwen."),
       text: renderContent("site.index.21", "Samen groeien in resultaat en zelfvertrouwen.")
     }
   ];
@@ -135,24 +142,33 @@ const Index = () => {
       </section>
 
       {/* Pillars */}
-      <section className="py-5">
+      <section className="py-7 sm:py-8">
         <div className="container mx-auto px-4">
-          <div className="mx-auto grid max-w-4xl items-start gap-3 sm:grid-cols-3">
-            {pillars.map(({ icon: Icon, title, text }, index) => (
-              <div
+          <div className="mx-auto grid max-w-6xl items-start gap-7 sm:grid-cols-3 sm:gap-5 lg:gap-8">
+            {pillars.map(({ icon: Icon, title, summary, text }, index) => (
+              <article
                 key={index}
-                className="site-hover-card rounded-lg border border-border bg-card p-4 text-center shadow-sm transition-all hover:-translate-y-1 hover:shadow-md"
+                className="home-pillar min-w-0 text-left"
               >
-                <div className="mx-auto mb-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary/10">
-                  <Icon className="h-4 w-4 text-primary" />
+                <div className="home-pillar-heading mb-5 flex items-center gap-3">
+                  <div className="home-pillar-icon inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10">
+                    <Icon className="h-5 w-5 text-primary" strokeWidth={1.8} />
+                  </div>
+                  <h2 className="text-lg font-bold tracking-tight text-foreground">
+                    {title}
+                  </h2>
                 </div>
-                <h2 className="text-sm font-semibold text-foreground">
-                  {title}
-                </h2>
-                <p className="mt-3 text-left text-sm leading-relaxed text-muted-foreground">
-                  {text}
-                </p>
-              </div>
+                <div className="home-pillar-summary site-rich-copy text-left text-sm leading-relaxed text-foreground/80">
+                  {summary}
+                </div>
+                <details className="home-pillar-details mt-3" open={editing ? true : undefined}>
+                  <summary className="flex items-center justify-between gap-3 rounded-lg px-1 py-2 text-xs font-semibold text-primary">
+                    {renderContent("site.index.readmore", "Lees meer")}
+                    <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0" />
+                  </summary>
+                  <div className="site-rich-copy mt-3 text-left text-sm text-foreground/80">{text}</div>
+                </details>
+              </article>
             ))}
           </div>
         </div>

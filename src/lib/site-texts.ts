@@ -134,6 +134,30 @@ export const siteTexts: SiteText[] = [
     "defaultValue": "Rekenslim.nl"
   },
   {
+    "key": "site.index.summary.research",
+    "group": "Voorpagina",
+    "label": "Vooronderzoek: korte samenvatting",
+    "defaultValue": "Ontdek waar rekenen vastloopt. We brengen de rekenontwikkeling helder in kaart."
+  },
+  {
+    "key": "site.index.summary.plan",
+    "group": "Voorpagina",
+    "label": "Handelingsplan: korte samenvatting",
+    "defaultValue": "Van inzicht naar een helder plan. Met gerichte doelen en concrete stappen op maat."
+  },
+  {
+    "key": "site.index.summary.guidance",
+    "group": "Voorpagina",
+    "label": "Begeleiding: korte samenvatting",
+    "defaultValue": "Oefenen met wat écht nodig is. Persoonlijk lesmateriaal voor resultaat en zelfvertrouwen."
+  },
+  {
+    "key": "site.index.readmore",
+    "group": "Voorpagina",
+    "label": "Lees meer bij de homepageblokken",
+    "defaultValue": "Lees meer"
+  },
+  {
     "key": "site.header.2",
     "group": "Navigatie",
     "label": "Slim leren omgaan met rekenen",
