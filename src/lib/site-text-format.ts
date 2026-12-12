@@ -29,3 +29,9 @@ export function parseTextBlocks(value: string): Array<{ kind: 'paragraph' | 'lis
   }
   return blocks.filter(block => block.lines.length);
 }
+
+/** For places that only accept plain text (messages, placeholders, titles): formatting markers never show literally. */
+export function toPlainSiteText(value: string) {
+  return value.replace(/\r\n?/g, '\n').split('\n').map(line => line.replace(/^##\s+/, '').replace(/^-\s+/, '• ')).join('\n')
+    .replace(/\*\*([^*\n]+)\*\*/g, '$1').replace(/\*([^*\n]+)\*/g, '$1').replace(/\*\*/g, '').replace(/\n{3,}/g, '\n\n');
+}

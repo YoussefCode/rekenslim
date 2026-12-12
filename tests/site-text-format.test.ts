@@ -31,3 +31,9 @@ test('unpaired bold markers never appear as literal asterisks', () => {
   expect(html).not.toContain('**');
   expect(html).toContain('<strong>dit</strong>');
 });
+
+import { toPlainSiteText } from '../src/lib/site-text-format';
+test('plain-text places such as messages never show formatting markers', () => {
+  expect(toPlainSiteText('## Let op\n**Account** bestaat *al*.\n- Ga naar Inloggen')).toBe('Let op\nAccount bestaat al.\n• Ga naar Inloggen');
+  expect(toPlainSiteText('**Losse vette start')).toBe('Losse vette start');
+});
