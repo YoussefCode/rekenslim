@@ -1,6 +1,7 @@
 import React from "react";
 import { CheckCircle, XCircle, Clock, Trophy, Target } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
+import { formatModuleDuration, getModuleDuration } from '@/lib/module-duration';
 
 interface DomainResultCardProps {
   resultData: Record<string, any>;
@@ -9,6 +10,7 @@ interface DomainResultCardProps {
 
 const DomainResultCard: React.FC<DomainResultCardProps> = ({ resultData, submittedAt }) => {
   const raw: any = resultData || {};
+  const duration = getModuleDuration(raw);
 
   // Normalize older/new result shapes:
   // - new shape: { score, total, percentage, details: [...] }
@@ -109,6 +111,13 @@ const DomainResultCard: React.FC<DomainResultCardProps> = ({ resultData, submitt
         )}
       </div>
 
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md bg-primary/5 px-3 py-2 text-sm">
+        <Clock className="h-4 w-4 text-primary" />
+        <span>Duur van deze poging:</span>
+        <strong>{formatModuleDuration(duration?.seconds)}</strong>
+        {duration?.source === 'since-open' && <span className="w-full text-xs text-muted-foreground">Gemeten vanaf openen module, inclusief pauzes.</span>}
+      </div>
+
       {hasScoreData ? (
         <>
           {/* Progress bar */}
@@ -147,7 +156,7 @@ const DomainResultCard: React.FC<DomainResultCardProps> = ({ resultData, submitt
             <div className="bg-muted/50 rounded-md p-2">
               <div className="flex items-center justify-center gap-1">
                 <Clock className="h-3.5 w-3.5 text-muted-foreground" />
-                <span className="text-sm font-semibold text-foreground">{avgTimeSeconds !== null ? `${avgTimeSeconds}s` : "Niet bekend"}</span>
+                <span className="text-sm font-semibold text-foreground">{formatModuleDuration(avgTimeSeconds)}</span>
               </div>
               <p className="text-[10px] text-muted-foreground mt-0.5">Gem. tijd</p>
             </div>

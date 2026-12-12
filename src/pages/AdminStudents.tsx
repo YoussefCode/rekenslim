@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import DomainResultCard from "@/components/DomainResultCard";
+import ModuleDurationChart from "@/components/ModuleDurationChart";
 
 interface Student {
   user_id: string;
@@ -1620,9 +1621,10 @@ const AdminStudents = () => {
                                 onClick={() => setExpandedResults((prev) => ({ ...prev, [d.id]: !prev[d.id] }))}
                               >
                                 <BarChart3 className="h-3 w-3" />
-                                {results.length} resultaat{results.length !== 1 ? 'en' : ''}
+                                {results.length} {results.length === 1 ? 'resultaat' : 'resultaten'}
                                 {expandedResults[d.id] ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
                               </button>
+                              <ModuleDurationChart results={results} />
                               {expandedResults[d.id] && (
                                 <div className="mt-2 space-y-2 max-h-96 overflow-y-auto">
                                   {results.map((r) => (

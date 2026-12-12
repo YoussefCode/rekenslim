@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Per module tijdgrafiek en duur per opgeslagen poging in minuten/seconden; oude ontbrekende tijden als onbekend getoond.
+- [x] Ontbrekende moduletijden vanaf openen meten; omrekening, iframe-opslag en beheerweergave op computer en mobiel getest met proefgegevens, 25 tests geslaagd.
+
 - [x] Knoppen binnen interactieve blokken blauw houden terwijl het blok oranje wordt; beide niveaus en teststart gecontroleerd.
 - [x] Blokken en kleuren op homepage, niveaukeuze, oefenen en leeromgeving gecontroleerd; blauwe iconen leesbaar gehouden, formulieren wit behouden en mobiele indeling getest met gesimuleerde gegevens.
 

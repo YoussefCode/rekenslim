@@ -1,5 +1,5 @@
 import { useContent } from "@/hooks/useContent";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import { ArrowLeft, BookOpen, ChevronRight } from "lucide-react";
+import { addMeasuredModuleDuration } from '@/lib/module-duration';
 
 interface StudentDomain {
   id: string;
@@ -29,6 +30,11 @@ const StudentDashboard = () => {
   const [htmlContent, setHtmlContent] = useState<string | null>(null);
   const [htmlSourceUrl, setHtmlSourceUrl] = useState<string | null>(null);
   const [loadingHtml, setLoadingHtml] = useState(false);
+  const moduleFrame = useRef<HTMLIFrameElement>(null);
+  const moduleOpenedAt = useRef<number | null>(null);
+  const startModuleTimer = () => {
+    if (moduleOpenedAt.current === null) moduleOpenedAt.current = performance.now();
+  };
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -59,13 +65,15 @@ const StudentDashboard = () => {
     if (!selectedDomain || !user) return;
 
     const handleMessage = async (event: MessageEvent) => {
-      if (event.data && event.data.type === 'domain-result' && event.data.result) {
+      if (event.source === moduleFrame.current?.contentWindow && event.data?.type === 'domain-result' && event.data.result && typeof event.data.result === 'object' && !Array.isArray(event.data.result)) {
         try {
-          await supabase.from('student_domain_results' as any).insert({
+          const elapsedSeconds = moduleOpenedAt.current === null ? null : (performance.now() - moduleOpenedAt.current) / 1000;
+          const { error } = await supabase.from('student_domain_results' as any).insert({
             student_domain_id: selectedDomain.id,
             student_id: user.id,
-            result_data: event.data.result,
+            result_data: addMeasuredModuleDuration(event.data.result, elapsedSeconds),
           });
+          if (error) throw error;
           toast({ title: getContent("site.studentdashboard.10", "Resultaat opgeslagen!") });
         } catch {
           toast({ title: getContent("site.studentdashboard.11", "Fout bij opslaan resultaat"), variant: 'destructive' });
@@ -109,6 +117,7 @@ const StudentDashboard = () => {
   };
 
   const handleSelectDomain = (domain: StudentDomain) => {
+    moduleOpenedAt.current = null;
     setSelectedDomain(domain);
     if (domain.html_file_url) {
       fetchHtmlContent(domain.html_file_url);
@@ -118,6 +127,7 @@ const StudentDashboard = () => {
   };
 
   const handleBack = () => {
+    moduleOpenedAt.current = null;
     setSelectedDomain(null);
     setHtmlContent(null);
     setHtmlSourceUrl(null);
@@ -157,6 +167,8 @@ const StudentDashboard = () => {
           </div>
         ) : htmlContent ? (
           <iframe
+            ref={moduleFrame}
+            onLoad={startModuleTimer}
             srcDoc={htmlContent}
             className="flex-1 w-full border-0"
             title={selectedDomain.domain_name}
@@ -164,6 +176,8 @@ const StudentDashboard = () => {
           />
         ) : htmlSourceUrl ? (
           <iframe
+            ref={moduleFrame}
+            onLoad={startModuleTimer}
             src={htmlSourceUrl}
             className="flex-1 w-full border-0"
             title={selectedDomain.domain_name}

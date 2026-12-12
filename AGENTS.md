@@ -8,3 +8,5 @@
 - Render visible website copy with useContent.renderContent for keyed inline selection; keep getContent for string-only attributes and logic. WebsiteEditingProvider verifies admin status through is_admin and shares the existing content cache, so editing never changes navigation or HTML test documents.
 - Keep Bun-only frontend logic tests in tests/ outside the browser TypeScript project, so bun:test imports never enter the app bundle checks.
 - Centralize orange pointer-hover styling in src/index.css; shared cards use site-card so nested action buttons stay primary blue while the card turns orange. Keep iframe documents and disabled controls untouched.
+- Normalize module attempt durations in src/lib/module-duration.ts for both charts and result cards; prefer explicit unit-labelled HTML durations, label measured module-open elapsed time separately, and never derive totals from timestamps or averages.
+- Capture missing module elapsed time from the loaded student iframe in existing result_data, accepting messages only from that iframe; no timer changes to uploaded documents.
