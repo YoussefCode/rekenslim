@@ -12,3 +12,5 @@
 - Capture missing module elapsed time from the loaded student iframe in existing result_data, accepting messages only from that iframe; no timer changes to uploaded documents.
 
 - Show module score and elapsed duration in one attempt trend chart with independent percentage and time axes; keep the duration table for exact times and timing sources.
+
+- Mark admin selection rows with site-list-item to isolate their blue hover from card action-button styling; hovering a list container must never highlight every row.

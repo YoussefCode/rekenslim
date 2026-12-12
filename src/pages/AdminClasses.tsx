@@ -603,7 +603,7 @@ const AdminClasses = () => {
                     <button
                       key={c.id}
                       onClick={() => selectClass(c)}
-                      className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${selectedClass?.id === c.id ? "bg-secondary" : "hover:bg-muted"}`}
+                      className={`site-list-item w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${selectedClass?.id === c.id ? "bg-secondary" : "hover:bg-muted"}`}
                     >
                       <span className="font-medium block">{c.name}</span>
                       {c.description && <span className="text-xs text-muted-foreground block">{c.description}</span>}

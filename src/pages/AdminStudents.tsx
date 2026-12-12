@@ -1244,7 +1244,7 @@ const AdminStudents = () => {
                     <button
                       key={s.user_id}
                       onClick={() => selectStudent(s)}
-                      className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
+                      className={`site-list-item w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
                         selectedStudent?.user_id === s.user_id
                           ? "bg-primary text-primary-foreground"
                           : "hover:bg-muted"
