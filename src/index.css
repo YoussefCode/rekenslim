@@ -187,5 +187,21 @@ All colors MUST be HSL.
     :is(button, a[href], [role="button"], [role="tab"], [role="menuitem"], .cursor-pointer, .site-hover-card):not(:disabled):not([aria-disabled="true"]):not(.cursor-text):hover :is(span, p, h2, h3, svg) {
       color: hsl(var(--hover-foreground)) !important;
     }
+
+    /* Cards change color, but their actual action buttons remain blue. */
+    .site-card:hover :is(button, a[href], [role="button"]):not(:disabled):not([aria-disabled="true"]):not(.cursor-text) {
+      background-color: hsl(var(--primary)) !important;
+      background-image: none !important;
+      border-color: hsl(var(--primary)) !important;
+      color: hsl(var(--primary-foreground)) !important;
+    }
+
+    .site-card:hover :is(button, a[href], [role="button"]):not(:disabled):not([aria-disabled="true"]):not(.cursor-text) :is(span, p, h2, h3, svg) {
+      color: hsl(var(--primary-foreground)) !important;
+    }
+
+    :is(button, a[href], [role="button"], [role="tab"], [role="menuitem"], .cursor-pointer, .site-hover-card):not(:disabled):not([aria-disabled="true"]):not(.cursor-text):hover .from-primary svg {
+      color: hsl(var(--primary-foreground)) !important;
+    }
   }
 }

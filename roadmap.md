@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Knoppen binnen interactieve blokken blauw houden terwijl het blok oranje wordt; beide niveaus en teststart gecontroleerd.
+- [x] Blokken en kleuren op homepage, niveaukeuze, oefenen en leeromgeving gecontroleerd; blauwe iconen leesbaar gehouden, formulieren wit behouden en mobiele indeling getest met gesimuleerde gegevens.
+
 - [x] Bewerkstand op de website: teksten op hun eigen plek aanklikken, wijzigen en opslaan, uitsluitend voor beheerders.
 - [x] Bewerkstand gecontroleerd op computer en telefoon met gesimuleerde beheerdersverbinding: opslaan, annuleren, opnieuw proberen, standaardtekst terugzetten en gewone navigatie.
 
