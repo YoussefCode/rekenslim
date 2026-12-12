@@ -11,3 +11,4 @@
 - [x] Oefenmateriaal end-to-end getest: lijst op oefenen, HTML openen, terugknop, adminlijst
 - [x] Voorpagina teruggezet naar de versie van gister (6 december): blauwe header, geen foto-banner, domeinteugels terug
 - [x] Nieuwe ontvanger info@rekenslim.nl toegevoegd aan alle resultaatmails, gecontroleerd met een testinzending
+- [ ] Nieuw Resend-account gekoppeld (sleutel werkt); domein rekenslim.nl nog te verifiëren bij Resend voordat mails weggaan
