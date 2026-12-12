@@ -54,8 +54,8 @@ const Index = () => {
           aria-hidden
           className="pointer-events-none absolute -bottom-28 -left-10 h-64 w-64 rounded-full bg-primary-foreground/5 blur-3xl"
         />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden text-primary-foreground">
-          <svg viewBox="0 0 220 180" fill="none" className="absolute left-0 top-1/2 h-40 w-36 -translate-y-1/2 opacity-20 sm:left-4 sm:w-48 lg:left-[8%]" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <svg viewBox="0 0 220 180" fill="none" className="absolute left-0 top-1/2 h-40 w-36 -translate-y-1/2 text-figure-yellow opacity-75 sm:left-4 sm:w-48 sm:opacity-90 lg:left-[8%]" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
             <g transform="translate(38 28) rotate(-12)">
               <path d="M0 12h24M12 0v24" strokeWidth="3" />
             </g>
@@ -68,7 +68,7 @@ const Index = () => {
             <circle cx="149" cy="132" r="24" />
             <path d="M149 132l17-17" strokeDasharray="3 4" />
           </svg>
-          <svg viewBox="0 0 220 180" fill="none" className="absolute right-0 top-1/2 h-40 w-36 -translate-y-1/2 opacity-20 sm:right-4 sm:w-48 lg:right-[8%]" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg viewBox="0 0 220 180" fill="none" className="absolute right-0 top-1/2 h-40 w-36 -translate-y-1/2 text-accent opacity-75 sm:right-4 sm:w-48 sm:opacity-90 lg:right-[8%]" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
             <g transform="translate(143 24) rotate(12)">
               <path d="M0 24L24 0" strokeWidth="3" />
               <circle cx="3" cy="3" r="4" />

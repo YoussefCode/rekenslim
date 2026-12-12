@@ -19,6 +19,7 @@ export default {
 		},
 		extend: {
 			colors: {
+				'figure-yellow': 'hsl(var(--figure-yellow))',
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
 				ring: 'hsl(var(--ring))',

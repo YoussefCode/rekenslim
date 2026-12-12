@@ -32,6 +32,7 @@ All colors MUST be HSL.
     /* Orange accent color */
     --accent: 25 85% 55%; /* Warm orange for highlights */
     --accent-foreground: 0 0% 98%;
+    --figure-yellow: 45 100% 62%; /* Visible math figures on the blue banner */
 
     /* Success green for checkmarks */
     --success: 145 65% 45%;
