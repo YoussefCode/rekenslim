@@ -145,11 +145,11 @@ const handler = async (req: Request): Promise<Response> => {
       <p><em>Dit bericht is automatisch gegenereerd door Rekenslim.nl</em></p>
     `;
 
-    const primaryRecipient = "testuitslagen@rekenslim.nl";
+    const primaryRecipients = ["testuitslagen@rekenslim.nl", "info@rekenslim.nl"];
 
     const { data: emailData, error: emailError }: any = await resend.emails.send({
       from: "Rekenslim <onboarding@resend.dev>",
-      to: [primaryRecipient],
+      to: primaryRecipients,
       subject: `Nieuwe Quiz Resultaten ${level === 'basis' ? 'Basis' : 'Niveau 2F'} - ${userInfo.firstName} ${userInfo.lastName}`,
       html,
     });
@@ -162,7 +162,7 @@ const handler = async (req: Request): Promise<Response> => {
       if (errText.includes('only send testing emails') || errText.includes('verify a domain')) {
         const fallbackRecipient = "yelmourabit@outlook.com";
         const fallbackHtml = `
-          <p><strong>LET OP:</strong> Fallback geactiveerd wegens Resend testlimiet. Bedoelde ontvanger: ${primaryRecipient}.</p>
+          <p><strong>LET OP:</strong> Fallback geactiveerd wegens Resend testlimiet. Bedoelde ontvanger: ${primaryRecipients.join(", ")}.</p>
           <hr />
           ${html}
         `;
@@ -181,7 +181,7 @@ const handler = async (req: Request): Promise<Response> => {
         throw new Error(emailError.error || emailError.message || 'Email verzenden mislukt');
       }
     } else {
-      console.log("Email verzonden naar primaire ontvanger:", primaryRecipient, emailData);
+      console.log("Email verzonden naar primaire ontvangers:", primaryRecipients, emailData);
     }
 
     return new Response(

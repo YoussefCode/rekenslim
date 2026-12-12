@@ -49,11 +49,11 @@ const handler = async (req: Request): Promise<Response> => {
       <p><em>Automatisch gegenereerd door Rekenslim.nl - Leerling Leeromgeving</em></p>
     `;
 
-    const primaryRecipient = "testuitslagen@rekenslim.nl";
+    const primaryRecipients = ["testuitslagen@rekenslim.nl", "info@rekenslim.nl"];
 
     const { error: emailError }: any = await resend.emails.send({
       from: "Rekenslim <onboarding@resend.dev>",
-      to: [primaryRecipient],
+      to: primaryRecipients,
       subject: `Oefenresultaten - ${studentEmail} - ${domainName} - ${percentage}%`,
       html,
     });
@@ -67,7 +67,7 @@ const handler = async (req: Request): Promise<Response> => {
           from: "Rekenslim <onboarding@resend.dev>",
           to: [fallbackRecipient],
           subject: `[FALLBACK] Oefenresultaten - ${studentEmail} - ${domainName}`,
-          html: `<p><b>FALLBACK:</b> Bedoelde ontvanger: ${primaryRecipient}</p><hr/>${html}`,
+          html: `<p><b>FALLBACK:</b> Bedoelde ontvanger: ${primaryRecipients.join(", ")}</p><hr/>${html}`,
         });
         if (fallbackError) {
           console.error("Fallback failed:", fallbackError);
