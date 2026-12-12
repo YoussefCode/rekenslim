@@ -133,3 +133,39 @@ All colors MUST be HSL.
     line-height: 1;
   }
 }
+
+@layer components {
+  .learning-domain-card {
+    position: relative;
+    border-bottom: 4px solid hsl(var(--primary) / 0.3);
+    background: linear-gradient(145deg, hsl(var(--card)), hsl(var(--primary) / 0.04));
+    box-shadow: 0 4px 0 hsl(var(--primary) / 0.1), 0 8px 16px hsl(var(--foreground) / 0.08);
+    transform: perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0);
+    transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+  }
+
+  .learning-domain-card:focus-visible {
+    outline: 2px solid hsl(var(--primary));
+    outline-offset: 5px;
+    box-shadow: 0 6px 0 hsl(var(--primary) / 0.18), 0 18px 30px hsl(var(--primary) / 0.2);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .learning-domain-card:hover {
+      z-index: 1;
+      border-bottom-color: hsl(var(--primary) / 0.65);
+      transform: perspective(900px) translateY(-8px) rotateX(5deg) rotateY(-3deg);
+      box-shadow: 3px 8px 0 hsl(var(--primary) / 0.18), 0 22px 32px hsl(var(--primary) / 0.2);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .learning-domain-card {
+      transition: none;
+    }
+
+    .learning-domain-card:hover {
+      transform: none;
+    }
+  }
+}

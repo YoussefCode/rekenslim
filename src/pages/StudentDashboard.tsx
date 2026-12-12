@@ -207,7 +207,16 @@ const StudentDashboard = () => {
             {domains.map((d) => (
               <Card
                 key={d.id}
-                className="min-w-0 cursor-pointer hover:shadow-md transition-shadow"
+                className="learning-domain-card min-w-0 cursor-pointer"
+                role="button"
+                tabIndex={0}
+                aria-label={d.domain_name}
+                onKeyDown={(event) => {
+                  if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
+                    event.preventDefault();
+                    handleSelectDomain(d);
+                  }
+                }}
                 onClick={() => handleSelectDomain(d)}
               >
                 <CardContent className="h-full p-4 flex flex-col gap-4">
