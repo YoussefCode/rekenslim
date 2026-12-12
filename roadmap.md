@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Homepage-inhoud controleren en onlogische zinnen, herhaling en te stellige claims herschrijven; opgeslagen teksten en standaardteksten gelijk trekken.
+- [ ] Alle homepage-onderdelen en uitklapteksten inhoudelijk en in de bezoekersweergave controleren.
+- [ ] Locatie Amsterdam bevestigen; wacht op antwoord van de eigenaar.
+
 - [x] Homepage-teksten als losse vlakken zonder witte buitenkaart; afzonderlijk zacht oranje aanwijseffect op computer en telefoon gecontroleerd.
 - [x] Korte samenvattingen met gelijke hoogte en uitlijning; bestaande lange teksten onder Lees meer behouden. Beide teksten bewerkbaar, gecontroleerd met gesimuleerde beheerder; 36 tests geslaagd.
 

@@ -30,20 +30,20 @@ const Index = () => {
     {
       icon: Brain,
       title: renderContent("site.index.16", "Vooronderzoek"),
-      summary: renderContent("site.index.summary.research", "Ontdek waar rekenen vastloopt. We brengen de rekenontwikkeling helder in kaart."),
-      text: renderContent("site.index.17", "Bij dyscalculie of een hardnekkige rekenachterstand.")
+      summary: renderContent("site.index.summary.research", "We onderzoeken hoe de leerling rekent en waar problemen ontstaan. Dat geeft richting aan passende ondersteuning."),
+      text: renderContent("site.index.17", "Bij aanhoudende rekenproblemen kijken we naar de denkstappen en rekenstrategieën van de leerling, niet alleen naar het antwoord.\n\n## Wat levert het op?\n- Inzicht in sterke kanten en rekenproblemen.\n- Advies over passende uitleg en oefeningen.\n- Een basis voor begeleiding of verder onderzoek.\n\nEen vooronderzoek is geen officiële diagnose van dyscalculie. Om dyscalculie vast te stellen is diagnostisch onderzoek nodig.\n\nVragen over het vooronderzoek? Mail naar info@rekenslim.nl.")
     },
     {
       icon: ClipboardList,
       title: renderContent("site.index.18", "Handelingsplan"),
-      summary: renderContent("site.index.summary.plan", "Van inzicht naar een helder plan. Met gerichte doelen en concrete stappen op maat."),
-      text: renderContent("site.index.19", "Duidelijke doelen en een werkplan op maat.")
+      summary: renderContent("site.index.summary.plan", "We vertalen de bevindingen naar haalbare leerdoelen en een duidelijke aanpak. Zo weet iedereen waaraan wordt gewerkt."),
+      text: renderContent("site.index.19", "Op basis van het vooronderzoek beschrijven we wat de leerling gaat oefenen, welke uitleg daarbij past en hoe we de voortgang volgen.\n\n## Wat staat er in het plan?\n- Doelen: haalbare leerdoelen voor de onderdelen die aandacht nodig hebben.\n- Aanpak: passende uitleg, rekenstrategieën en oefeningen.\n- Evaluatie: momenten om de voortgang te bespreken en het plan bij te stellen.\n\nHet plan geeft de leerling, de begeleider, ouders en school een gezamenlijke richting.\n\nVragen over een handelingsplan? Mail naar info@rekenslim.nl.")
     },
     {
       icon: HeartHandshake,
       title: renderContent("site.index.20", "Begeleiding"),
-      summary: renderContent("site.index.summary.guidance", "Oefenen met wat écht nodig is. Persoonlijk lesmateriaal voor resultaat en zelfvertrouwen."),
-      text: renderContent("site.index.21", "Samen groeien in resultaat en zelfvertrouwen.")
+      summary: renderContent("site.index.summary.guidance", "De leerling oefent met klaargezet lesmateriaal in de eigen leeromgeving. De begeleiding sluit aan op de leerdoelen."),
+      text: renderContent("site.index.21", "In Mijn leeromgeving vinden leerlingen de modules en materialen die voor hen zijn klaargezet. Zo kunnen ze gericht oefenen, tijdens de begeleiding of thuis.\n\n## Hoe werkt de leeromgeving?\n- Inloggen: open de persoonlijke leeromgeving met een leerlingaccount.\n- Oefenen: kies een toegewezen module en volg de uitleg en opdrachten.\n- Voortgang: ingezonden resultaten zijn terug te zien in het beheerportaal.\n\nResultaatregistratie werkt bij modules die hun resultaten doorsturen. Het aanbod en de uitleg kunnen per module verschillen.\n\nVragen over begeleiding? Mail naar info@rekenslim.nl.")
     }
   ];
 
@@ -95,7 +95,7 @@ const Index = () => {
           <span className="inline-flex items-center rounded-full bg-primary-foreground px-3 py-1 text-xs font-semibold text-primary">{renderContent("site.index.1", "Rekenonderzoek & begeleiding")}</span>
 
           <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{renderContent("site.index.2", "Rekenslim.nl")}</h1>
-          <p className="mx-auto mt-1 max-w-md text-sm text-primary-foreground/85">{renderContent("site.index.3", "Kies je niveau en start direct.")}</p>
+          <p className="mx-auto mt-1 max-w-md text-sm text-primary-foreground/85">{renderContent("site.index.3", "Doe een rekentest of kies een oefenset.")}</p>
 
           <div className="mt-3 flex flex-wrap justify-center gap-2">
             <Button
@@ -111,7 +111,7 @@ const Index = () => {
               onClick={() => navigate("/dyscalculie-test")}
               className="gap-2 border-primary-foreground/40 bg-transparent text-primary-foreground transition-transform hover:-translate-y-0.5 hover:bg-primary-foreground/10 hover:text-primary-foreground"
             >
-              <Brain className="h-4 w-4" />{renderContent("site.index.5", "Maak dyscalculie test")}</Button>
+              <Brain className="h-4 w-4" />{renderContent("site.index.5", "Maak dyscalculietest")}</Button>
             <Button
               size="default"
               variant="outline"

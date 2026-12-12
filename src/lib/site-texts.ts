@@ -16,8 +16,8 @@ export const siteTexts: SiteText[] = [
   {
     "key": "site.index.3",
     "group": "Voorpagina",
-    "label": "Kies je niveau en start direct.",
-    "defaultValue": "Kies je niveau en start direct."
+    "label": "Doe een rekentest of kies een oefenset.",
+    "defaultValue": "Doe een rekentest of kies een oefenset."
   },
   {
     "key": "site.index.4",
@@ -28,8 +28,8 @@ export const siteTexts: SiteText[] = [
   {
     "key": "site.index.5",
     "group": "Voorpagina",
-    "label": "Maak dyscalculie test",
-    "defaultValue": "Maak dyscalculie test"
+    "label": "Maak dyscalculietest",
+    "defaultValue": "Maak dyscalculietest"
   },
   {
     "key": "site.index.6",
@@ -100,8 +100,8 @@ export const siteTexts: SiteText[] = [
   {
     "key": "site.index.17",
     "group": "Voorpagina",
-    "label": "Bij dyscalculie of een hardnekkige rekenachterstand.",
-    "defaultValue": "Bij dyscalculie of een hardnekkige rekenachterstand."
+    "label": "Vooronderzoek: uitgebreide uitleg",
+    "defaultValue": "Bij aanhoudende rekenproblemen kijken we naar de denkstappen en rekenstrategieën van de leerling, niet alleen naar het antwoord.\n\n## Wat levert het op?\n- Inzicht in sterke kanten en rekenproblemen.\n- Advies over passende uitleg en oefeningen.\n- Een basis voor begeleiding of verder onderzoek.\n\nEen vooronderzoek is geen officiële diagnose van dyscalculie. Om dyscalculie vast te stellen is diagnostisch onderzoek nodig.\n\nVragen over het vooronderzoek? Mail naar info@rekenslim.nl."
   },
   {
     "key": "site.index.18",
@@ -112,8 +112,8 @@ export const siteTexts: SiteText[] = [
   {
     "key": "site.index.19",
     "group": "Voorpagina",
-    "label": "Duidelijke doelen en een werkplan op maat.",
-    "defaultValue": "Duidelijke doelen en een werkplan op maat."
+    "label": "Handelingsplan: uitgebreide uitleg",
+    "defaultValue": "Op basis van het vooronderzoek beschrijven we wat de leerling gaat oefenen, welke uitleg daarbij past en hoe we de voortgang volgen.\n\n## Wat staat er in het plan?\n- Doelen: haalbare leerdoelen voor de onderdelen die aandacht nodig hebben.\n- Aanpak: passende uitleg, rekenstrategieën en oefeningen.\n- Evaluatie: momenten om de voortgang te bespreken en het plan bij te stellen.\n\nHet plan geeft de leerling, de begeleider, ouders en school een gezamenlijke richting.\n\nVragen over een handelingsplan? Mail naar info@rekenslim.nl."
   },
   {
     "key": "site.index.20",
@@ -124,8 +124,8 @@ export const siteTexts: SiteText[] = [
   {
     "key": "site.index.21",
     "group": "Voorpagina",
-    "label": "Samen groeien in resultaat en zelfvertrouwen.",
-    "defaultValue": "Samen groeien in resultaat en zelfvertrouwen."
+    "label": "Begeleiding: uitgebreide uitleg",
+    "defaultValue": "In Mijn leeromgeving vinden leerlingen de modules en materialen die voor hen zijn klaargezet. Zo kunnen ze gericht oefenen, tijdens de begeleiding of thuis.\n\n## Hoe werkt de leeromgeving?\n- Inloggen: open de persoonlijke leeromgeving met een leerlingaccount.\n- Oefenen: kies een toegewezen module en volg de uitleg en opdrachten.\n- Voortgang: ingezonden resultaten zijn terug te zien in het beheerportaal.\n\nResultaatregistratie werkt bij modules die hun resultaten doorsturen. Het aanbod en de uitleg kunnen per module verschillen.\n\nVragen over begeleiding? Mail naar info@rekenslim.nl."
   },
   {
     "key": "site.header.1",
@@ -137,19 +137,19 @@ export const siteTexts: SiteText[] = [
     "key": "site.index.summary.research",
     "group": "Voorpagina",
     "label": "Vooronderzoek: korte samenvatting",
-    "defaultValue": "Ontdek waar rekenen vastloopt. We brengen de rekenontwikkeling helder in kaart."
+    "defaultValue": "We onderzoeken hoe de leerling rekent en waar problemen ontstaan. Dat geeft richting aan passende ondersteuning."
   },
   {
     "key": "site.index.summary.plan",
     "group": "Voorpagina",
     "label": "Handelingsplan: korte samenvatting",
-    "defaultValue": "Van inzicht naar een helder plan. Met gerichte doelen en concrete stappen op maat."
+    "defaultValue": "We vertalen de bevindingen naar haalbare leerdoelen en een duidelijke aanpak. Zo weet iedereen waaraan wordt gewerkt."
   },
   {
     "key": "site.index.summary.guidance",
     "group": "Voorpagina",
     "label": "Begeleiding: korte samenvatting",
-    "defaultValue": "Oefenen met wat écht nodig is. Persoonlijk lesmateriaal voor resultaat en zelfvertrouwen."
+    "defaultValue": "De leerling oefent met klaargezet lesmateriaal in de eigen leeromgeving. De begeleiding sluit aan op de leerdoelen."
   },
   {
     "key": "site.index.readmore",
