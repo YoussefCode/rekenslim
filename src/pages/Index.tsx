@@ -122,7 +122,7 @@ const Index = () => {
               className="gap-2 shadow-sm transition-transform hover:-translate-y-0.5"
             >
               <Calculator className="h-4 w-4" />
-              Start quiz
+              Start rekentest
             </Button>
             <Button
               size="default"
