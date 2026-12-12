@@ -10,7 +10,7 @@ import { canEditWebsiteText } from '@/lib/website-text-permissions';
 import { WebsiteEditingContext, type SelectedSiteText } from './EditableSiteText';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+import SiteTextFormattingEditor from './SiteTextFormattingEditor';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 
@@ -81,7 +81,7 @@ export default function WebsiteEditingProvider({ children }: { children: ReactNo
       </aside>
     </>}
     <Dialog open={editing && !!selected} onOpenChange={open => { if (!open && !save.isPending) setSelected(null); }}>
-      <DialogContent className="max-w-lg w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto">
+      <DialogContent className="max-w-2xl w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Tekst op deze pagina wijzigen</DialogTitle>
           <DialogDescription>{item?.group || 'Website'} · {item?.label || selected?.defaultValue}</DialogDescription>
@@ -92,7 +92,7 @@ export default function WebsiteEditingProvider({ children }: { children: ReactNo
         </div>
         <div className="space-y-2">
           <Label htmlFor="inline-site-text">Nieuwe tekst</Label>
-          <Textarea id="inline-site-text" rows={4} value={draft} onChange={event => setDraft(event.target.value)} disabled={save.isPending} />
+          <SiteTextFormattingEditor id="inline-site-text" value={draft} onChange={setDraft} disabled={save.isPending} />
           <p className="text-xs text-muted-foreground">Na opslaan zien alle bezoekers de nieuwe tekst. HTML-oefeningen en testvragen blijven ongewijzigd.</p>
         </div>
         {saveError && <p role="alert" className="text-sm text-destructive">{saveError}</p>}

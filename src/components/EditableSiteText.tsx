@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react';
+import FormattedSiteText from './FormattedSiteText';
 
 export interface SelectedSiteText {
   key: string;
@@ -14,7 +15,7 @@ export const WebsiteEditingContext = createContext({
 
 export function EditableSiteText({ textKey, value, defaultValue }: { textKey: string; value: string; defaultValue: string }) {
   const { editing, selectText } = useContext(WebsiteEditingContext);
-  if (!editing) return <>{value}</>;
+  if (!editing) return <FormattedSiteText value={value} />;
 
   const select = () => selectText({ key: textKey, value, defaultValue });
   return <span
@@ -31,5 +32,5 @@ export function EditableSiteText({ textKey, value, defaultValue }: { textKey: st
         event.preventDefault(); event.stopPropagation(); select();
       }
     }}
-  >{value || <span className="text-xs">[Lege tekst]</span>}</span>;
+  >{value ? <FormattedSiteText value={value} /> : <span className="text-xs">[Lege tekst]</span>}</span>;
 }

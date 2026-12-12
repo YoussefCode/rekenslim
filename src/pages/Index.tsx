@@ -137,11 +137,11 @@ const Index = () => {
       {/* Pillars */}
       <section className="py-5">
         <div className="container mx-auto px-4">
-          <div className="mx-auto grid max-w-4xl gap-3 sm:grid-cols-3">
+          <div className="mx-auto grid max-w-4xl items-start gap-3 sm:grid-cols-3">
             {pillars.map(({ icon: Icon, title, text }, index) => (
               <div
                 key={index}
-                className="site-hover-card rounded-lg border border-border bg-card p-3 text-center shadow-sm transition-all hover:-translate-y-1 hover:shadow-md"
+                className="site-hover-card rounded-lg border border-border bg-card p-4 text-center shadow-sm transition-all hover:-translate-y-1 hover:shadow-md"
               >
                 <div className="mx-auto mb-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary/10">
                   <Icon className="h-4 w-4 text-primary" />
@@ -149,7 +149,7 @@ const Index = () => {
                 <h2 className="text-sm font-semibold text-foreground">
                   {title}
                 </h2>
-                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                <p className="mt-3 text-left text-sm leading-relaxed text-muted-foreground">
                   {text}
                 </p>
               </div>

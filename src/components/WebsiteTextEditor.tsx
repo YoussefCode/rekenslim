@@ -7,7 +7,7 @@ import { useContent } from '@/hooks/useContent';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+import SiteTextFormattingEditor from './SiteTextFormattingEditor';
 import { useToast } from '@/hooks/use-toast';
 import { useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -68,7 +68,7 @@ export default function WebsiteTextEditor() {
       return <div key={item.key} className="rounded-lg border border-border bg-card p-4 space-y-3">
         <p className="text-xs font-medium text-primary">{item.group}</p>
         <Label htmlFor={item.key} className="block">{item.label}</Label>
-        <Textarea id={item.key} value={value} onChange={e => setDrafts(current => ({ ...current, [item.key]: e.target.value }))} rows={2} />
+        <SiteTextFormattingEditor id={item.key} value={value} onChange={value => setDrafts(current => ({ ...current, [item.key]: value }))} disabled={save.isPending} rows={3} />
         <div className="flex flex-wrap gap-2">
           <Button disabled={!changed || save.isPending} onClick={() => save.mutate({ key: item.key, value, description: `${item.group}: ${item.label}` })}>Opslaan</Button>
           <Button variant="outline" disabled={save.isPending || value === item.defaultValue} onClick={() => setDrafts(current => ({ ...current, [item.key]: item.defaultValue }))}>Standaardtekst terugzetten</Button>

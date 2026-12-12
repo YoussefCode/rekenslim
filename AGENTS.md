@@ -14,3 +14,5 @@
 - Show module score and elapsed duration in one attempt trend chart with independent percentage and time axes; keep the duration table for exact times and timing sources.
 
 - Mark admin selection rows with site-list-item to isolate their blue hover from card action-button styling; hovering a list container must never highlight every row.
+
+- Website text formatting uses a shared plain-text parser and React phrasing elements (never raw HTML) so paragraphs, emphasis and lists work safely inside existing labels; both admin editors share the formatting toolbar and preview.
