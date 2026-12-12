@@ -1,0 +1,2716 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rekenen Examen · Niveau 2F · 3D Boek — rekenslim.nl</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-desk: #dbe7f6;
+      --bg-desk-2: #c2d4ec;
+      --ink: #0f172a;
+      --muted: #475569;
+      --paper: #fffdf9;
+      --paper-edge: #f3ead8;
+      --border: #cbd5e1;
+      --blue-main: #1d4ed8;
+      --blue-dark: #1e3a8a;
+      --blue-deep: #0f172a;
+      --green-ok: #16a34a;
+      --green-dark: #15803d;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #f0f6ff 0%, var(--bg-desk) 55%, var(--bg-desk-2) 100%);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* Schone leerling-bovenbalk met knop Volledig scherm */
+    .top-bar {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 8px 16px 4px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      z-index: 50;
+    }
+
+    .brand-pill-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-tag {
+      background: #1e3a8a;
+      color: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      letter-spacing: 0.01em;
+      box-shadow: 0 2px 6px rgba(30, 58, 138, 0.22);
+    }
+
+    .level-tag {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .btn-fullscreen {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid #93c5fd;
+      background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+      color: #1e3a8a;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.09);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .btn-fullscreen:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.18);
+    }
+
+    /* Zwevende knop om volledig scherm te verlaten (iPad & PC) */
+    .btn-exit-fullscreen {
+      position: fixed;
+      top: 12px;
+      right: 14px;
+      z-index: 10020;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(15, 23, 42, 0.88);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+    }
+    .btn-exit-fullscreen:hover {
+      background: #0f172a;
+    }
+
+    /* Volledig scherm modus voor PC én iPad/Safari (100dvh) */
+    body.is-fullscreen {
+      overflow: hidden !important;
+      height: 100dvh;
+    }
+    body.is-fullscreen .top-bar {
+      display: none !important;
+    }
+    body.is-fullscreen .btn-exit-fullscreen {
+      display: inline-flex !important;
+    }
+    body.is-fullscreen .stage-wrapper {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      min-height: 100dvh;
+      z-index: 9999;
+      padding: 8px;
+      background: radial-gradient(circle at center, #eef5ff 0%, #cdddf3 60%, #b4cae8 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage-wrapper {
+      min-height: calc(100vh - 46px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 18px 10px 18px;
+    }
+
+    .book-scale-container {
+      width: 100%;
+      max-width: 1088px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: center center;
+      transition: transform 0.2s ease;
+    }
+
+    .book-viewport {
+      width: 100%;
+      max-width: 1088px;
+      perspective: 2600px;
+      -webkit-perspective: 2600px;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* =====================================================================
+       1A. REALISTISCHE GESLOTEN 3D-HARDCOVER OP PAGINA 1 (.cover-3d-object)
+       ===================================================================== */
+    .cover-3d-object {
+      width: 530px;
+      max-width: 94vw;
+      height: 518px;
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      transform-style: preserve-3d;
+      transform: rotateY(-8deg) rotateX(2deg);
+      transition: transform 0.35s ease;
+      filter: drop-shadow(0 26px 36px rgba(15, 23, 42, 0.34));
+      margin: 0 auto;
+    }
+    .cover-3d-object:hover {
+      transform: rotateY(-4deg) rotateX(1deg);
+    }
+
+    /* Gebolde 3D-boekrug links met gouden sierbanden */
+    .cover-spine-3d {
+      width: 34px;
+      height: 100%;
+      border-radius: 14px 3px 3px 14px;
+      background: linear-gradient(
+        90deg,
+        #091124 0%,
+        #1e3a8a 26%,
+        #3b82f6 44%,
+        #1e3a8a 68%,
+        #0b152c 100%
+      );
+      border-left: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow:
+        inset -4px 0 8px rgba(0, 0, 0, 0.45),
+        inset 3px 0 6px rgba(255, 255, 255, 0.22);
+      position: relative;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px 0;
+    }
+    .spine-gold-band {
+      width: 100%;
+      height: 5px;
+      background: linear-gradient(90deg, #92400e 0%, #fde047 45%, #d97706 85%, #78350f 100%);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Voorplat van het boek */
+    .cover-front-board {
+      flex: 1;
+      height: 100%;
+      background: linear-gradient(145deg, #1d4ed8 0%, #1e3a8a 52%, #0f172a 100%);
+      color: #ffffff;
+      border-radius: 2px 14px 14px 2px;
+      border-top: 2px solid rgba(255, 255, 255, 0.28);
+      border-bottom: 2px solid #091124;
+      border-right: 2px solid #0b152c;
+      padding: 15px 18px 13px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      box-shadow:
+        inset 14px 0 22px rgba(0, 0, 0, 0.34),
+        inset -2px 0 6px rgba(255, 255, 255, 0.14);
+      position: relative;
+      z-index: 4;
+    }
+
+    /* 20px dikke gelaagde bladzijdesnede rechts (fore-edge) */
+    .cover-pages-foreedge {
+      width: 20px;
+      height: calc(100% - 14px);
+      align-self: center;
+      margin-left: -3px;
+      border-radius: 0 8px 8px 0;
+      background: repeating-linear-gradient(
+        90deg,
+        #e5dcc8 0px,
+        #fffdf9 2px,
+        #d1c5ae 3.5px
+      );
+      border-top: 3px solid #1e3a8a;
+      border-bottom: 3px solid #0f172a;
+      border-right: 4px solid #1e3a8a;
+      box-shadow:
+        inset 4px 0 7px rgba(15, 23, 42, 0.26),
+        4px 4px 12px rgba(15, 23, 42, 0.22);
+      z-index: 2;
+      flex-shrink: 0;
+    }
+
+    /* 14px hoog bladzijdenblok onderaan de cover */
+    .cover-pages-bottom {
+      position: absolute;
+      left: 30px;
+      right: 16px;
+      bottom: -12px;
+      height: 14px;
+      border-radius: 0 0 10px 8px;
+      background: repeating-linear-gradient(
+        180deg,
+        #dfd4be 0px,
+        #fffdf9 2px,
+        #cbbfa6 3.5px
+      );
+      border-bottom: 4px solid #0f172a;
+      border-right: 3px solid #1e3a8a;
+      box-shadow: 0 8px 14px rgba(15, 23, 42, 0.28);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* =====================================================================
+       1B. OPENGESLAGEN 3D-BOEK MET ZICHTBARE STAPELS BLADZIJDEN AAN ZIJKANTEN
+       ===================================================================== */
+    .open-book-3d {
+      width: 100%;
+      height: 518px;
+      max-height: 518px;
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      border-radius: 16px;
+      background: #1e3a8a;
+      padding: 5px 18px 7px 18px;
+      box-shadow:
+        0 24px 48px rgba(15, 23, 42, 0.26),
+        0 6px 14px rgba(15, 23, 42, 0.12),
+        inset 0 -4px 0 #0f172a;
+    }
+
+    /* Dikke stapel bladzijden aan de linker- en rechterbuitenzijde */
+    .open-book-side-left,
+    .open-book-side-right {
+      position: absolute;
+      top: 7px;
+      bottom: 8px;
+      width: 16px;
+      z-index: 8;
+      pointer-events: none;
+    }
+    .open-book-side-left {
+      left: 3px;
+      border-radius: 10px 0 0 10px;
+      background: repeating-linear-gradient(
+        90deg,
+        #cfc3ae 0px,
+        #fffdf9 2px,
+        #dfd4c0 3.5px
+      );
+      border-left: 3px solid #1e3a8a;
+      box-shadow: inset -4px 0 6px rgba(15, 23, 42, 0.22);
+    }
+    .open-book-side-right {
+      right: 3px;
+      border-radius: 0 10px 10px 0;
+      background: repeating-linear-gradient(
+        90deg,
+        #dfd4c0 0px,
+        #fffdf9 2px,
+        #cfc3ae 3.5px
+      );
+      border-right: 3px solid #1e3a8a;
+      box-shadow: inset 4px 0 6px rgba(15, 23, 42, 0.22);
+    }
+
+    .book-half {
+      height: 100%;
+      max-height: 506px;
+      background: linear-gradient(180deg, var(--paper) 0%, var(--paper-edge) 100%);
+      border: 1px solid #d4ccb9;
+      padding: 12px 17px 10px 17px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+      position: relative;
+      z-index: 10;
+    }
+
+    .book-half.left-half {
+      border-radius: 11px 3px 3px 11px;
+      box-shadow:
+        inset -22px 0 26px -16px rgba(15, 23, 42, 0.26),
+        -2px 2px 0 #e6dcc8,
+        -4px 4px 0 #d8ccb4;
+    }
+
+    .book-half.right-half {
+      border-radius: 3px 11px 11px 3px;
+      box-shadow:
+        inset 22px 0 26px -16px rgba(15, 23, 42, 0.26),
+        2px 2px 0 #e6dcc8,
+        4px 4px 0 #d8ccb4;
+    }
+
+    /* Achterkaft rechts op slotpagina 34 */
+    .book-half.right-half.back-cover-slot {
+      background: linear-gradient(145deg, #1e3a8a 0%, #0f172a 100%);
+      border-color: #1e3a8a;
+      color: #ffffff;
+      box-shadow: inset 18px 0 26px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Diepe boekrug-vouw in het midden */
+    .spine-crease {
+      position: absolute;
+      top: 4px;
+      bottom: 6px;
+      left: 50%;
+      width: 40px;
+      transform: translateX(-50%);
+      background: linear-gradient(
+        90deg,
+        rgba(15, 23, 42, 0) 0%,
+        rgba(15, 23, 42, 0.14) 30%,
+        rgba(15, 23, 42, 0.42) 50%,
+        rgba(15, 23, 42, 0.14) 70%,
+        rgba(15, 23, 42, 0) 100%
+      );
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    /* Meebewegende slagschaduw op de spread */
+    .spread-cast-shadow {
+      position: absolute;
+      inset: 5px 18px 7px 18px;
+      border-radius: 12px;
+      pointer-events: none;
+      z-index: 25;
+      opacity: 0;
+      transition: opacity 0.16s ease;
+    }
+    .spread-cast-shadow.forward-shadow {
+      opacity: 1;
+      background: linear-gradient(
+        90deg,
+        rgba(15, 23, 42, 0) 44%,
+        rgba(15, 23, 42, 0.26) 52%,
+        rgba(15, 23, 42, 0.06) 72%,
+        rgba(15, 23, 42, 0) 100%
+      );
+    }
+    .spread-cast-shadow.backward-shadow {
+      opacity: 1;
+      background: linear-gradient(
+        90deg,
+        rgba(15, 23, 42, 0) 0%,
+        rgba(15, 23, 42, 0.06) 28%,
+        rgba(15, 23, 42, 0.26) 48%,
+        rgba(15, 23, 42, 0) 56%
+      );
+    }
+
+    /* Cilindrische 3D-paginarol (0.32s) */
+    .turning-leaf {
+      position: absolute;
+      top: 5px;
+      bottom: 7px;
+      width: calc(50% - 18px);
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transition: transform 0.32s cubic-bezier(0.22, 0.85, 0.32, 1);
+      -webkit-transition: -webkit-transform 0.32s cubic-bezier(0.22, 0.85, 0.32, 1);
+      z-index: 40;
+      pointer-events: none;
+      display: none;
+      will-change: transform;
+    }
+
+    .turning-leaf.forward {
+      right: 18px;
+      transform-origin: left center;
+      -webkit-transform-origin: left center;
+      display: block;
+      transform: rotateY(0deg);
+    }
+    .turning-leaf.forward.active {
+      transform: rotateY(-180deg);
+    }
+
+    .turning-leaf.backward {
+      left: 18px;
+      transform-origin: right center;
+      -webkit-transform-origin: right center;
+      display: block;
+      transform: rotateY(0deg);
+    }
+    .turning-leaf.backward.active {
+      transform: rotateY(180deg);
+    }
+
+    .leaf-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: linear-gradient(180deg, #fffefb 0%, #f4ecdd 100%);
+      border: 1px solid #d4ccb9;
+      padding: 12px 17px 10px 17px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .leaf-face.front {
+      border-radius: 3px 11px 11px 3px;
+      box-shadow:
+        inset 18px 0 24px -10px rgba(15, 23, 42, 0.25),
+        8px 10px 24px rgba(15, 23, 42, 0.22);
+    }
+
+    .leaf-face.back {
+      transform: rotateY(180deg);
+      border-radius: 11px 3px 3px 11px;
+      box-shadow:
+        inset -18px 0 24px -10px rgba(15, 23, 42, 0.25),
+        -8px 10px 24px rgba(15, 23, 42, 0.22);
+    }
+
+    .page-roll-cylinder {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        90deg,
+        rgba(15, 23, 42, 0.24) 0%,
+        rgba(255, 255, 255, 0.44) 18%,
+        rgba(15, 23, 42, 0.28) 34%,
+        rgba(255, 255, 255, 0.16) 56%,
+        rgba(15, 23, 42, 0.24) 100%
+      );
+      opacity: 0.94;
+    }
+
+    /* Cover inhoudselementen */
+    .cover-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .cover-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .cover-title {
+      margin: 4px 0 2px;
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.14;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .cover-sub {
+      margin: 0 0 8px;
+      font-size: 0.81rem;
+      font-weight: 600;
+      color: #bfdbfe;
+    }
+
+    .cover-svg-box {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 14px;
+      padding: 8px;
+      margin: 0 auto;
+      width: 100%;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-open-book {
+      margin: 10px auto 2px;
+      padding: 10px 22px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #1e1b4b;
+      font-weight: 900;
+      font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.42);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn-open-book:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .cover-author {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #e0e7ff;
+      padding-top: 4px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    /* Echte horizontale breukstreep — NOOIT schuine streep '/' */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.05;
+      margin: 0 3px;
+      font-weight: 800;
+    }
+    .frac .top {
+      border-bottom: 2px solid currentColor;
+      padding: 0 5px 2px 5px;
+      font-size: 0.92em;
+    }
+    .frac .bot {
+      padding: 2px 5px 0 5px;
+      font-size: 0.92em;
+    }
+    .mixed {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      vertical-align: middle;
+      font-weight: 800;
+    }
+
+    /* Pagina-header & badges */
+    .page-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .domain-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+    .dom-1 { background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; }
+    .dom-2 { background: #fdf2f8; color: #be185d; border: 1px solid #f9a8d4; }
+    .dom-3 { background: #f0fdf4; color: #15803d; border: 1px solid #86efac; }
+    .dom-4 { background: #fffbeb; color: #b45309; border: 1px solid #fcd34d; }
+    .dom-5 { background: #f5f3ff; color: #6d28d9; border: 1px solid #c4b5fd; }
+
+    .q-counter {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    /* 3D SVG illustratieframe */
+    .art-frame {
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 4px 8px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 1px 0 #ffffff, 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+
+    .question-text {
+      font-size: 0.87rem;
+      font-weight: 700;
+      line-height: 1.36;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    /* Standaard invoerveld */
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .std-input {
+      width: 136px;
+      height: 35px;
+      border: 2px solid #94a3b8;
+      border-radius: 10px;
+      padding: 0 10px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      text-align: center;
+      color: var(--ink);
+      background: #ffffff;
+    }
+    .std-input:focus {
+      outline: none;
+      border-color: var(--blue-main);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.16);
+    }
+
+    .unit-label {
+      font-size: 0.83rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    /* Gestapelde breukinvoer: Heel + Teller / 2px horizontale streep / Noemer */
+    .frac-input-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 5px 12px;
+      margin-bottom: 6px;
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .frac-field-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .frac-field-col span {
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .frac-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .frac-h-bar {
+      width: 66px;
+      height: 2.5px;
+      background: var(--ink);
+      border-radius: 2px;
+    }
+
+    .frac-mini-input {
+      width: 62px;
+      height: 28px;
+      border: 2px solid #94a3b8;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--ink);
+      background: #ffffff;
+    }
+    .frac-mini-input:focus {
+      outline: none;
+      border-color: var(--blue-main);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.16);
+    }
+
+    /* Interactieve verhoudingstabel */
+    .ratio-table-wrap {
+      margin-bottom: 6px;
+      overflow-x: auto;
+    }
+    .ratio-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      background: #ffffff;
+      border-radius: 9px;
+      overflow: hidden;
+    }
+    .ratio-table th, .ratio-table td {
+      border: 1px solid #cbd5e1;
+      padding: 4px 6px;
+      text-align: center;
+      font-weight: 700;
+    }
+    .ratio-table th {
+      background: #f1f5f9;
+      color: #334155;
+      text-align: left;
+      width: 34%;
+    }
+    .ratio-cell-input {
+      width: 64px;
+      height: 28px;
+      border: 2px solid #2563eb;
+      border-radius: 7px;
+      text-align: center;
+      font-size: 0.86rem;
+      font-weight: 800;
+      background: #eff6ff;
+      color: var(--ink);
+    }
+    .ratio-cell-input:focus {
+      outline: none;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+    }
+
+    /* Cijfertoetsenbord (0-9, komma, min, backspace, Wis) */
+    .keypad-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 5px;
+    }
+    .key-btn {
+      min-width: 27px;
+      height: 28px;
+      padding: 0 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #ffffff;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 0.77rem;
+      cursor: pointer;
+    }
+    .key-btn:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+    .key-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Actieknoppen onder invoer */
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .btn-save-ans {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.77rem;
+      cursor: pointer;
+    }
+    .btn-save-ans:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-scratch {
+      padding: 6px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background: #ffffff;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.77rem;
+      cursor: pointer;
+    }
+    .btn-scratch:hover {
+      background: #f1f5f9;
+    }
+
+    .saved-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--green-dark);
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .scratch-box {
+      display: none;
+      margin-bottom: 4px;
+    }
+    .scratch-box.open {
+      display: block;
+    }
+    .scratch-box textarea {
+      width: 100%;
+      height: 40px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      background: #fffbeb;
+      resize: none;
+    }
+
+    /* Navigatiebalk onderaan in de pagina zelf */
+    .page-footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding-top: 5px;
+      border-top: 1px dashed #cbd5e1;
+      margin-top: auto;
+    }
+
+    .btn-nav-page {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+    .btn-nav-page:hover:not(:disabled) {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: var(--blue-main);
+    }
+    .btn-nav-page:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .page-num-pill {
+      font-size: 0.73rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    /* Instructie- en inleverkaarten */
+    .info-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid var(--blue-main);
+      border-radius: 10px;
+      padding: 7px 11px;
+      margin-bottom: 7px;
+      font-size: 0.79rem;
+      line-height: 1.38;
+    }
+
+    .btn-start-q1 {
+      width: 100%;
+      padding: 9px 14px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .btn-start-q1:hover {
+      filter: brightness(1.05);
+    }
+
+    .btn-submit-test {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.28);
+      margin-top: 8px;
+    }
+    .btn-submit-test:hover {
+      filter: brightness(1.06);
+    }
+
+    .submitted-calm-box {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 14px;
+      padding: 18px 16px;
+      text-align: center;
+      color: #14532d;
+      margin-top: 10px;
+    }
+
+    /* Rijke CSS-animaties voor 2F-examen SVG-illustraties */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3.5px); }
+    }
+    @keyframes glideSide {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(8px); }
+    }
+    @keyframes tiltScale {
+      0%, 100% { transform: rotate(-2.5deg); }
+      50% { transform: rotate(2.5deg); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.92; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.03); }
+    }
+
+    .anim-float { animation: floatSlow 3.1s ease-in-out infinite; }
+    .anim-glide { animation: glideSide 3.4s ease-in-out infinite; }
+    .anim-tilt { animation: tiltScale 3.5s ease-in-out infinite; transform-origin: center; }
+    .anim-pulse { animation: pulseGlow 2.7s ease-in-out infinite; transform-origin: center; }
+
+    @media (max-width: 820px) {
+      .cover-3d-object {
+        width: 100%;
+        height: auto;
+        min-height: 470px;
+        transform: none;
+      }
+      .open-book-3d {
+        grid-template-columns: 1fr;
+        height: auto;
+        max-height: none;
+        padding: 8px;
+      }
+      .open-book-side-left,
+      .open-book-side-right,
+      .spine-crease,
+      .turning-leaf,
+      .spread-cast-shadow {
+        display: none !important;
+      }
+      .book-half {
+        max-height: none;
+        border-radius: 14px;
+        margin-bottom: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Bovenbalk met Volledig scherm knop -->
+  <header class="top-bar" id="top-bar">
+    <div class="brand-pill-group">
+      <span class="brand-tag">rekenslim.nl</span>
+      <span class="level-tag">Examen · Niveau 2F · 3D Boek</span>
+    </div>
+    <button type="button" class="btn-fullscreen" id="btn-enter-fs" onclick="toggleFullscreenMode(true)">
+      ⛶ Volledig scherm
+    </button>
+  </header>
+
+  <!-- Zwevende sluitknop zodra volledig scherm actief is -->
+  <button type="button" class="btn-exit-fullscreen" id="btn-exit-fs" onclick="toggleFullscreenMode(false)">
+    ✕ Normaal scherm
+  </button>
+
+  <div class="stage-wrapper" id="stage-wrapper">
+    <div class="book-scale-container" id="book-scale-container">
+      <main class="book-viewport" id="book-viewport" aria-label="Rekenen Examen Niveau 2F 3D Boek"></main>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       HULPFUNCTIES VOOR ECHTE BREUKEN & GETALVERGELIJKING (NOOIT SCHUINE STREEP '/')
+       ========================================================================= */
+    function fHTML(num, den) {
+      return `<span class="frac"><span class="top">${num}</span><span class="bot">${den}</span></span>`;
+    }
+
+    function mHTML(whole, num, den) {
+      const w = Number(whole || 0);
+      const n = Number(num || 0);
+      const d = Number(den || 1);
+      if (n === 0) return `<strong>${w}</strong>`;
+      if (w === 0) return fHTML(n, d);
+      return `<span class="mixed"><span>${w}</span>${fHTML(n, d)}</span>`;
+    }
+
+    function parseDutchNumber(raw) {
+      if (raw === null || raw === undefined) return null;
+      const cleaned = String(raw).trim().replace(/\s+/g, "").replace(",", ".");
+      if (cleaned === "" || cleaned === "-") return null;
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? num : null;
+    }
+
+    function parseFractionInput(wStr, nStr, dStr) {
+      const wClean = String(wStr ?? "").trim().replace(",", ".");
+      const nClean = String(nStr ?? "").trim().replace(",", ".");
+      const dClean = String(dStr ?? "").trim().replace(",", ".");
+
+      if (!wClean && !nClean && !dClean) return null;
+
+      let whole = 0;
+      if (wClean !== "") {
+        whole = Number(wClean);
+        if (!Number.isFinite(whole)) return null;
+      }
+
+      if (!nClean && !dClean) {
+        return whole;
+      }
+
+      if (!nClean || !dClean) return null;
+      const num = Number(nClean);
+      const den = Number(dClean);
+      if (!Number.isFinite(num) || !Number.isFinite(den) || den === 0) return null;
+
+      const sign = whole < 0 ? -1 : 1;
+      return whole + sign * (Math.abs(num) / Math.abs(den));
+    }
+
+    /* =========================================================================
+       VOLLEDIG SCHERM VOOR IPAD & PC + AUTOMATISCHE SCHALING (fitBookToViewport)
+       ========================================================================= */
+    let isFullscreenActive = false;
+
+    function toggleFullscreenMode(forceState) {
+      const nextState = typeof forceState === "boolean" ? forceState : !isFullscreenActive;
+      isFullscreenActive = nextState;
+
+      if (nextState) {
+        document.body.classList.add("is-fullscreen");
+        const docEl = document.documentElement;
+        if (docEl.requestFullscreen && !document.fullscreenElement) {
+          docEl.requestFullscreen().catch(() => {});
+        } else if (docEl.webkitRequestFullscreen && !document.webkitFullscreenElement) {
+          docEl.webkitRequestFullscreen();
+        }
+      } else {
+        document.body.classList.remove("is-fullscreen");
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      }
+
+      requestAnimationFrame(fitBookToViewport);
+      setTimeout(fitBookToViewport, 120);
+    }
+
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement && isFullscreenActive) {
+        isFullscreenActive = false;
+        document.body.classList.remove("is-fullscreen");
+        fitBookToViewport();
+      }
+    });
+
+    function fitBookToViewport() {
+      const container = document.getElementById("book-scale-container");
+      if (!container) return;
+
+      if (window.innerWidth <= 820 && !isFullscreenActive) {
+        container.style.transform = "none";
+        return;
+      }
+
+      const baseW = currentPage === 1 ? 570 : 1088;
+      const baseH = 532;
+      const availW = window.innerWidth - (isFullscreenActive ? 24 : 36);
+      const availH = window.innerHeight - (isFullscreenActive ? 24 : 58);
+
+      const scaleX = availW / baseW;
+      const scaleY = availH / baseH;
+      const scale = isFullscreenActive
+        ? Math.min(scaleX, scaleY, 1.38)
+        : Math.min(scaleX, scaleY, 1);
+
+      container.style.transform = scale < 0.99 || (isFullscreenActive && scale > 1.01)
+        ? `scale(${scale.toFixed(4)})`
+        : "none";
+    }
+
+    window.addEventListener("resize", fitBookToViewport);
+    window.addEventListener("orientationchange", () => setTimeout(fitBookToViewport, 140));
+
+    /* =========================================================================
+       RIJKE 3D-ISOMETRISCHE COVER- & INSTRUCTIE-ILLUSTRATIES (NIVEAU 2F EXAMEN)
+       ========================================================================= */
+    function renderCoverSVG() {
+      return `
+        <svg viewBox="0 0 420 156" width="100%" height="148" role="img" aria-label="3D wiskunde-illustratie voor Examen Niveau 2F">
+          <defs>
+            <linearGradient id="cov2fGold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="100%" stop-color="#f59e0b"/>
+            </linearGradient>
+            <linearGradient id="cov2fCyan" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#67e8f9"/>
+              <stop offset="100%" stop-color="#0284c7"/>
+            </linearGradient>
+            <linearGradient id="cov2fEmerald" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#86efac"/>
+              <stop offset="100%" stop-color="#15803d"/>
+            </linearGradient>
+          </defs>
+
+          <!-- 3D Kubus 2F linksboven -->
+          <g class="anim-float">
+            <polygon points="22,28 58,12 94,28 58,44" fill="url(#cov2fGold)" stroke="#ffffff" stroke-width="1.3"/>
+            <polygon points="22,28 58,44 58,88 22,72" fill="#fbbf24" stroke="#ffffff" stroke-width="1.3"/>
+            <polygon points="94,28 58,44 58,88 94,72" fill="#b45309" stroke="#ffffff" stroke-width="1.3"/>
+            <text x="40" y="65" text-anchor="middle" font-size="15" font-weight="900" fill="#1e1b4b">2F</text>
+          </g>
+
+          <!-- 3D Maatbeker met echte horizontale breuk (3 boven 4) -->
+          <g class="anim-pulse" transform="translate(142, 46)">
+            <ellipse cx="0" cy="26" rx="28" ry="11" fill="#0369a1"/>
+            <rect x="-28" y="-14" width="56" height="40" fill="url(#cov2fCyan)" stroke="#ffffff" stroke-width="1.3"/>
+            <ellipse cx="0" cy="-14" rx="28" ry="11" fill="#bae6fd" stroke="#ffffff" stroke-width="1.4"/>
+            <text x="-11" y="4" text-anchor="middle" font-size="10" font-weight="900" fill="#0f172a">3</text>
+            <line x1="-18" y1="7" x2="-4" y2="7" stroke="#0f172a" stroke-width="1.8"/>
+            <text x="-11" y="18" text-anchor="middle" font-size="10" font-weight="900" fill="#0f172a">4</text>
+            <text x="12" y="11" text-anchor="middle" font-size="10" font-weight="900" fill="#0f172a">L</text>
+          </g>
+
+          <!-- 3D Verhoudingstabel & Schaal -->
+          <g transform="translate(192, 14)">
+            <rect x="0" y="0" width="104" height="58" rx="9" fill="#ffffff" stroke="#93c5fd" stroke-width="1.6"/>
+            <line x1="0" y1="29" x2="104" y2="29" stroke="#cbd5e1" stroke-width="1.4"/>
+            <line x1="54" y1="0" x2="54" y2="58" stroke="#cbd5e1" stroke-width="1.4"/>
+            <text x="27" y="19" text-anchor="middle" font-size="10" font-weight="800" fill="#1e3a8a">1 : 50000</text>
+            <text x="79" y="19" text-anchor="middle" font-size="10.5" font-weight="900" fill="#1d4ed8">6 cm</text>
+            <text x="27" y="48" text-anchor="middle" font-size="10" font-weight="800" fill="#1e3a8a">+21% BTW</text>
+            <text x="79" y="48" text-anchor="middle" font-size="10.5" font-weight="900" fill="#15803d">−25%</text>
+          </g>
+
+          <!-- 3D Korting / BTW tegel rechts -->
+          <g class="anim-float" transform="translate(314, 18)">
+            <rect x="0" y="0" width="82" height="38" rx="10" fill="url(#cov2fEmerald)" stroke="#ffffff" stroke-width="1.5"/>
+            <text x="41" y="24" text-anchor="middle" font-size="12" font-weight="900" fill="#ffffff">100% → %</text>
+          </g>
+
+          <!-- 3D Oppervlakte- & Inhoudsblok onderaan links -->
+          <g transform="translate(22, 102)">
+            <polygon points="10,24 56,8 102,24 56,40" fill="#fde68a" stroke="#ffffff" stroke-width="1.2"/>
+            <polygon points="10,24 56,40 56,47 10,31" fill="#d97706"/>
+            <polygon points="102,24 56,40 56,47 102,31" fill="#92400e"/>
+            <text x="56" y="28" text-anchor="middle" font-size="10" font-weight="900" fill="#451a03">m² · dm³</text>
+          </g>
+
+          <!-- 3D Examenklok middenonder -->
+          <g class="anim-tilt" transform="translate(205, 112)">
+            <circle cx="3" cy="3" r="26" fill="#0f172a"/>
+            <circle cx="0" cy="0" r="26" fill="#ffffff" stroke="#93c5fd" stroke-width="2.4"/>
+            <line x1="0" y1="0" x2="0" y2="-14" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/>
+            <line x1="0" y1="0" x2="13" y2="-5" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="0" cy="0" r="2.8" fill="#1d4ed8"/>
+          </g>
+
+          <!-- 3D Examenbadge rechtsonder -->
+          <g class="anim-float" transform="translate(268, 102)">
+            <rect x="0" y="0" width="128" height="38" rx="10" fill="#f59e0b" stroke="#ffffff" stroke-width="1.5"/>
+            <text x="64" y="24" text-anchor="middle" font-size="11.5" font-weight="900" fill="#1e1b4b">R2F · 30 opgaven</text>
+          </g>
+        </svg>`;
+    }
+
+    function renderInstructionSVG(pageNum) {
+      if (pageNum === 2) {
+        return `
+          <svg viewBox="0 0 340 88" width="100%" height="84" role="img" aria-label="Overzicht van de 5 2F-examendomeinen">
+            <g transform="translate(10, 14)">
+              <rect x="0" y="4" width="56" height="40" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.6"/>
+              <text x="28" y="21" text-anchor="middle" font-size="10" font-weight="900" fill="#1d4ed8">€ · −°C</text>
+              <text x="28" y="35" text-anchor="middle" font-size="8.5" font-weight="800" fill="#1e3a8a">Getallen</text>
+            </g>
+            <g transform="translate(76, 14)">
+              <rect x="0" y="4" width="56" height="40" rx="8" fill="#fce7f3" stroke="#ec4899" stroke-width="1.6"/>
+              <text x="28" y="20" text-anchor="middle" font-size="10.5" font-weight="900" fill="#be185d">3</text>
+              <line x1="16" y1="23" x2="40" y2="23" stroke="#be185d" stroke-width="1.8"/>
+              <text x="28" y="36" text-anchor="middle" font-size="10.5" font-weight="900" fill="#be185d">4</text>
+            </g>
+            <g transform="translate(142, 14)">
+              <rect x="0" y="4" width="56" height="40" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="1.6"/>
+              <text x="28" y="22" text-anchor="middle" font-size="10" font-weight="900" fill="#15803d">1 : 25k</text>
+              <text x="28" y="35" text-anchor="middle" font-size="8.5" font-weight="800" fill="#166534">Tabel</text>
+            </g>
+            <g transform="translate(208, 14)">
+              <rect x="0" y="4" width="58" height="40" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.6"/>
+              <text x="29" y="22" text-anchor="middle" font-size="10.5" font-weight="900" fill="#b45309">21% BTW</text>
+              <text x="29" y="35" text-anchor="middle" font-size="8.5" font-weight="800" fill="#92400e">Korting</text>
+            </g>
+            <g transform="translate(276, 14)">
+              <rect x="0" y="4" width="54" height="40" rx="8" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.6"/>
+              <text x="27" y="22" text-anchor="middle" font-size="10" font-weight="900" fill="#6d28d9">m² · L</text>
+              <text x="27" y="35" text-anchor="middle" font-size="8.5" font-weight="800" fill="#5b21b6">Meten</text>
+            </g>
+            <text x="170" y="74" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">5 examendomeinen · elk 6 examenopgaven op niveau 2F</text>
+          </svg>`;
+      }
+      return `
+        <svg viewBox="0 0 340 88" width="100%" height="84" role="img" aria-label="Werkwijze met gestapelde breukvakjes en kladblaadje">
+          <rect x="16" y="12" width="136" height="58" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.6"/>
+          <rect x="26" y="25" width="30" height="30" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+          <text x="41" y="44" text-anchor="middle" font-size="12" font-weight="900" fill="#1e3a8a">2</text>
+          <rect x="68" y="17" width="66" height="20" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+          <text x="101" y="31" text-anchor="middle" font-size="10" font-weight="800" fill="#1e3a8a">teller</text>
+          <line x1="66" y1="41" x2="136" y2="41" stroke="#0f172a" stroke-width="2.2"/>
+          <rect x="68" y="45" width="66" height="20" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+          <text x="101" y="59" text-anchor="middle" font-size="10" font-weight="800" fill="#1e3a8a">noemer</text>
+
+          <rect x="166" y="12" width="158" height="58" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.6"/>
+          <text x="245" y="34" text-anchor="middle" font-size="10.5" font-weight="800" fill="#166534">Gebruik komma (bijv. 14,5)</text>
+          <text x="245" y="52" text-anchor="middle" font-size="10.5" font-weight="900" fill="#15803d">Klik op "Antwoord invullen"</text>
+        </svg>`;
+    }
+
+    /* =========================================================================
+       30 UNIEKE, VRAAGSPECIFIEKE 3D-ISOMETRISCHE SVG-ILLUSTRATIES (V1 - V30)
+       ========================================================================= */
+    function renderQuestion3DSVG(qNr) {
+      switch (qNr) {
+        case 1: // Kassabon & betalen met € 50,00
+          return `<svg viewBox="0 0 340 72" width="100%" height="68">
+            <g transform="translate(46, 8)">
+              <rect x="0" y="2" width="96" height="54" rx="7" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>
+              <text x="48" y="16" text-anchor="middle" font-size="8.5" font-weight="900" fill="#1e3a8a">KASSABON</text>
+              <text x="48" y="29" text-anchor="middle" font-size="8.5" font-weight="700" fill="#334155">3 × € 4,85</text>
+              <text x="48" y="41" text-anchor="middle" font-size="8.5" font-weight="700" fill="#334155">2 × € 6,40</text>
+              <line x1="12" y1="45" x2="84" y2="45" stroke="#94a3b8" stroke-width="1"/>
+            </g>
+            <g class="anim-float" transform="translate(166, 14)">
+              <rect x="0" y="2" width="132" height="40" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+              <text x="66" y="19" text-anchor="middle" font-size="10.5" font-weight="900" fill="#15803d">BETALEN: € 50,00</text>
+              <text x="66" y="34" text-anchor="middle" font-size="9.5" font-weight="800" fill="#166534">Wisselgeld terug = ?</text>
+            </g>
+          </svg>`;
+
+        case 2: // 3D Thermometer (-4,5 °C -> +7,8 °C)
+          return `<svg viewBox="0 0 340 72" width="100%" height="68">
+            <g transform="translate(36, 14)">
+              <rect x="0" y="6" width="268" height="18" rx="9" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+              <rect x="34" y="6" width="188" height="18" rx="4" fill="#60a5fa" opacity="0.65"/>
+              <line x1="104" y1="2" x2="104" y2="28" stroke="#0f172a" stroke-width="2"/>
+              <text x="104" y="42" text-anchor="middle" font-size="9.5" font-weight="900" fill="#0f172a">0 °C</text>
+              <circle cx="34" cy="15" r="6" fill="#2563eb"/>
+              <text x="34" y="42" text-anchor="middle" font-size="9.5" font-weight="900" fill="#1d4ed8">−4,5 °C</text>
+              <circle class="anim-pulse" cx="222" cy="15" r="6" fill="#dc2626"/>
+              <text x="222" y="42" text-anchor="middle" font-size="9.5" font-weight="900" fill="#b91c1c">+7,8 °C</text>
+            </g>
+          </svg>`;
+
+        case 3: // 3D Kisten / Dozen voor 435 flesjes per 24
+          return `<svg viewBox="0 0 340 72" width="100%" height="68">
+            <g transform="translate(46, 10)">
+              <polygon points="14,14 48,4 82,14 48,24" fill="#fde68a" stroke="#b45309" stroke-width="1.5"/>
+              <polygon points="14,14 48,24 48,50 14,40" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>
+              <polygon points="82,14 48,24 48,50 82,40" fill="#d97706" stroke="#b45309" stroke-width="1.5"/>
+              <text x="31" y="38" text-anchor="middle" font-size="9.5" font-weight="900" fill="#451a03">24 st.</text>
+            </g>
+            <g transform="translate(152, 14)">
+              <rect x="0" y="2" width="148" height="40" rx="9" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.7"/>
+              <text x="74" y="19" text-anchor="middle" font-size="10.5" font-weight="900" fill="#1e3a8a">435 flesjes inpakken</text>
+              <text x="74" y="34" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1d4ed8">Aantal volle dozen = ?</text>
+            </g>
+          </svg>`;
+
+        case 4: // Rekenvolgorde tegel (voorrang vermenigvuldigen & haakjes)
+          return `<svg viewBox="0 0 340 72" width="100%" height="68">
+            <g class="anim-float" transform="translate(48, 12)">
+              <rect x="0" y="4" width="244" height="42" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+              <text x="122" y="22" text-anchor="middle" font-size="10.5" font-weight="900" fill="#1e3a8a">1. Haakjes · 2. × en : · 3. + en −</text>
+              <text x="122" y="37" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1d4ed8">Reken in de juiste volgorde uit</text>
+            </g>
+          </svg>`;
+
+        case 5: // 3D Kassaterminal afronden op 5 cent
+          return `<svg viewBox="0 0 340 72" width="100%" height="68">
+            <g transform="translate(44, 12)">
+              <rect x="0" y="4" width="114" height="42" rx="9" fill="#1e293b" stroke="#0f172a" stroke-width="1.6"/>
+              <rect x="10" y="10" width="94" height="20" rx="4" fill="#38bdf8"/>
+              <text x="57" y="24" text-anchor="middle" font-size="11" font-weight="900" fill="#0f172a">€ 18,73</text>
+              <text x="57" y="40" text-anchor="middle" font-size="8.5" font-weight="800" fill="#e2e8f0">Contant betalen</text>
+            </g>
+            <g class="anim-pulse" transform="translate(178, 14)">
+              <rect x="0" y="2" width="126" height="40" rx="9" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.7"/>
+              <text x="63" y="19" text-anchor="middle" font-size="10" font-weight="900" fill="#b45309">Afronden op € 0,05</text>
+              <text x="63" y="34" text-anchor="middle" font-size="9.5" font-weight="800" fill="#92400e">Te betalen bedrag = ?</text>
+            </g>
+          </svg>`;
+
+        case 6: // 3D Brandstofpomp 38,5 liter × € 1,84
+          return `<svg viewBox="0 0 340 72" width="100%" height="68">
+            <g transform="translate(48, 8)">
+              <rect x="0" y="4" width="58" height="50" rx="7" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.6"/>
+              <rect x="8" y="10" width="42" height="18" rx="3" fill="#bae6fd"/>
+              <text x="29" y="22" text-anchor="middle" font-size="9" font-weight="900" fill="#0f172a">38,5 L</text>
+              <text x="29" y="44" text-anchor="middle" font-size="8.5" font-weight="800" fill="#ffffff">€ 1,84/L</text>
+            </g>
+            <g transform="translate(128, 14)">
+              <rect x="0" y="2" width="164" height="40" rx="9" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.7"/>
+              <text x="82" y="19" text-anchor="middle" font-size="10.5" font-weight="900" fill="#1e3a8a">38,5 × € 1,84</text>
+              <text x="82" y="34" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1d4ed8">Totaal aan de kassa (€)</text>
+            </g>
+          </svg>`;
+
+        case 7: // 3D Breukstroken 1 2/3 + 1 1/4
+          return `<svg viewBox="0 0 340 72" width="100%" height="68">
+            <g transform="translate(26, 16)">
+              <rect x="0" y="4" width="44" height="32" rx="6" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.5"/>
+              <text x="22" y="24" text-anchor="middle" font-size="11" font-weight="900" fill="#ffffff">1</text>
+              <rect x="50" y="4" width="75" height="32" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+              <rect x="50" y="4" width="50" height="32" rx="5" fill="#60a5fa"/>
+              <line x1="75" y1="4" x2="75" y2="36" stroke="#1e3a8a" stroke-width="1.2"/>
+              <line x1="100" y1="4" x2="100" y2="36" stroke="#1e3a8a" stroke-width="1.2"/>
+            </g>
+            <text x="170" y="38" text-anchor="middle" font-size="16" font-weight="900" fill="#0f172a">+</text>
+            <g transform="translate(188, 16)">
+              <rect x="0" y="4" width="44" height="32" rx="6" fill="#db2777" stroke="#9d174d" stroke-width="1.5"/>
+              <text x="22" y="24" text-anchor="middle" font-size="11" font-weight="900" fill="#ffffff">1</text>
+              <rect x="50" y="4" width="76" height="32" rx="6" fill="#fce7f3" stroke="#db2777" stroke-width="1.5"/>
+              <rect x="50" y="4" width="19" height="32" rx="5" fill="#f472b6"/>
+              <line x1="69" y1="4" x2="69" y2="36" stroke="#9d174d" stroke-width="1.2"/>
+              <line x1="88" y1="4" x2="88" y2="36" stroke="#9d174d" stroke-width="1.2"/>
+              <line x1="107" y1="4" x2="107" y2="36" stroke="#9d174d" stroke-width="1.2"/>
+            </g>
+          </svg>`;
+
+        case 8: // 3D Taartdiagram voor 3 1/2 - 1 3/4
+          return `<svg viewBox="0 0 340 72" width="100%" height="68">
+            <g class="anim-float" transform="translate(108, 36)">
+              <ellipse cx="0" cy="6" rx="44" ry="20" fill="#cbd5e1"/>
+              <ellipse cx="0" cy="0" rx="44" ry="20" fill="#fce7f3" stroke="#be185d" stroke-width="1.8"/>
+              <path d="M0,0 L0,-20 A44,20 0 1,1 -44,0 Z" fill="#ec4899"/>
+              <line x1="-44" y1="0" x2="44" y2="0" stroke="#be185d" stroke-width="1"/>
+              <line x1="0" y1="-20" x2="0" y2="20" stroke="#be185d" stroke-width="1"/>
+            </g>
+            <g transform="translate(178, 16)">
+              <rect x="0" y="2" width="136" height="38" rx="9" fill="#fdf2f8" stroke="#f472b6" stroke-width="1.6"/>
+              <text x="68" y="18" text-anchor="middle" font-size="10" font-weight="900" fill="#9d174d">Gelijknamig maken</text>
+              <text x="68" y="32" text-anchor="middle" font-size="9.5" font-weight="800" fill="#be185d">Maak vierden (noemer 4)</text>
+            </g>
+          </svg>`;
+
+        case 9: // Breuken vermenigvuldigen 3/4 × 2/5
+          return `<svg viewBox="0 0 340 72" width="100%" height="68">
+            <g transform="translate(56, 12)">
+              <rect x="0" y="4" width="228" height="42" rx="9" fill="#fdf2f8" stroke="#ec4899" stroke-width="1.8"/>
+              <text x="114" y="22" text-anchor="middle" font-size="10.5" font-weight="900" fill="#9d174d">Teller × Teller en Noemer × Noemer</text>
+              <text x="114" y="37" text-anchor="middle" font-size="9.5" font-weight="800" fill="#be185d">Vergeet niet te vereenvoudigen</text>
+            </g>
+          </svg>`;
+
+        case 10: // 3D Maatbeker 2 1/2 liter verdelen in glazen van 1/4 liter
+          return `<svg viewBox="0 0 340 72" width="100%" height="68">
+            <g class="anim-float" transform="translate(96, 36)">
+              <ellipse cx="0" cy="22" rx="28" ry="9" fill="#0369a1"/>
+              <rect x="-28" y="-20" width="56" height="42" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+              <rect x="-28" y="-12" width="56" height="34" fill="#38bdf8" opacity="0.88"/>
+              <ellipse cx="0" cy="-20" rx="28" ry="9" fill="#bae6fd" stroke="#0284c7" stroke-width="1.6"/>
+            </g>
+            <g transform="translate(152, 15)">
+              <rect x="0" y="2" width="152" height="38" rx="9" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.6"/>
+              <text x="76" y="18" text-anchor="middle" font-size="10" font-weight="900" fill="#1e3a8a">Kan met 2½ liter sap</text>
+              <text x="76" y="32" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1d4ed8">Glazen van ¼ liter vullen</text>
+            </g>
+          </svg>`;
+
+        case 11: // 3D Breuk 3/8 naar kommagetal
+          return `<svg viewBox="0 0 340 72" width="100%" height="68">
+            <g transform="translate(56, 12)">
+              <rect x="0" y="4" width="228" height="42" rx="9" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8"/>
+              <text x="114" y="22" text-anchor="middle" font-size="10.5" font-weight="900" fill="#1e3a8a">Breuk → Decimaal getal</text>
+              <text x="114" y="37" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1d4ed8">Deel de teller door de noemer (3 : 8)</text>
+            </g>
+          </svg>`;
+
+        case 12: // 3D Opdracht 3/5 van € 85,00
+          return `<svg viewBox="0 0 340 72" width="100%" height="68">
+            <g transform="translate(36, 16)">
+              <rect x="0" y="4" width="268" height="24" rx="6" fill="#fce7f3" stroke="#be185d" stroke-width="1.6"/>
+              <rect x="0" y="4" width="160" height="24" rx="5" fill="#f472b6"/>
+              <line x1="53.6" y1="4" x2="53.6" y2="28" stroke="#9d174d" stroke-width="1.4"/>
+              <line x1="107.2" y1="4" x2="107.2" y2="28" stroke="#9d174d" stroke-width="1.4"/>
+              <line x1="160.8" y1="4" x2="160.8" y2="28" stroke="#9d174d" stroke-width="1.4"/>
+              <line x1="214.4" y1="4" x2="214.4" y2="28" stroke="#9d174d" stroke-width="1.4"/>
+              <text x="134" y="44" text-anchor="middle" font-size="10" font-weight="900" fill="#831843">Totaal = € 85,00 (5 gelijke delen)</text>
+            </g>
+          </svg>`;
+
+        case 13: // 3D Recept / Pannenkoekenbeslag verhoudingstabel
+          return `<svg viewBox="0 0 340 72" width="100%" height="68">
+            <g class="anim-float" transform="translate(88, 36)">
+              <ellipse cx="0" cy="20" rx="32" ry="10" fill="#b45309"/>
+              <rect x="-32" y="-14" width="64" height="34" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+              <ellipse cx="0" cy="-14" rx="32" ry="10" fill="#fde68a" stroke="#d97706" stroke-width="1.6"/>
+              <text x="0" y="8" text-anchor="middle" font-size="10" font-weight="900" fill="#78350f">Beslag</text>
+            </g>
+            <g transform="translate(148, 14)">
+              <rect x="0" y="2" width="156" height="40" rx="9" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.7"/>
+              <text x="78" y="19" text-anchor="middle" font-size="10" font-weight="900" fill="#15803d">400 g bloem ↔ 600 ml melk</text>
+              <text x="78" y="34" text-anchor="middle" font-size="9.5" font-weight="800" fill="#166534">Reken via 100 g naar 700 g</text>
+            </g>
+          </svg>`;
+
+        case 14: // 3D Landkaart met schaal 1 : 50.000
+          return `<svg viewBox="0 0 340 72" width="100%" height="68">
+            <g transform="translate(36, 10)">
+              <polygon points="0,12 104,4 104,46 0,54" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+              <path d="M16,38 Q52,18 88,30" stroke="#059669" stroke-width="3" fill="none" stroke-dasharray="5 3"/>
+              <circle cx="16" cy="38" r="4.5" fill="#dc2626"/>
+              <circle cx="88" cy="30" r="4.5" fill="#1d4ed8"/>
+            </g>
+            <g transform="translate(162, 14)">
+              <rect x="0" y="2" width="146" height="40" rx="9" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.7"/>
+              <text x="73" y="19" text-anchor="middle" font-size="10.5" font-weight="900" fill="#15803d">SCHAAL 1 : 50.000</text>
+              <text x="73" y="34" text-anchor="middle" font-size="9.5" font-weight="800" fill="#166534">1 cm = 500 m = 0,5 km</text>
+            </g>
+          </svg>`;
+
+        case 15: // 3D Brandstofverbruik auto (1 liter op 16 km)
+          return `<svg viewBox="0 0 340 72" width="100%" height="68">
+            <line x1="20" y1="56" x2="320" y2="56" stroke="#475569" stroke-width="2.5"/>
+            <g class="anim-glide" transform="translate(42, 16)">
+              <rect x="0" y="14" width="84" height="20" rx="6" fill="#16a34a"/>
+              <rect x="14" y="4" width="46" height="14" rx="4" fill="#86efac"/>
+              <circle cx="20" cy="36" r="6" fill="#0f172a" stroke="#ffffff" stroke-width="1.5"/>
+              <circle cx="64" cy="36" r="6" fill="#0f172a" stroke="#ffffff" stroke-width="1.5"/>
+            </g>
+            <g transform="translate(160, 14)">
+              <rect x="0" y="2" width="150" height="36" rx="9" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.6"/>
+              <text x="75" y="17" text-anchor="middle" font-size="10" font-weight="900" fill="#15803d">1 liter benzine = 16 km</text>
+              <text x="75" y="31" text-anchor="middle" font-size="9.5" font-weight="800" fill="#166534">Hoeveel liter voor 280 km?</text>
+            </g>
+          </svg>`;
+
+        case 16: // 3D Wielrenner 36 km in 1,5 uur
+          return `<svg viewBox="0 0 340 72" width="100%" height="68">
+            <line x1="24" y1="56" x2="316" y2="56" stroke="#64748b" stroke-width="2.5"/>
+            <g class="anim-glide" transform="translate(46, 16)">
+              <circle cx="18" cy="30" r="10" fill="none" stroke="#15803d" stroke-width="2.6"/>
+              <circle cx="58" cy="30" r="10" fill="none" stroke="#15803d" stroke-width="2.6"/>
+              <polyline points="18,30 35,16 52,16 58,30 35,30 18,30" fill="none" stroke="#22c55e" stroke-width="2.4"/>
+            </g>
+            <g transform="translate(156, 12)">
+              <rect x="0" y="2" width="152" height="36" rx="9" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.6"/>
+              <text x="76" y="17" text-anchor="middle" font-size="10" font-weight="900" fill="#15803d">36 km in 1,5 uur</text>
+              <text x="76" y="31" text-anchor="middle" font-size="9.5" font-weight="800" fill="#166534">Gemiddelde snelheid (km/u)</text>
+            </g>
+          </svg>`;
+
+        case 17: // 3D Kaas / Prijs per kg verhoudingstabel
+          return `<svg viewBox="0 0 340 72" width="100%" height="68">
+            <g transform="translate(46, 14)">
+              <polygon points="10,28 74,10 86,28" fill="#fde047" stroke="#ca8a04" stroke-width="1.6"/>
+              <polygon points="10,28 86,28 86,44 10,44" fill="#facc15" stroke="#ca8a04" stroke-width="1.6"/>
+              <circle cx="38" cy="36" r="3" fill="#ca8a04"/>
+              <circle cx="62" cy="34" r="3.5" fill="#ca8a04"/>
+            </g>
+            <g transform="translate(152, 14)">
+              <rect x="0" y="2" width="152" height="40" rx="9" fill="#fefce8" stroke="#eab308" stroke-width="1.7"/>
+              <text x="76" y="19" text-anchor="middle" font-size="10" font-weight="900" fill="#854d0e">400 gram = € 5,40</text>
+              <text x="76" y="34" text-anchor="middle" font-size="9.5" font-weight="800" fill="#a16207">Prijs voor 650 gram = ?</text>
+            </g>
+          </svg>`;
+
+        case 18: // 3D Sprinter / Scooter 60 km/u in 35 minuten
+          return `<svg viewBox="0 0 340 72" width="100%" height="68">
+            <g class="anim-tilt" transform="translate(96, 36)">
+              <circle cx="0" cy="0" r="26" fill="#ffffff" stroke="#15803d" stroke-width="2.5"/>
+              <path d="M0,0 L0,-22 A22,22 0 1,1 -11,19 Z" fill="#86efac" opacity="0.75"/>
+              <line x1="0" y1="0" x2="0" y2="-15" stroke="#0f172a" stroke-width="2.4"/>
+              <line x1="0" y1="0" x2="-9" y2="14" stroke="#dc2626" stroke-width="2.2"/>
+            </g>
+            <g transform="translate(148, 15)">
+              <rect x="0" y="2" width="156" height="38" rx="9" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.6"/>
+              <text x="78" y="18" text-anchor="middle" font-size="10" font-weight="900" fill="#15803d">Snelheid: 60 km/u</text>
+              <text x="78" y="32" text-anchor="middle" font-size="9.5" font-weight="800" fill="#166534">1 km per minuut · 35 min</text>
+            </g>
+          </svg>`;
+
+        case 19: // 3D Jas met 25% korting
+          return `<svg viewBox="0 0 340 72" width="100%" height="68">
+            <g class="anim-float" transform="translate(52, 12)">
+              <polygon points="16,0 132,0 132,44 16,44 0,22" fill="#fef08a" stroke="#eab308" stroke-width="2"/>
+              <circle cx="16" cy="22" r="4" fill="#ffffff" stroke="#ca8a04" stroke-width="1.5"/>
+              <text x="74" y="19" text-anchor="middle" font-size="11" font-weight="900" fill="#b45309">25% KORTING</text>
+              <text x="74" y="34" text-anchor="middle" font-size="9.5" font-weight="800" fill="#78350f">Oude prijs: € 88,00</text>
+            </g>
+            <g transform="translate(200, 14)">
+              <rect x="0" y="2" width="112" height="40" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.7"/>
+              <text x="56" y="19" text-anchor="middle" font-size="10" font-weight="900" fill="#b45309">Nieuwe prijs</text>
+              <text x="56" y="34" text-anchor="middle" font-size="10.5" font-weight="900" fill="#78350f">= € ?</text>
+            </g>
+          </svg>`;
+
+        case 20: // 3D Beeldscherm + 21% BTW
+          return `<svg viewBox="0 0 340 72" width="100%" height="68">
+            <g transform="translate(46, 10)">
+              <rect x="12" y="4" width="76" height="40" rx="5" fill="#1e293b"/>
+              <rect x="17" y="8" width="66" height="30" rx="3" fill="#38bdf8"/>
+              <rect x="42" y="44" width="16" height="8" fill="#64748b"/>
+              <rect x="30" y="52" width="40" height="4" rx="2" fill="#475569"/>
+              <text x="50" y="27" text-anchor="middle" font-size="10.5" font-weight="900" fill="#0f172a">€ 250,00</text>
+            </g>
+            <g transform="translate(154, 14)">
+              <rect x="0" y="2" width="148" height="40" rx="9" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.7"/>
+              <text x="74" y="19" text-anchor="middle" font-size="10.5" font-weight="900" fill="#b45309">Excl. 21% BTW</text>
+              <text x="74" y="34" text-anchor="middle" font-size="9.5" font-weight="800" fill="#92400e">Prijs inclusief BTW = ?</text>
+            </g>
+          </svg>`;
+
+        case 21: // 3D Treinkaartje stijgt van € 16,00 naar € 18,00
+          return `<svg viewBox="0 0 340 72" width="100%" height="68">
+            <g transform="translate(28, 14)">
+              <rect x="0" y="6" width="96" height="36" rx="9" fill="#e2e8f0" stroke="#64748b" stroke-width="1.6"/>
+              <text x="48" y="21" text-anchor="middle" font-size="9.5" font-weight="800" fill="#334155">Oud (100%)</text>
+              <text x="48" y="35" text-anchor="middle" font-size="11" font-weight="900" fill="#0f172a">€ 16,00</text>
+            </g>
+            <g class="anim-glide" transform="translate(134, 24)">
+              <line x1="0" y1="12" x2="54" y2="12" stroke="#d97706" stroke-width="3"/>
+              <polygon points="54,6 66,12 54,18" fill="#d97706"/>
+              <text x="30" y="6" text-anchor="middle" font-size="9.5" font-weight="900" fill="#b45309">+ € 2,00</text>
+            </g>
+            <g transform="translate(212, 14)">
+              <rect x="0" y="6" width="100" height="36" rx="9" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.8"/>
+              <text x="50" y="21" text-anchor="middle" font-size="9.5" font-weight="800" fill="#92400e">Nieuw</text>
+              <text x="50" y="35" text-anchor="middle" font-size="11" font-weight="900" fill="#78350f">€ 18,00</text>
+            </g>
+          </svg>`;
+
+        case 22: // Terugrekenen naar 100% (na 20% korting nu € 68,00)
+          return `<svg viewBox="0 0 340 72" width="100%" height="68">
+            <g transform="translate(46, 12)">
+              <rect x="0" y="4" width="248" height="42" rx="9" fill="#fee2e2" stroke="#ef4444" stroke-width="1.8"/>
+              <text x="124" y="22" text-anchor="middle" font-size="10.5" font-weight="900" fill="#b91c1c">Nu € 68,00 = 80% van de oude prijs</text>
+              <text x="124" y="37" text-anchor="middle" font-size="9.5" font-weight="800" fill="#7f1d1d">Bereken 100% (oude prijs vóór 20% korting)</text>
+            </g>
+          </svg>`;
+
+        case 23: // Groentepakket inclusief 9% BTW
+          return `<svg viewBox="0 0 340 72" width="100%" height="68">
+            <g transform="translate(46, 12)">
+              <rect x="0" y="4" width="248" height="42" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8"/>
+              <text x="124" y="22" text-anchor="middle" font-size="10.5" font-weight="900" fill="#b45309">Supermarkt · Laag BTW-tarief (9%)</text>
+              <text x="124" y="37" text-anchor="middle" font-size="9.5" font-weight="800" fill="#92400e">€ 30,00 excl. BTW → incl. 9% BTW</text>
+            </g>
+          </svg>`;
+
+        case 24: // Stemmen / Percentage berekenen (270 van 450 leerlingen)
+          return `<svg viewBox="0 0 340 72" width="100%" height="68">
+            <g transform="translate(36, 16)">
+              <rect x="0" y="4" width="268" height="22" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.6"/>
+              <rect x="0" y="4" width="161" height="22" rx="7" fill="#f59e0b"/>
+              <text x="80" y="19" text-anchor="middle" font-size="10" font-weight="900" fill="#ffffff">270 leerlingen (voor)</text>
+              <text x="134" y="43" text-anchor="middle" font-size="10" font-weight="900" fill="#78350f">Totaal: 450 leerlingen (100%)</text>
+            </g>
+          </svg>`;
+
+        case 25: // 3D Slaapkamer vloer 4,5 m × 3,8 m
+          return `<svg viewBox="0 0 340 72" width="100%" height="68">
+            <g transform="translate(64, 10)">
+              <polygon points="24,12 188,4 212,40 48,48" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/>
+              <polygon points="48,48 212,40 212,48 48,56" fill="#8b5cf6"/>
+              <text x="118" y="31" text-anchor="middle" font-size="11" font-weight="900" fill="#4c1d95">4,5 m × 3,8 m = ? m²</text>
+            </g>
+          </svg>`;
+
+        case 26: // 3D Verhuisdoos 50 cm × 40 cm × 30 cm -> liter (dm³)
+          return `<svg viewBox="0 0 340 72" width="100%" height="68">
+            <g transform="translate(48, 8)">
+              <polygon points="18,14 84,4 128,14 62,24" fill="#fde68a" stroke="#b45309" stroke-width="1.5"/>
+              <polygon points="18,14 62,24 62,54 18,44" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>
+              <polygon points="128,14 62,24 62,54 128,44" fill="#d97706" stroke="#b45309" stroke-width="1.5"/>
+              <text x="40" y="38" text-anchor="middle" font-size="9" font-weight="900" fill="#451a03">5×4×3 dm</text>
+            </g>
+            <g transform="translate(190, 14)">
+              <rect x="0" y="2" width="126" height="40" rx="9" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1.6"/>
+              <text x="63" y="18" text-anchor="middle" font-size="9.5" font-weight="900" fill="#5b21b6">1 dm³ = 1 liter</text>
+              <text x="63" y="33" text-anchor="middle" font-size="9.5" font-weight="800" fill="#6d28d9">Inhoud in liters = ?</text>
+            </g>
+          </svg>`;
+
+        case 27: // 3D Treinreis vertrek 08:42 -> aankomst 10:15
+          return `<svg viewBox="0 0 340 72" width="100%" height="68">
+            <g transform="translate(28, 14)">
+              <rect x="0" y="4" width="96" height="38" rx="9" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.6"/>
+              <text x="48" y="19" text-anchor="middle" font-size="9" font-weight="800" fill="#5b21b6">Vertrek</text>
+              <text x="48" y="35" text-anchor="middle" font-size="11.5" font-weight="900" fill="#4c1d95">08:42</text>
+            </g>
+            <g class="anim-glide" transform="translate(134, 24)">
+              <line x1="0" y1="12" x2="54" y2="12" stroke="#7c3aed" stroke-width="3"/>
+              <polygon points="54,6 66,12 54,18" fill="#7c3aed"/>
+              <text x="30" y="6" text-anchor="middle" font-size="9" font-weight="900" fill="#5b21b6">Reistijd?</text>
+            </g>
+            <g transform="translate(212, 14)">
+              <rect x="0" y="4" width="98" height="38" rx="9" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.6"/>
+              <text x="49" y="19" text-anchor="middle" font-size="9" font-weight="800" fill="#5b21b6">Aankomst</text>
+              <text x="49" y="35" text-anchor="middle" font-size="11.5" font-weight="900" fill="#4c1d95">10:15</text>
+            </g>
+          </svg>`;
+
+        case 28: // 3D Weegschaal & Pakket 2,45 kg + 650 gram
+          return `<svg viewBox="0 0 340 72" width="100%" height="68">
+            <g transform="translate(48, 12)">
+              <polygon points="16,12 68,4 96,12 44,20" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.5"/>
+              <polygon points="16,12 44,20 44,46 16,38" fill="#a78bfa" stroke="#6d28d9" stroke-width="1.5"/>
+              <polygon points="96,12 44,20 44,46 96,38" fill="#7c3aed" stroke="#6d28d9" stroke-width="1.5"/>
+              <text x="30" y="34" text-anchor="middle" font-size="8.5" font-weight="900" fill="#ffffff">2,45 kg</text>
+            </g>
+            <g transform="translate(164, 14)">
+              <rect x="0" y="2" width="144" height="40" rx="9" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1.6"/>
+              <text x="72" y="18" text-anchor="middle" font-size="9.5" font-weight="900" fill="#5b21b6">2.450 g + 650 g</text>
+              <text x="72" y="33" text-anchor="middle" font-size="9.5" font-weight="800" fill="#6d28d9">Totaal in grammen = ?</text>
+            </g>
+          </svg>`;
+
+        case 29: // 3D Tuinhek omtrek 14,5 m × 8,5 m
+          return `<svg viewBox="0 0 340 72" width="100%" height="68">
+            <g transform="translate(56, 12)">
+              <rect x="0" y="4" width="112" height="42" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="2.4"/>
+              <text x="56" y="29" text-anchor="middle" font-size="10" font-weight="900" fill="#14532d">14,5 m × 8,5 m</text>
+            </g>
+            <g transform="translate(188, 15)">
+              <rect x="0" y="2" width="124" height="38" rx="9" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1.6"/>
+              <text x="62" y="18" text-anchor="middle" font-size="9.5" font-weight="900" fill="#5b21b6">Omtrek tuin</text>
+              <text x="62" y="32" text-anchor="middle" font-size="9.5" font-weight="800" fill="#6d28d9">2 × (14,5 + 8,5)</text>
+            </g>
+          </svg>`;
+
+        default: // Vraag 30: Oppervlakte omrekenen 0,45 m² -> cm²
+          return `<svg viewBox="0 0 340 72" width="100%" height="68">
+            <g transform="translate(68, 12)">
+              <polygon points="16,10 184,4 200,38 32,44" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/>
+              <text x="108" y="28" text-anchor="middle" font-size="11" font-weight="900" fill="#4c1d95">0,45 m² → cm² (× 10.000)</text>
+            </g>
+          </svg>`;
+      }
+    }
+
+    /* =========================================================================
+       30 AUTHENTIEKE EXAMENOPGAVEN OP NIVEAU R2F (5 DOMEINEN × 6 OPGAVEN)
+       ========================================================================= */
+    const QUESTIONS = [
+      // 1) Getallen & hoofdrekenen (V1-V6)
+      {
+        nr: 1, domainKey: "getallen", domainLabel: "Getallen & hoofdrekenen", domClass: "dom-1",
+        type: "number", unit: "euro",
+        promptHTML: "Opgave 1: Je koopt in de winkel <strong>3 pakken sap van € 4,85</strong> en <strong>2 dozen koekjes van € 6,40</strong>. Je betaalt met een briefje van <strong>€ 50,00</strong>. Hoeveel euro krijg je terug?",
+        expected: 22.65,
+        errorTag: "meervoudig_winkelbedrag_wisselgeld"
+      },
+      {
+        nr: 2, domainKey: "getallen", domainLabel: "Getallen & hoofdrekenen", domClass: "dom-1",
+        type: "number", unit: "°C",
+        promptHTML: "Opgave 2: In de nacht vriest het <strong>−4,5 °C</strong>. Overdag stijgt de temperatuur naar <strong>+7,8 °C</strong>. Hoeveel graden Celsius is het temperatuurverschil?",
+        expected: 12.3,
+        errorTag: "negatieve_temperatuur_verschil"
+      },
+      {
+        nr: 3, domainKey: "getallen", domainLabel: "Getallen & hoofdrekenen", domClass: "dom-1",
+        type: "number", unit: "dozen",
+        promptHTML: "Opgave 3: In een magazijn moeten <strong>435 flesjes</strong> worden ingepakt in dozen. In elke doos passen precies <strong>24 flesjes</strong>. Hoeveel <strong>volle dozen</strong> kun je inpakken?",
+        expected: 18,
+        errorTag: "delen_met_rest_volle_dozen"
+      },
+      {
+        nr: 4, domainKey: "getallen", domainLabel: "Getallen & hoofdrekenen", domClass: "dom-1",
+        type: "number", unit: "",
+        promptHTML: "Opgave 4: Bereken volgens de rekenvolgorde: <strong>48 − 3 × (4 + 6) =</strong>",
+        expected: 18,
+        errorTag: "rekenvolgorde_haakjes_vermenigvuldigen"
+      },
+      {
+        nr: 5, domainKey: "getallen", domainLabel: "Getallen & hoofdrekenen", domClass: "dom-1",
+        type: "number", unit: "euro",
+        promptHTML: "Opgave 5: Op de kassa staat een totaalbedrag van <strong>€ 18,73</strong>. Je betaalt contant, dus het bedrag wordt afgerond op <strong>5 cent</strong>. Hoeveel euro betaal je?",
+        expected: 18.75,
+        errorTag: "afronden_op_5_cent"
+      },
+      {
+        nr: 6, domainKey: "getallen", domainLabel: "Getallen & hoofdrekenen", domClass: "dom-1",
+        type: "number", unit: "euro",
+        promptHTML: "Opgave 6: Een automobilist tankt <strong>38,5 liter</strong> benzine voor <strong>€ 1,84 per liter</strong>. Hoeveel euro moet hij in totaal afrekenen?",
+        expected: 70.84,
+        errorTag: "decimaal_vermenigvuldigen_prijs"
+      },
+
+      // 2) Breuken & kommagetallen (V7-V12 — echte horizontale breukstrepen + gestapelde vakjes)
+      {
+        nr: 7, domainKey: "breuken", domainLabel: "Breuken & kommagetallen", domClass: "dom-2",
+        type: "fraction", hasWhole: true,
+        promptHTML: `Opgave 7: Tel op en vereenvoudig tot een gemengde breuk: ${mHTML(1, 2, 3)} + ${mHTML(1, 1, 4)} =`,
+        expected: { whole: 2, num: 11, den: 12 },
+        errorTag: "breuken_ongelijknamig_optellen_2f"
+      },
+      {
+        nr: 8, domainKey: "breuken", domainLabel: "Breuken & kommagetallen", domClass: "dom-2",
+        type: "fraction", hasWhole: true,
+        promptHTML: `Opgave 8: Trek af en vereenvoudig: ${mHTML(3, 1, 2)} − ${mHTML(1, 3, 4)} =`,
+        expected: { whole: 1, num: 3, den: 4 },
+        errorTag: "breuken_lenen_aftrekken_2f"
+      },
+      {
+        nr: 9, domainKey: "breuken", domainLabel: "Breuken & kommagetallen", domClass: "dom-2",
+        type: "fraction", hasWhole: false,
+        promptHTML: `Opgave 9: Vermenigvuldig en vereenvoudig tot een zo eenvoudig mogelijke breuk: ${fHTML(3, 4)} × ${fHTML(2, 5)} =`,
+        expected: { whole: 0, num: 3, den: 10 },
+        errorTag: "breuken_vermenigvuldigen_vereenvoudigen"
+      },
+      {
+        nr: 10, domainKey: "breuken", domainLabel: "Breuken & kommagetallen", domClass: "dom-2",
+        type: "number", unit: "glazen",
+        promptHTML: `Opgave 10: In een kan zit ${mHTML(2, 1, 2)} liter vruchtensap. Je schenkt hiermee glazen van ${fHTML(1, 4)} liter vol. Hoeveel glazen kun je vullen?`,
+        expected: 10,
+        errorTag: "breuken_delen_in_context"
+      },
+      {
+        nr: 11, domainKey: "breuken", domainLabel: "Breuken & kommagetallen", domClass: "dom-2",
+        type: "number", unit: "",
+        promptHTML: `Opgave 11: Schrijf ${fHTML(3, 8)} als een kommagetal.`,
+        expected: 0.375,
+        errorTag: "breuk_naar_kommagetal_2f"
+      },
+      {
+        nr: 12, domainKey: "breuken", domainLabel: "Breuken & kommagetallen", domClass: "dom-2",
+        type: "number", unit: "euro",
+        promptHTML: `Opgave 12: Je spaart voor een koptelefoon van <strong>€ 85,00</strong>. Je hebt al ${fHTML(3, 5)} deel van het bedrag bij elkaar gespaard. Hoeveel euro heb je gespaard?`,
+        expected: 51,
+        errorTag: "deel_van_geheel_bedrag"
+      },
+
+      // 3) Verhoudingen, schaal & snelheid (V13-V18)
+      {
+        nr: 13, domainKey: "verhoudingen", domainLabel: "Verhoudingen, schaal & snelheid", domClass: "dom-3",
+        type: "ratio", unit: "ml",
+        promptHTML: "Opgave 13: Voor pannenkoekenbeslag gebruik je 600 ml melk op 400 gram bloem. Vul het ontbrekende aantal milliliter melk in.",
+        tableTopLabel: "Bloem (gram)",
+        tableBotLabel: "Melk (ml)",
+        cols: [
+          { top: "400", bot: "600" },
+          { top: "100", bot: "150" },
+          { top: "700", bot: "?" }
+        ],
+        targetCol: 2, targetRow: "bot",
+        expected: 1050,
+        errorTag: "verhoudingstabel_recept_2f"
+      },
+      {
+        nr: 14, domainKey: "verhoudingen", domainLabel: "Verhoudingen, schaal & snelheid", domClass: "dom-3",
+        type: "ratio", unit: "km",
+        promptHTML: "Opgave 14: Op een wandelkaart met schaal <strong>1 : 50.000</strong> is een route <strong>9 cm</strong> lang. Vul de werkelijke afstand in kilometers in.",
+        tableTopLabel: "Kaart (cm)",
+        tableBotLabel: "Werkelijk (km)",
+        cols: [
+          { top: "1", bot: "0,5" },
+          { top: "4", bot: "2" },
+          { top: "9", bot: "?" }
+        ],
+        targetCol: 2, targetRow: "bot",
+        expected: 4.5,
+        errorTag: "kaartschaal_1_50000_tabel"
+      },
+      {
+        nr: 15, domainKey: "verhoudingen", domainLabel: "Verhoudingen, schaal & snelheid", domClass: "dom-3",
+        type: "number", unit: "liter",
+        promptHTML: "Opgave 15: Een auto verbruikt gemiddeld <strong>1 liter benzine per 16 km</strong>. Hoeveel liter benzine is nodig voor een rit van <strong>280 km</strong>?",
+        expected: 17.5,
+        errorTag: "brandstofverbruik_verhouding"
+      },
+      {
+        nr: 16, domainKey: "verhoudingen", domainLabel: "Verhoudingen, schaal & snelheid", domClass: "dom-3",
+        type: "number", unit: "km/u",
+        promptHTML: "Opgave 16: Een wielrenner fietst een afstand van <strong>36 km</strong> in <strong>1,5 uur</strong>. Wat is zijn gemiddelde snelheid in km/u?",
+        expected: 24,
+        errorTag: "gemiddelde_snelheid_2f"
+      },
+      {
+        nr: 17, domainKey: "verhoudingen", domainLabel: "Verhoudingen, schaal & snelheid", domClass: "dom-3",
+        type: "ratio", unit: "euro",
+        promptHTML: "Opgave 17: Bij de kaasboer betaal je € 5,40 voor 400 gram kaas. Vul de prijs voor 650 gram in.",
+        tableTopLabel: "Gewicht (gram)",
+        tableBotLabel: "Prijs (€)",
+        cols: [
+          { top: "400", bot: "5,40" },
+          { top: "100", bot: "1,35" },
+          { top: "650", bot: "?" }
+        ],
+        targetCol: 2, targetRow: "bot",
+        expected: 8.775,
+        errorTag: "verhoudingstabel_gewicht_prijs"
+      },
+      {
+        nr: 18, domainKey: "verhoudingen", domainLabel: "Verhoudingen, schaal & snelheid", domClass: "dom-3",
+        type: "number", unit: "km",
+        promptHTML: "Opgave 18: Een bezorgscooter rijdt met een snelheid van <strong>60 km/u</strong>. Hoeveel kilometer legt de scooter af in <strong>35 minuten</strong>?",
+        expected: 35,
+        errorTag: "afstand_snelheid_minuten_2f"
+      },
+
+      // 4) Procenten, korting & btw (V19-V24)
+      {
+        nr: 19, domainKey: "procenten", domainLabel: "Procenten, korting & btw", domClass: "dom-4",
+        type: "number", unit: "euro",
+        promptHTML: "Opgave 19: Een winterjas kost <strong>€ 88,00</strong>. In de uitverkoop krijg je <strong>25% korting</strong>. Hoeveel euro moet je voor de jas betalen?",
+        expected: 66,
+        errorTag: "korting_25_procent_2f"
+      },
+      {
+        nr: 20, domainKey: "procenten", domainLabel: "Procenten, korting & btw", domClass: "dom-4",
+        type: "number", unit: "euro",
+        promptHTML: "Opgave 20: Een beeldscherm kost <strong>€ 250,00 exclusief 21% btw</strong>. Wat is de prijs <strong>inclusief</strong> 21% btw?",
+        expected: 302.5,
+        errorTag: "btw_21_toevoegen_2f"
+      },
+      {
+        nr: 21, domainKey: "procenten", domainLabel: "Procenten, korting & btw", domClass: "dom-4",
+        type: "number", unit: "%",
+        promptHTML: "Opgave 21: De prijs van een treinkaartje stijgt van <strong>€ 16,00</strong> naar <strong>€ 18,00</strong>. Met hoeveel procent is de prijs gestegen?",
+        expected: 12.5,
+        errorTag: "procentuele_stijging_2f"
+      },
+      {
+        nr: 22, domainKey: "procenten", domainLabel: "Procenten, korting & btw", domClass: "dom-4",
+        type: "number", unit: "euro",
+        promptHTML: "Opgave 22: Na <strong>20% korting</strong> kost een rugzak nog <strong>€ 68,00</strong>. Wat was de oude prijs vóór de korting?",
+        expected: 85,
+        errorTag: "terugrekenen_naar_100_procent_2f"
+      },
+      {
+        nr: 23, domainKey: "procenten", domainLabel: "Procenten, korting & btw", domClass: "dom-4",
+        type: "number", unit: "euro",
+        promptHTML: "Opgave 23: Op voedingsmiddelen geldt het lage btw-tarief van <strong>9%</strong>. Een boodschappenpakket kost <strong>€ 30,00 exclusief btw</strong>. Wat is de prijs inclusief 9% btw?",
+        expected: 32.7,
+        errorTag: "btw_9_procent_toevoegen"
+      },
+      {
+        nr: 24, domainKey: "procenten", domainLabel: "Procenten, korting & btw", domClass: "dom-4",
+        type: "number", unit: "%",
+        promptHTML: "Opgave 24: Op een school stemmen <strong>270 van de 450 leerlingen</strong> vóór een later lesrooster. Hoeveel procent van de leerlingen stemt vóór?",
+        expected: 60,
+        errorTag: "percentage_van_totaal_berekenen"
+      },
+
+      // 5) Meten, tijd, oppervlakte & inhoud (V25-V30)
+      {
+        nr: 25, domainKey: "meten", domainLabel: "Meten, tijd, opp. & inhoud", domClass: "dom-5",
+        type: "number", unit: "m²",
+        promptHTML: "Opgave 25: Een rechthoekige slaapkamer is <strong>4,5 m</strong> lang en <strong>3,8 m</strong> breed. Wat is de oppervlakte van de vloer in m²?",
+        expected: 17.1,
+        errorTag: "oppervlakte_rechthoek_komma"
+      },
+      {
+        nr: 26, domainKey: "meten", domainLabel: "Meten, tijd, opp. & inhoud", domClass: "dom-5",
+        type: "number", unit: "liter",
+        promptHTML: "Opgave 26: Een verhuisdoos is <strong>50 cm</strong> lang, <strong>40 cm</strong> breed en <strong>30 cm</strong> hoog. Hoeveel liter is de inhoud van deze doos? (1 dm³ = 1 liter).",
+        expected: 60,
+        errorTag: "inhoud_balk_naar_liter"
+      },
+      {
+        nr: 27, domainKey: "meten", domainLabel: "Meten, tijd, opp. & inhoud", domClass: "dom-5",
+        type: "number", unit: "minuten",
+        promptHTML: "Opgave 27: Een trein vertrekt om <strong>08:42 uur</strong> en komt aan om <strong>10:15 uur</strong>. Hoeveel <strong>minuten</strong> duurt deze treinreis?",
+        expected: 93,
+        errorTag: "tijdsduur_in_minuten_2f"
+      },
+      {
+        nr: 28, domainKey: "meten", domainLabel: "Meten, tijd, opp. & inhoud", domClass: "dom-5",
+        type: "number", unit: "gram",
+        promptHTML: "Opgave 28: Een doos weegt <strong>2,45 kg</strong>. Je legt er nog een pakje van <strong>650 gram</strong> bij. Hoeveel <strong>gram</strong> wegen ze samen?",
+        expected: 3100,
+        errorTag: "gewicht_kg_en_gram_optellen"
+      },
+      {
+        nr: 29, domainKey: "meten", domainLabel: "Meten, tijd, opp. & inhoud", domClass: "dom-5",
+        type: "number", unit: "m",
+        promptHTML: "Opgave 29: Om een rechthoekige tuin van <strong>14,5 m</strong> lang en <strong>8,5 m</strong> breed komt een schutting. Hoeveel meter schutting is er in totaal nodig?",
+        expected: 46,
+        errorTag: "omtrek_rechthoek_komma"
+      },
+      {
+        nr: 30, domainKey: "meten", domainLabel: "Meten, tijd, opp. & inhoud", domClass: "dom-5",
+        type: "number", unit: "cm²",
+        promptHTML: "Opgave 30: Reken om: <strong>0,45 m² = ... cm²</strong>.",
+        expected: 4500,
+        errorTag: "oppervlakte_m2_naar_cm2_2f"
+      }
+    ];
+
+    /* =========================================================================
+       34 PAGINA'S OPBOUWEN
+       ========================================================================= */
+    const FINAL_PAGE = 34;
+    const PAGES = [
+      { num: 1, kind: "cover" },
+      { num: 2, kind: "instruct_left" },
+      { num: 3, kind: "instruct_right" }
+    ];
+
+    QUESTIONS.forEach((q) => {
+      PAGES.push({
+        num: 3 + q.nr,
+        kind: "question",
+        question: q
+      });
+    });
+
+    PAGES.push({
+      num: FINAL_PAGE,
+      kind: "submit"
+    });
+
+    /* =========================================================================
+       SESSIESTATUS & TIMING (ALLEEN IN GEHEUGEN TOT KLIK OP "✅ EXAMEN INLEVEREN")
+       ========================================================================= */
+    const STORAGE_KEY = "rekenslim_2f_examen_3d_resultaat_v1";
+    const attemptId = `r2f_exam_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
+    let currentPage = 1;
+    let isSubmitted = false;
+    let lastTurnTimestamp = 0;
+    let flipToken = 0;
+    let flipTimerId = null;
+
+    const responses = {};
+    const scratchNotes = {};
+    const pageEnterTimes = {};
+    const accumulatedRtMs = {};
+    let activeFocusTarget = { nr: null, field: "val" };
+
+    QUESTIONS.forEach((q) => {
+      responses[q.nr] = {
+        saved: false,
+        val: "",
+        w: "",
+        n: "",
+        d: ""
+      };
+      scratchNotes[q.nr] = "";
+      accumulatedRtMs[q.nr] = 0;
+    });
+
+    function recordVisibleQuestionTimers(entering) {
+      const now = performance.now();
+      const pair = getSpreadPair(currentPage);
+      [pair.left, pair.right].forEach((p) => {
+        if (!p || p.kind !== "question") return;
+        const qNr = p.question.nr;
+        if (entering) {
+          pageEnterTimes[qNr] = now;
+        } else if (pageEnterTimes[qNr]) {
+          accumulatedRtMs[qNr] += Math.max(0, Math.round(now - pageEnterTimes[qNr]));
+          delete pageEnterTimes[qNr];
+        }
+      });
+    }
+
+    function getQuestionRtMs(qNr) {
+      let total = accumulatedRtMs[qNr] || 0;
+      if (pageEnterTimes[qNr]) {
+        total += Math.max(0, Math.round(performance.now() - pageEnterTimes[qNr]));
+      }
+      return total;
+    }
+
+    /* =========================================================================
+       SOEPELE 1-KLIK 3D-SPREADBLADERING (0.32s + 75ms DEBOUNCE)
+       ========================================================================= */
+    function getSpreadPair(pageNum) {
+      if (pageNum <= 1) {
+        return { left: null, right: PAGES[0] };
+      }
+      const leftNum = pageNum % 2 === 0 ? pageNum : pageNum - 1;
+      const rightNum = leftNum + 1;
+      return {
+        left: PAGES.find((p) => p.num === leftNum) || null,
+        right: PAGES.find((p) => p.num === rightNum) || null
+      };
+    }
+
+    function computeTargetPage(delta) {
+      if (delta > 0) {
+        if (currentPage === 1) return 2;
+        const leftNum = currentPage % 2 === 0 ? currentPage : currentPage - 1;
+        return Math.min(FINAL_PAGE, leftNum + 2);
+      } else {
+        if (currentPage <= 3) return 1;
+        const leftNum = currentPage % 2 === 0 ? currentPage : currentPage - 1;
+        return Math.max(1, leftNum - 2);
+      }
+    }
+
+    function cancelLeafRoll() {
+      flipToken += 1;
+      if (flipTimerId) {
+        clearTimeout(flipTimerId);
+        flipTimerId = null;
+      }
+      const leaf = document.getElementById("turning-leaf");
+      const frontFace = document.getElementById("leaf-front");
+      const backFace = document.getElementById("leaf-back");
+      const shadow = document.getElementById("spread-cast-shadow");
+
+      if (leaf) {
+        leaf.className = "turning-leaf";
+        leaf.style.display = "none";
+      }
+      if (frontFace) frontFace.innerHTML = "";
+      if (backFace) backFace.innerHTML = "";
+      if (shadow) shadow.className = "spread-cast-shadow";
+    }
+
+    function turnPage(delta) {
+      const now = Date.now();
+      if (now - lastTurnTimestamp < 75) return;
+      lastTurnTimestamp = now;
+
+      const target = computeTargetPage(delta);
+      if (target === currentPage) return;
+
+      recordVisibleQuestionTimers(false);
+
+      const wasCover = currentPage === 1;
+      const prevPair = getSpreadPair(currentPage);
+      const nextPair = getSpreadPair(target);
+
+      currentPage = target;
+      renderSpreadDOM();
+      recordVisibleQuestionTimers(true);
+      fitBookToViewport();
+
+      if (wasCover || currentPage === 1 || window.innerWidth <= 820) return;
+
+      const leaf = document.getElementById("turning-leaf");
+      const frontFace = document.getElementById("leaf-front");
+      const backFace = document.getElementById("leaf-back");
+      const shadow = document.getElementById("spread-cast-shadow");
+
+      if (!leaf || !frontFace || !backFace) return;
+
+      cancelLeafRoll();
+      const token = flipToken;
+
+      if (delta > 0) {
+        frontFace.innerHTML = renderPageContent(prevPair.right, "right", true) + `<div class="page-roll-cylinder"></div>`;
+        backFace.innerHTML = renderPageContent(nextPair.left, "left", true) + `<div class="page-roll-cylinder"></div>`;
+      } else {
+        frontFace.innerHTML = renderPageContent(prevPair.left, "left", true) + `<div class="page-roll-cylinder"></div>`;
+        backFace.innerHTML = renderPageContent(nextPair.right, "right", true) + `<div class="page-roll-cylinder"></div>`;
+      }
+
+      leaf.style.display = "block";
+      leaf.className = `turning-leaf ${delta > 0 ? "forward" : "backward"}`;
+      if (shadow) {
+        shadow.className = `spread-cast-shadow ${delta > 0 ? "forward-shadow" : "backward-shadow"}`;
+      }
+
+      void leaf.offsetWidth;
+      requestAnimationFrame(() => {
+        if (token !== flipToken) return;
+        leaf.classList.add("active");
+      });
+
+      const onEnd = () => {
+        if (token !== flipToken) return;
+        leaf.removeEventListener("transitionend", onEnd);
+        cancelLeafRoll();
+      };
+      leaf.addEventListener("transitionend", onEnd, { once: true });
+
+      flipTimerId = setTimeout(() => {
+        if (token !== flipToken) return;
+        leaf.removeEventListener("transitionend", onEnd);
+        cancelLeafRoll();
+      }, 360);
+    }
+
+    function jumpToPage(num) {
+      const target = Math.max(1, Math.min(FINAL_PAGE, Number(num) || 1));
+      if (target === currentPage) return;
+      recordVisibleQuestionTimers(false);
+      cancelLeafRoll();
+      currentPage = target;
+      renderSpreadDOM();
+      recordVisibleQuestionTimers(true);
+      fitBookToViewport();
+    }
+
+    /* =========================================================================
+       INVOERVERWERKING & CIJFERTOETSENBORD (0-9, KOMMA, MIN, BACKSPACE, WIS)
+       ========================================================================= */
+    function updateField(qNr, field, value) {
+      if (!responses[qNr]) return;
+      responses[qNr][field] = value;
+    }
+
+    function pressKey(qNr, defaultField, key) {
+      if (!responses[qNr]) return;
+      const field = (activeFocusTarget.nr === qNr && activeFocusTarget.field)
+        ? activeFocusTarget.field
+        : defaultField;
+
+      let cur = String(responses[qNr][field] ?? "");
+      if (key === "CLR") {
+        cur = "";
+      } else if (key === "BACK") {
+        cur = cur.slice(0, -1);
+      } else if (key === "-") {
+        cur = cur.startsWith("-") ? cur.slice(1) : "-" + cur;
+      } else {
+        cur += key;
+      }
+      responses[qNr][field] = cur;
+
+      const el = document.getElementById(`inp-${qNr}-${field}`);
+      if (el) {
+        el.value = cur;
+        el.focus();
+      }
+    }
+
+    function saveAnswer(qNr) {
+      if (!responses[qNr]) return;
+      responses[qNr].saved = true;
+      renderSpreadDOM();
+    }
+
+    function toggleScratch(qNr) {
+      const box = document.getElementById(`scratch-${qNr}`);
+      if (box) box.classList.toggle("open");
+    }
+
+    /* =========================================================================
+       PAGINA-INHOUD RENDEREN (3D COVER, INSTRUCTIES, 30 EXAMENOPGAVEN, INLEVEREN)
+       ========================================================================= */
+    function renderPageContent(pageObj, side, isCloneForLeaf = false) {
+      if (!pageObj) {
+        return `
+          <div style="height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:16px;">
+            <div style="font-size:0.85rem;font-weight:800;color:#93c5fd;margin-bottom:6px;">rekenslim.nl · Examen Niveau 2F</div>
+            <div style="font-size:1.15rem;font-weight:900;color:#ffffff;margin-bottom:8px;">Einde van het examenboek</div>
+            <div style="font-size:0.8rem;color:#cbd5e1;">Auteur: Mehdi el Mourabit</div>
+          </div>`;
+      }
+
+      if (pageObj.kind === "instruct_left") {
+        return `
+          <div>
+            <div class="page-header-row">
+              <span class="domain-badge dom-1">Exameninstructie · Deel 1</span>
+              <span class="q-counter">Startinformatie</span>
+            </div>
+            <h2 style="margin:0 0 5px;font-size:1.03rem;color:var(--blue-dark);">Wat kun je verwachten op het examen 2F?</h2>
+            <div class="art-frame">${renderInstructionSVG(2)}</div>
+            <div class="info-card">
+              <strong>30 examenopgaven in 5 domeinen:</strong><br/>
+              • V1–V6: Getallen &amp; hoofdrekenen<br/>
+              • V7–V12: Breuken &amp; kommagetallen<br/>
+              • V13–V18: Verhoudingen, schaal &amp; snelheid<br/>
+              • V19–V24: Procenten, korting &amp; btw<br/>
+              • V25–V30: Meten, tijd, oppervlakte &amp; inhoud
+            </div>
+            <div class="info-card">
+              <strong>Rustig werken zonder cijferdruk:</strong> Tijdens het examen zie je geen tussenstand of goed/fout-melding. Controleer je antwoorden op je gemak.
+            </div>
+          </div>
+          ${renderFooterNav(2, isCloneForLeaf)}
+        `;
+      }
+
+      if (pageObj.kind === "instruct_right") {
+        return `
+          <div>
+            <div class="page-header-row">
+              <span class="domain-badge dom-3">Exameninstructie · Deel 2</span>
+              <span class="q-counter">Invulhulp</span>
+            </div>
+            <h2 style="margin:0 0 5px;font-size:1.03rem;color:var(--blue-dark);">Hoe vul je de antwoorden in?</h2>
+            <div class="art-frame">${renderInstructionSVG(3)}</div>
+            <div class="info-card">
+              <strong>1. Getallen &amp; kommagetallen:</strong> Typ je antwoord of gebruik het digitale cijfertoetsenbord (met komma). Klik daarna op <strong>Antwoord invullen</strong>.
+            </div>
+            <div class="info-card">
+              <strong>2. Breuken &amp; tabellen:</strong> Vul bij breukvragen <em>Heel</em> (indien nodig), <em>Teller</em> en <em>Noemer</em> in (vereenvoudig zo ver mogelijk) en gebruik <strong>📝 Kladblaadje</strong> voor je tussenstappen.
+            </div>
+            <button type="button" class="btn-start-q1" ${isCloneForLeaf ? "" : `onclick="jumpToPage(4)"`}>
+              Start direct bij Examenopgave 1 →
+            </button>
+          </div>
+          ${renderFooterNav(3, isCloneForLeaf)}
+        `;
+      }
+
+      if (pageObj.kind === "question") {
+        const q = pageObj.question;
+        const st = responses[q.nr];
+        const note = scratchNotes[q.nr] || "";
+        const idSuffix = isCloneForLeaf ? `-clone-${q.nr}` : "";
+        const defaultField = q.type === "fraction" ? (q.hasWhole ? "w" : "n") : "val";
+
+        let answerWidget = "";
+        if (q.type === "fraction") {
+          const wholeBoxHTML = q.hasWhole
+            ? `<div class="frac-field-col">
+                <span>Heel</span>
+                <input id="inp-${q.nr}-w${idSuffix}" type="text" inputmode="numeric" class="frac-mini-input"
+                  value="${escapeAttr(st.w)}"
+                  onfocus="activeFocusTarget={nr:${q.nr},field:'w'}"
+                  oninput="updateField(${q.nr}, 'w', this.value)" />
+              </div>`
+            : "";
+
+          answerWidget = `
+            <div class="frac-input-box">
+              ${wholeBoxHTML}
+              <div class="frac-stack">
+                <div class="frac-field-col">
+                  <span>Teller</span>
+                  <input id="inp-${q.nr}-n${idSuffix}" type="text" inputmode="numeric" class="frac-mini-input"
+                    value="${escapeAttr(st.n)}"
+                    onfocus="activeFocusTarget={nr:${q.nr},field:'n'}"
+                    oninput="updateField(${q.nr}, 'n', this.value)" />
+                </div>
+                <div class="frac-h-bar"></div>
+                <div class="frac-field-col">
+                  <span>Noemer</span>
+                  <input id="inp-${q.nr}-d${idSuffix}" type="text" inputmode="numeric" class="frac-mini-input"
+                    value="${escapeAttr(st.d)}"
+                    onfocus="activeFocusTarget={nr:${q.nr},field:'d'}"
+                    oninput="updateField(${q.nr}, 'd', this.value)" />
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (q.type === "ratio") {
+          const topCells = q.cols.map((col, idx) => {
+            if (q.targetCol === idx && q.targetRow === "top") {
+              return `<td><input id="inp-${q.nr}-val${idSuffix}" type="text" inputmode="decimal" class="ratio-cell-input"
+                value="${escapeAttr(st.val)}"
+                onfocus="activeFocusTarget={nr:${q.nr},field:'val'}"
+                oninput="updateField(${q.nr}, 'val', this.value)" /></td>`;
+            }
+            return `<td>${col.top}</td>`;
+          }).join("");
+
+          const botCells = q.cols.map((col, idx) => {
+            if (q.targetCol === idx && q.targetRow === "bot") {
+              return `<td><input id="inp-${q.nr}-val${idSuffix}" type="text" inputmode="decimal" class="ratio-cell-input"
+                value="${escapeAttr(st.val)}"
+                onfocus="activeFocusTarget={nr:${q.nr},field:'val'}"
+                oninput="updateField(${q.nr}, 'val', this.value)" /></td>`;
+            }
+            return `<td>${col.bot}</td>`;
+          }).join("");
+
+          answerWidget = `
+            <div class="ratio-table-wrap">
+              <table class="ratio-table" aria-label="Verhoudingstabel bij opgave ${q.nr}">
+                <tbody>
+                  <tr><th>${q.tableTopLabel}</th>${topCells}</tr>
+                  <tr><th>${q.tableBotLabel}</th>${botCells}</tr>
+                </tbody>
+              </table>
+            </div>
+          `;
+        } else {
+          answerWidget = `
+            <div class="input-row">
+              <input id="inp-${q.nr}-val${idSuffix}" type="text" inputmode="decimal" class="std-input"
+                value="${escapeAttr(st.val)}"
+                onfocus="activeFocusTarget={nr:${q.nr},field:'val'}"
+                oninput="updateField(${q.nr}, 'val', this.value)" />
+              ${q.unit ? `<span class="unit-label">${q.unit}</span>` : ""}
+            </div>
+          `;
+        }
+
+        const keys = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "-"];
+        const keypadHTML = `
+          <div class="keypad-row" aria-label="Cijfertoetsenbord">
+            ${keys.map((k) => `<button type="button" class="key-btn" ${isCloneForLeaf ? "" : `onclick="pressKey(${q.nr}, '${defaultField}', '${k}')"`}>${k}</button>`).join("")}
+            <button type="button" class="key-btn" ${isCloneForLeaf ? "" : `onclick="pressKey(${q.nr}, '${defaultField}', 'BACK')"`}>⌫</button>
+            <button type="button" class="key-btn" ${isCloneForLeaf ? "" : `onclick="pressKey(${q.nr}, '${defaultField}', 'CLR')"`}>Wis</button>
+          </div>
+        `;
+
+        return `
+          <div>
+            <div class="page-header-row">
+              <span class="domain-badge ${q.domClass}">${q.domainLabel}</span>
+              <span class="q-counter">Opgave ${q.nr} / 30</span>
+            </div>
+            <div class="art-frame">${renderQuestion3DSVG(q.nr)}</div>
+            <div class="question-text">${q.promptHTML}</div>
+            ${answerWidget}
+            ${keypadHTML}
+            <div class="action-row">
+              <button type="button" class="btn-save-ans" ${isCloneForLeaf ? "" : `onclick="saveAnswer(${q.nr})"`}>Antwoord invullen</button>
+              <button type="button" class="btn-scratch" ${isCloneForLeaf ? "" : `onclick="toggleScratch(${q.nr})"`}>📝 Kladblaadje</button>
+              ${st.saved ? `<span class="saved-badge">✓ Ingevuld</span>` : ""}
+            </div>
+            <div class="scratch-box" id="scratch-${q.nr}${idSuffix}">
+              <textarea placeholder="Schrijf hier je tussenstap..." ${isCloneForLeaf ? "" : `oninput="scratchNotes[${q.nr}]=this.value"`}>${escapeHTML(note)}</textarea>
+            </div>
+          </div>
+          ${renderFooterNav(pageObj.num, isCloneForLeaf)}
+        `;
+      }
+
+      if (pageObj.kind === "submit") {
+        const filledCount = QUESTIONS.filter((q) => hasAnyInput(q)).length;
+        return `
+          <div>
+            <div class="page-header-row">
+              <span class="domain-badge dom-1">Afronden</span>
+              <span class="q-counter">Pagina 34 / 34</span>
+            </div>
+            <h2 style="margin:2px 0 6px;font-size:1.15rem;color:var(--blue-dark);">Klaar met het examen 2F?</h2>
+            <p style="margin:0 0 8px;font-size:0.84rem;color:var(--muted);line-height:1.45;">
+              Controleer eventueel nog een bladzijde terug. Je hebt <strong>${filledCount} van de 30</strong> examenopgaven ingevuld.
+            </p>
+            <div class="info-card">
+              Als je klaar bent, klik je hieronder op <strong>✅ Examen inleveren</strong>. Daarna worden je antwoorden opgeslagen en verstuurd.
+            </div>
+            ${
+              isSubmitted
+                ? `<div class="submitted-calm-box">
+                     <div style="font-size:1.35rem;margin-bottom:4px;">✅</div>
+                     <div style="font-weight:800;font-size:0.95rem;">Je examen is ingeleverd. Je antwoorden zijn opgeslagen.</div>
+                   </div>`
+                : `<button type="button" class="btn-submit-test" ${isCloneForLeaf ? "" : `onclick="submitFinalExam()"`}>
+                     ✅ Examen inleveren
+                   </button>`
+            }
+          </div>
+          ${renderFooterNav(FINAL_PAGE, isCloneForLeaf)}
+        `;
+      }
+
+      return "";
+    }
+
+    function renderFooterNav(pageNum, isCloneForLeaf) {
+      const prevDisabled = pageNum <= 1 ? "disabled" : "";
+      const nextDisabled = pageNum >= FINAL_PAGE ? "disabled" : "";
+      return `
+        <div class="page-footer-nav">
+          <button type="button" class="btn-nav-page" ${prevDisabled} ${isCloneForLeaf ? "" : `onclick="turnPage(-1)"`}>◀ Vorige</button>
+          <span class="page-num-pill">Pag. ${pageNum} / ${FINAL_PAGE}</span>
+          <button type="button" class="btn-nav-page" ${nextDisabled} ${isCloneForLeaf ? "" : `onclick="turnPage(1)"`}>Volgende ▶</button>
+        </div>
+      `;
+    }
+
+    function escapeAttr(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function escapeHTML(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function renderSpreadDOM() {
+      const viewport = document.getElementById("book-viewport");
+      if (!viewport) return;
+
+      if (currentPage === 1) {
+        viewport.innerHTML = `
+          <div class="cover-3d-object" aria-label="Vooromslag Rekenen Examen Niveau 2F">
+            <div class="cover-spine-3d" aria-hidden="true">
+              <div class="spine-gold-band"></div>
+              <div class="spine-gold-band"></div>
+              <div class="spine-gold-band"></div>
+            </div>
+            <div class="cover-front-board">
+              <div class="cover-top-row">
+                <span class="cover-pill">rekenslim.nl</span>
+                <span class="cover-pill">Examen · Niveau 2F</span>
+              </div>
+
+              <div>
+                <h1 class="cover-title">Rekenen Examen · Niveau 2F</h1>
+                <p class="cover-sub">3D Examenboek · 5 domeinen · 30 examenopgaven</p>
+                <div class="cover-svg-box">${renderCoverSVG()}</div>
+                <button type="button" class="btn-open-book" onclick="turnPage(1)">
+                  Open het examenboek ▶
+                </button>
+              </div>
+
+              <div class="cover-author">Auteur: Mehdi el Mourabit</div>
+            </div>
+            <div class="cover-pages-foreedge" aria-hidden="true"></div>
+            <div class="cover-pages-bottom" aria-hidden="true"></div>
+          </div>
+        `;
+        return;
+      }
+
+      const pair = getSpreadPair(currentPage);
+      const isLastSpread = !pair.right;
+
+      viewport.innerHTML = `
+        <div class="open-book-3d" id="open-book-3d">
+          <div class="open-book-side-left" aria-hidden="true"></div>
+          <div class="open-book-side-right" aria-hidden="true"></div>
+          <div class="spine-crease"></div>
+          <div class="spread-cast-shadow" id="spread-cast-shadow"></div>
+          <div class="book-half left-half" id="left-page-slot">
+            ${renderPageContent(pair.left, "left", false)}
+          </div>
+          <div class="book-half right-half ${isLastSpread ? "back-cover-slot" : ""}" id="right-page-slot">
+            ${renderPageContent(pair.right, "right", false)}
+          </div>
+          <div class="turning-leaf" id="turning-leaf">
+            <div class="leaf-face front" id="leaf-front"></div>
+            <div class="leaf-face back" id="leaf-back"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       EENMALIGE RESULTAATVERZENDING BIJ KLIK OP "✅ EXAMEN INLEVEREN"
+       ========================================================================= */
+    function hasAnyInput(q) {
+      const st = responses[q.nr];
+      if (!st) return false;
+      if (q.type === "fraction") {
+        return String(st.w).trim() !== "" || String(st.n).trim() !== "" || String(st.d).trim() !== "";
+      }
+      return String(st.val).trim() !== "";
+    }
+
+    function evaluateQuestion(q) {
+      const st = responses[q.nr];
+      const rtMs = getQuestionRtMs(q.nr);
+      const filled = hasAnyInput(q);
+
+      if (q.type === "fraction") {
+        const userVal = parseFractionInput(st.w, st.n, st.d);
+        const expVal = parseFractionInput(q.expected.whole, q.expected.num, q.expected.den);
+        const correct = userVal !== null && expVal !== null && Math.abs(userVal - expVal) < 1e-6;
+        const userStr = [
+          st.w ? `${st.w}` : "",
+          (st.n || st.d) ? `${st.n || "?"} boven ${st.d || "?"}` : ""
+        ].filter(Boolean).join(" ") || "—";
+        const expStr = [
+          q.expected.whole ? `${q.expected.whole}` : "",
+          q.expected.num ? `${q.expected.num} boven ${q.expected.den}` : ""
+        ].filter(Boolean).join(" ");
+
+        return {
+          nr: q.nr,
+          domein: q.domainLabel,
+          domainKey: q.domainKey,
+          ingevuld: filled,
+          goed: correct,
+          gegevenAntwoord: userStr,
+          juistAntwoord: expStr,
+          rtMs,
+          errorTag: q.errorTag
+        };
+      }
+
+      const userVal = parseDutchNumber(st.val);
+      // Bij V17 (8,775 -> afgerond 8,78) accepteren we zowel 8,775 als 8,78
+      const tolerance = q.nr === 17 ? 0.006 : 1e-4;
+      const correct = userVal !== null && Math.abs(userVal - Number(q.expected)) < tolerance;
+      return {
+        nr: q.nr,
+        domein: q.domainLabel,
+        domainKey: q.domainKey,
+        ingevuld: filled,
+        goed: correct,
+        gegevenAntwoord: String(st.val).trim() || "—",
+        juistAntwoord: q.nr === 17 ? "8,78 (8,775)" : String(q.expected).replace(".", ","),
+        rtMs,
+        errorTag: q.errorTag
+      };
+    }
+
+    function submitFinalExam() {
+      if (isSubmitted) return;
+      recordVisibleQuestionTimers(false);
+      isSubmitted = true;
+
+      const evaluated = QUESTIONS.map((q) => evaluateQuestion(q));
+      const goedBeantwoordeVragen = evaluated.filter((item) => item.goed);
+      const foutBeantwoordeVragen = evaluated.filter((item) => !item.goed);
+
+      const domains = [
+        { key: "getallen", label: "Getallen & hoofdrekenen" },
+        { key: "breuken", label: "Breuken & kommagetallen" },
+        { key: "verhoudingen", label: "Verhoudingen, schaal & snelheid" },
+        { key: "procenten", label: "Procenten, korting & btw" },
+        { key: "meten", label: "Meten, tijd, opp. & inhoud" }
+      ];
+
+      const subtestScores = {};
+      domains.forEach((d) => {
+        const items = evaluated.filter((e) => e.domainKey === d.key);
+        const goed = items.filter((e) => e.goed).length;
+        const totaal = items.length;
+        const avgRtMs = totaal > 0
+          ? Math.round(items.reduce((acc, cur) => acc + cur.rtMs, 0) / totaal)
+          : 0;
+        subtestScores[d.key] = {
+          domein: d.label,
+          goed,
+          totaal,
+          percentage: Math.round((goed / totaal) * 100),
+          gemiddeldeRtMs: avgRtMs
+        };
+      });
+
+      const foutPatronen = foutBeantwoordeVragen.map((f) => ({
+        vraagNr: f.nr,
+        domein: f.domein,
+        patroon: f.errorTag,
+        ingevuld: f.ingevuld,
+        gegevenAntwoord: f.gegevenAntwoord,
+        juistAntwoord: f.juistAntwoord,
+        rtMs: f.rtMs
+      }));
+
+      const score = goedBeantwoordeVragen.length;
+      const total = QUESTIONS.length;
+      const percentage = Math.round((score / total) * 100);
+      const cijfer = Number((1 + (score / total) * 9).toFixed(1));
+
+      const zwaksteDomeinen = Object.values(subtestScores)
+        .filter((s) => s.goed <= 3)
+        .map((s) => `${s.domein} (${s.goed} van ${s.totaal})`);
+
+      const kortVerslag =
+        `Rekenen Examen · Niveau 2F (rekenslim.nl — Auteur: Mehdi el Mourabit): ` +
+        `Score ${score} van ${total} (${percentage}%, examencijfer ${String(cijfer).replace(".", ",")}). ` +
+        (zwaksteDomeinen.length > 0
+          ? `Aandachtspunten liggen bij: ${zwaksteDomeinen.join(", ")}. `
+          : `Alle vijf 2F-examendomeinen zijn op voldoende niveau beheerst. `) +
+        `Aantal fout of overgeslagen: ${foutBeantwoordeVragen.length}.`;
+
+      const resultPayload = {
+        attemptId,
+        platform: "rekenslim.nl",
+        auteur: "Mehdi el Mourabit",
+        niveau: "2F",
+        domein: "Rekenen Examen · Niveau 2F",
+        status: "afgerond",
+        score,
+        total,
+        percentage,
+        cijfer,
+        subtestScores,
+        foutPatronen,
+        goedBeantwoordeVragen,
+        foutBeantwoordeVragen,
+        kortVerslag,
+        vragen: evaluated,
+        tijdstip: new Date().toISOString()
+      };
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(resultPayload));
+      } catch (err) {}
+
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "domain-result", result: { ...resultPayload, rawAnswers: QUESTIONS.map(q => ({ id: q.nr, ...responses[q.nr] })) } }, "*");
+        }
+      } catch (err) {}
+
+      renderSpreadDOM();
+    }
+
+    /* =========================================================================
+       TOETSENBORD- EN SWIPE-ONDERSTEUNING
+       ========================================================================= */
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && isFullscreenActive) {
+        toggleFullscreenMode(false);
+        return;
+      }
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "ArrowRight") turnPage(1);
+      if (e.key === "ArrowLeft") turnPage(-1);
+    });
+
+    let touchStartX = null;
+    let touchStartY = null;
+    document.addEventListener("touchstart", function (e) {
+      if (e.touches && e.touches.length === 1) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    document.addEventListener("touchend", function (e) {
+      if (touchStartX === null || touchStartY === null || !e.changedTouches || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      touchStartX = null;
+      touchStartY = null;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+        if (dx < 0) turnPage(1);
+        else turnPage(-1);
+      }
+    }, { passive: true });
+
+    renderSpreadDOM();
+    fitBookToViewport();
+  </script>
+</body>
+</html>

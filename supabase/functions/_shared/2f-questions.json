@@ -1,0 +1,398 @@
+[
+  {
+    "nr": 1,
+    "domainKey": "getallen",
+    "domainLabel": "Getallen & hoofdrekenen",
+    "domClass": "dom-1",
+    "type": "number",
+    "unit": "euro",
+    "promptHTML": "Opgave 1: Je koopt in de winkel <strong>3 pakken sap van € 4,85</strong> en <strong>2 dozen koekjes van € 6,40</strong>. Je betaalt met een briefje van <strong>€ 50,00</strong>. Hoeveel euro krijg je terug?",
+    "expected": 22.65,
+    "errorTag": "meervoudig_winkelbedrag_wisselgeld"
+  },
+  {
+    "nr": 2,
+    "domainKey": "getallen",
+    "domainLabel": "Getallen & hoofdrekenen",
+    "domClass": "dom-1",
+    "type": "number",
+    "unit": "°C",
+    "promptHTML": "Opgave 2: In de nacht vriest het <strong>−4,5 °C</strong>. Overdag stijgt de temperatuur naar <strong>+7,8 °C</strong>. Hoeveel graden Celsius is het temperatuurverschil?",
+    "expected": 12.3,
+    "errorTag": "negatieve_temperatuur_verschil"
+  },
+  {
+    "nr": 3,
+    "domainKey": "getallen",
+    "domainLabel": "Getallen & hoofdrekenen",
+    "domClass": "dom-1",
+    "type": "number",
+    "unit": "dozen",
+    "promptHTML": "Opgave 3: In een magazijn moeten <strong>435 flesjes</strong> worden ingepakt in dozen. In elke doos passen precies <strong>24 flesjes</strong>. Hoeveel <strong>volle dozen</strong> kun je inpakken?",
+    "expected": 18,
+    "errorTag": "delen_met_rest_volle_dozen"
+  },
+  {
+    "nr": 4,
+    "domainKey": "getallen",
+    "domainLabel": "Getallen & hoofdrekenen",
+    "domClass": "dom-1",
+    "type": "number",
+    "unit": "",
+    "promptHTML": "Opgave 4: Bereken volgens de rekenvolgorde: <strong>48 − 3 × (4 + 6) =</strong>",
+    "expected": 18,
+    "errorTag": "rekenvolgorde_haakjes_vermenigvuldigen"
+  },
+  {
+    "nr": 5,
+    "domainKey": "getallen",
+    "domainLabel": "Getallen & hoofdrekenen",
+    "domClass": "dom-1",
+    "type": "number",
+    "unit": "euro",
+    "promptHTML": "Opgave 5: Op de kassa staat een totaalbedrag van <strong>€ 18,73</strong>. Je betaalt contant, dus het bedrag wordt afgerond op <strong>5 cent</strong>. Hoeveel euro betaal je?",
+    "expected": 18.75,
+    "errorTag": "afronden_op_5_cent"
+  },
+  {
+    "nr": 6,
+    "domainKey": "getallen",
+    "domainLabel": "Getallen & hoofdrekenen",
+    "domClass": "dom-1",
+    "type": "number",
+    "unit": "euro",
+    "promptHTML": "Opgave 6: Een automobilist tankt <strong>38,5 liter</strong> benzine voor <strong>€ 1,84 per liter</strong>. Hoeveel euro moet hij in totaal afrekenen?",
+    "expected": 70.84,
+    "errorTag": "decimaal_vermenigvuldigen_prijs"
+  },
+  {
+    "nr": 7,
+    "domainKey": "breuken",
+    "domainLabel": "Breuken & kommagetallen",
+    "domClass": "dom-2",
+    "type": "fraction",
+    "hasWhole": true,
+    "promptHTML": "Opgave 7: Tel op en vereenvoudig tot een gemengde breuk: 1 2 boven 3 + 1 1 boven 4 =",
+    "expected": {
+      "whole": 2,
+      "num": 11,
+      "den": 12
+    },
+    "errorTag": "breuken_ongelijknamig_optellen_2f"
+  },
+  {
+    "nr": 8,
+    "domainKey": "breuken",
+    "domainLabel": "Breuken & kommagetallen",
+    "domClass": "dom-2",
+    "type": "fraction",
+    "hasWhole": true,
+    "promptHTML": "Opgave 8: Trek af en vereenvoudig: 3 1 boven 2 − 1 3 boven 4 =",
+    "expected": {
+      "whole": 1,
+      "num": 3,
+      "den": 4
+    },
+    "errorTag": "breuken_lenen_aftrekken_2f"
+  },
+  {
+    "nr": 9,
+    "domainKey": "breuken",
+    "domainLabel": "Breuken & kommagetallen",
+    "domClass": "dom-2",
+    "type": "fraction",
+    "hasWhole": false,
+    "promptHTML": "Opgave 9: Vermenigvuldig en vereenvoudig tot een zo eenvoudig mogelijke breuk: 3 boven 4 × 2 boven 5 =",
+    "expected": {
+      "whole": 0,
+      "num": 3,
+      "den": 10
+    },
+    "errorTag": "breuken_vermenigvuldigen_vereenvoudigen"
+  },
+  {
+    "nr": 10,
+    "domainKey": "breuken",
+    "domainLabel": "Breuken & kommagetallen",
+    "domClass": "dom-2",
+    "type": "number",
+    "unit": "glazen",
+    "promptHTML": "Opgave 10: In een kan zit 2 1 boven 2 liter vruchtensap. Je schenkt hiermee glazen van 1 boven 4 liter vol. Hoeveel glazen kun je vullen?",
+    "expected": 10,
+    "errorTag": "breuken_delen_in_context"
+  },
+  {
+    "nr": 11,
+    "domainKey": "breuken",
+    "domainLabel": "Breuken & kommagetallen",
+    "domClass": "dom-2",
+    "type": "number",
+    "unit": "",
+    "promptHTML": "Opgave 11: Schrijf 3 boven 8 als een kommagetal.",
+    "expected": 0.375,
+    "errorTag": "breuk_naar_kommagetal_2f"
+  },
+  {
+    "nr": 12,
+    "domainKey": "breuken",
+    "domainLabel": "Breuken & kommagetallen",
+    "domClass": "dom-2",
+    "type": "number",
+    "unit": "euro",
+    "promptHTML": "Opgave 12: Je spaart voor een koptelefoon van <strong>€ 85,00</strong>. Je hebt al 3 boven 5 deel van het bedrag bij elkaar gespaard. Hoeveel euro heb je gespaard?",
+    "expected": 51,
+    "errorTag": "deel_van_geheel_bedrag"
+  },
+  {
+    "nr": 13,
+    "domainKey": "verhoudingen",
+    "domainLabel": "Verhoudingen, schaal & snelheid",
+    "domClass": "dom-3",
+    "type": "ratio",
+    "unit": "ml",
+    "promptHTML": "Opgave 13: Voor pannenkoekenbeslag gebruik je 600 ml melk op 400 gram bloem. Vul het ontbrekende aantal milliliter melk in.",
+    "tableTopLabel": "Bloem (gram)",
+    "tableBotLabel": "Melk (ml)",
+    "cols": [
+      {
+        "top": "400",
+        "bot": "600"
+      },
+      {
+        "top": "100",
+        "bot": "150"
+      },
+      {
+        "top": "700",
+        "bot": "?"
+      }
+    ],
+    "targetCol": 2,
+    "targetRow": "bot",
+    "expected": 1050,
+    "errorTag": "verhoudingstabel_recept_2f"
+  },
+  {
+    "nr": 14,
+    "domainKey": "verhoudingen",
+    "domainLabel": "Verhoudingen, schaal & snelheid",
+    "domClass": "dom-3",
+    "type": "ratio",
+    "unit": "km",
+    "promptHTML": "Opgave 14: Op een wandelkaart met schaal <strong>1 : 50.000</strong> is een route <strong>9 cm</strong> lang. Vul de werkelijke afstand in kilometers in.",
+    "tableTopLabel": "Kaart (cm)",
+    "tableBotLabel": "Werkelijk (km)",
+    "cols": [
+      {
+        "top": "1",
+        "bot": "0,5"
+      },
+      {
+        "top": "4",
+        "bot": "2"
+      },
+      {
+        "top": "9",
+        "bot": "?"
+      }
+    ],
+    "targetCol": 2,
+    "targetRow": "bot",
+    "expected": 4.5,
+    "errorTag": "kaartschaal_1_50000_tabel"
+  },
+  {
+    "nr": 15,
+    "domainKey": "verhoudingen",
+    "domainLabel": "Verhoudingen, schaal & snelheid",
+    "domClass": "dom-3",
+    "type": "number",
+    "unit": "liter",
+    "promptHTML": "Opgave 15: Een auto verbruikt gemiddeld <strong>1 liter benzine per 16 km</strong>. Hoeveel liter benzine is nodig voor een rit van <strong>280 km</strong>?",
+    "expected": 17.5,
+    "errorTag": "brandstofverbruik_verhouding"
+  },
+  {
+    "nr": 16,
+    "domainKey": "verhoudingen",
+    "domainLabel": "Verhoudingen, schaal & snelheid",
+    "domClass": "dom-3",
+    "type": "number",
+    "unit": "km/u",
+    "promptHTML": "Opgave 16: Een wielrenner fietst een afstand van <strong>36 km</strong> in <strong>1,5 uur</strong>. Wat is zijn gemiddelde snelheid in km/u?",
+    "expected": 24,
+    "errorTag": "gemiddelde_snelheid_2f"
+  },
+  {
+    "nr": 17,
+    "domainKey": "verhoudingen",
+    "domainLabel": "Verhoudingen, schaal & snelheid",
+    "domClass": "dom-3",
+    "type": "ratio",
+    "unit": "euro",
+    "promptHTML": "Opgave 17: Bij de kaasboer betaal je € 5,40 voor 400 gram kaas. Vul de prijs voor 650 gram in.",
+    "tableTopLabel": "Gewicht (gram)",
+    "tableBotLabel": "Prijs (€)",
+    "cols": [
+      {
+        "top": "400",
+        "bot": "5,40"
+      },
+      {
+        "top": "100",
+        "bot": "1,35"
+      },
+      {
+        "top": "650",
+        "bot": "?"
+      }
+    ],
+    "targetCol": 2,
+    "targetRow": "bot",
+    "expected": 8.775,
+    "errorTag": "verhoudingstabel_gewicht_prijs"
+  },
+  {
+    "nr": 18,
+    "domainKey": "verhoudingen",
+    "domainLabel": "Verhoudingen, schaal & snelheid",
+    "domClass": "dom-3",
+    "type": "number",
+    "unit": "km",
+    "promptHTML": "Opgave 18: Een bezorgscooter rijdt met een snelheid van <strong>60 km/u</strong>. Hoeveel kilometer legt de scooter af in <strong>35 minuten</strong>?",
+    "expected": 35,
+    "errorTag": "afstand_snelheid_minuten_2f"
+  },
+  {
+    "nr": 19,
+    "domainKey": "procenten",
+    "domainLabel": "Procenten, korting & btw",
+    "domClass": "dom-4",
+    "type": "number",
+    "unit": "euro",
+    "promptHTML": "Opgave 19: Een winterjas kost <strong>€ 88,00</strong>. In de uitverkoop krijg je <strong>25% korting</strong>. Hoeveel euro moet je voor de jas betalen?",
+    "expected": 66,
+    "errorTag": "korting_25_procent_2f"
+  },
+  {
+    "nr": 20,
+    "domainKey": "procenten",
+    "domainLabel": "Procenten, korting & btw",
+    "domClass": "dom-4",
+    "type": "number",
+    "unit": "euro",
+    "promptHTML": "Opgave 20: Een beeldscherm kost <strong>€ 250,00 exclusief 21% btw</strong>. Wat is de prijs <strong>inclusief</strong> 21% btw?",
+    "expected": 302.5,
+    "errorTag": "btw_21_toevoegen_2f"
+  },
+  {
+    "nr": 21,
+    "domainKey": "procenten",
+    "domainLabel": "Procenten, korting & btw",
+    "domClass": "dom-4",
+    "type": "number",
+    "unit": "%",
+    "promptHTML": "Opgave 21: De prijs van een treinkaartje stijgt van <strong>€ 16,00</strong> naar <strong>€ 18,00</strong>. Met hoeveel procent is de prijs gestegen?",
+    "expected": 12.5,
+    "errorTag": "procentuele_stijging_2f"
+  },
+  {
+    "nr": 22,
+    "domainKey": "procenten",
+    "domainLabel": "Procenten, korting & btw",
+    "domClass": "dom-4",
+    "type": "number",
+    "unit": "euro",
+    "promptHTML": "Opgave 22: Na <strong>20% korting</strong> kost een rugzak nog <strong>€ 68,00</strong>. Wat was de oude prijs vóór de korting?",
+    "expected": 85,
+    "errorTag": "terugrekenen_naar_100_procent_2f"
+  },
+  {
+    "nr": 23,
+    "domainKey": "procenten",
+    "domainLabel": "Procenten, korting & btw",
+    "domClass": "dom-4",
+    "type": "number",
+    "unit": "euro",
+    "promptHTML": "Opgave 23: Op voedingsmiddelen geldt het lage btw-tarief van <strong>9%</strong>. Een boodschappenpakket kost <strong>€ 30,00 exclusief btw</strong>. Wat is de prijs inclusief 9% btw?",
+    "expected": 32.7,
+    "errorTag": "btw_9_procent_toevoegen"
+  },
+  {
+    "nr": 24,
+    "domainKey": "procenten",
+    "domainLabel": "Procenten, korting & btw",
+    "domClass": "dom-4",
+    "type": "number",
+    "unit": "%",
+    "promptHTML": "Opgave 24: Op een school stemmen <strong>270 van de 450 leerlingen</strong> vóór een later lesrooster. Hoeveel procent van de leerlingen stemt vóór?",
+    "expected": 60,
+    "errorTag": "percentage_van_totaal_berekenen"
+  },
+  {
+    "nr": 25,
+    "domainKey": "meten",
+    "domainLabel": "Meten, tijd, opp. & inhoud",
+    "domClass": "dom-5",
+    "type": "number",
+    "unit": "m²",
+    "promptHTML": "Opgave 25: Een rechthoekige slaapkamer is <strong>4,5 m</strong> lang en <strong>3,8 m</strong> breed. Wat is de oppervlakte van de vloer in m²?",
+    "expected": 17.1,
+    "errorTag": "oppervlakte_rechthoek_komma"
+  },
+  {
+    "nr": 26,
+    "domainKey": "meten",
+    "domainLabel": "Meten, tijd, opp. & inhoud",
+    "domClass": "dom-5",
+    "type": "number",
+    "unit": "liter",
+    "promptHTML": "Opgave 26: Een verhuisdoos is <strong>50 cm</strong> lang, <strong>40 cm</strong> breed en <strong>30 cm</strong> hoog. Hoeveel liter is de inhoud van deze doos? (1 dm³ = 1 liter).",
+    "expected": 60,
+    "errorTag": "inhoud_balk_naar_liter"
+  },
+  {
+    "nr": 27,
+    "domainKey": "meten",
+    "domainLabel": "Meten, tijd, opp. & inhoud",
+    "domClass": "dom-5",
+    "type": "number",
+    "unit": "minuten",
+    "promptHTML": "Opgave 27: Een trein vertrekt om <strong>08:42 uur</strong> en komt aan om <strong>10:15 uur</strong>. Hoeveel <strong>minuten</strong> duurt deze treinreis?",
+    "expected": 93,
+    "errorTag": "tijdsduur_in_minuten_2f"
+  },
+  {
+    "nr": 28,
+    "domainKey": "meten",
+    "domainLabel": "Meten, tijd, opp. & inhoud",
+    "domClass": "dom-5",
+    "type": "number",
+    "unit": "gram",
+    "promptHTML": "Opgave 28: Een doos weegt <strong>2,45 kg</strong>. Je legt er nog een pakje van <strong>650 gram</strong> bij. Hoeveel <strong>gram</strong> wegen ze samen?",
+    "expected": 3100,
+    "errorTag": "gewicht_kg_en_gram_optellen"
+  },
+  {
+    "nr": 29,
+    "domainKey": "meten",
+    "domainLabel": "Meten, tijd, opp. & inhoud",
+    "domClass": "dom-5",
+    "type": "number",
+    "unit": "m",
+    "promptHTML": "Opgave 29: Om een rechthoekige tuin van <strong>14,5 m</strong> lang en <strong>8,5 m</strong> breed komt een schutting. Hoeveel meter schutting is er in totaal nodig?",
+    "expected": 46,
+    "errorTag": "omtrek_rechthoek_komma"
+  },
+  {
+    "nr": 30,
+    "domainKey": "meten",
+    "domainLabel": "Meten, tijd, opp. & inhoud",
+    "domClass": "dom-5",
+    "type": "number",
+    "unit": "cm²",
+    "promptHTML": "Opgave 30: Reken om: <strong>0,45 m² = ... cm²</strong>.",
+    "expected": 4500,
+    "errorTag": "oppervlakte_m2_naar_cm2_2f"
+  }
+]

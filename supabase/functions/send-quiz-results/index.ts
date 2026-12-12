@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { Resend } from "https://esm.sh/resend@2.0.0";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.56.0';
+import { sendHtmlTestResults } from '../_shared/send-html-test-results.ts';
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
@@ -32,7 +33,9 @@ const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
-    const { userInfo, answers, questionIds, level }: RequestPayload = await req.json();
+    const payload = await req.json();
+    if (payload.source === 'uploaded-html-test-v1') return sendHtmlTestResults(payload, ['1f', '2f']);
+    const { userInfo, answers, questionIds, level }: RequestPayload = payload;
 
     if (!userInfo || !Array.isArray(answers) || !Array.isArray(questionIds)) {
       throw new Error('Invalid payload');

@@ -1,0 +1,2551 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rekenen test · Niveau 1F · 3D Boek — rekenslim.nl</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-desk: #dce7f7;
+      --bg-desk-2: #c4d6ef;
+      --ink: #0f172a;
+      --muted: #475569;
+      --paper: #fffdf9;
+      --paper-edge: #f3ebdc;
+      --blue-main: #1d4ed8;
+      --blue-dark: #1e3a8a;
+      --green-dark: #15803d;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #f4f8ff 0%, var(--bg-desk) 55%, var(--bg-desk-2) 100%);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* Compacte opmaak (~520px hoog op desktop zonder verticaal scrollen) */
+    .stage-wrapper {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+    }
+
+    .book-viewport {
+      width: 100%;
+      max-width: 1080px;
+      perspective: 2500px;
+      -webkit-perspective: 2500px;
+      position: relative;
+    }
+
+    .open-book-3d {
+      width: 100%;
+      height: 520px;
+      max-height: 520px;
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      border-radius: 16px;
+      box-shadow:
+        0 22px 46px rgba(15, 23, 42, 0.24),
+        0 5px 14px rgba(15, 23, 42, 0.1);
+    }
+
+    /* Gestapelde bladzijderanden links & rechts */
+    .open-book-3d::before,
+    .open-book-3d::after {
+      content: "";
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      width: 10px;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .open-book-3d::before {
+      left: -6px;
+      border-radius: 10px 0 0 10px;
+      background: repeating-linear-gradient(
+        90deg,
+        #dfd4c0 0px,
+        #fffdf9 2px,
+        #cfc3ae 3px
+      );
+      box-shadow: -3px 2px 8px rgba(15, 23, 42, 0.15);
+    }
+    .open-book-3d::after {
+      right: -6px;
+      border-radius: 0 10px 10px 0;
+      background: repeating-linear-gradient(
+        90deg,
+        #cfc3ae 0px,
+        #fffdf9 2px,
+        #dfd4c0 3px
+      );
+      box-shadow: 3px 2px 8px rgba(15, 23, 42, 0.15);
+    }
+    .open-book-3d.cover-closed::before {
+      display: none;
+    }
+
+    .book-half {
+      height: 100%;
+      max-height: 520px;
+      background: linear-gradient(180deg, var(--paper) 0%, var(--paper-edge) 100%);
+      border: 1px solid #d4ccb9;
+      padding: 11px 16px 9px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+      position: relative;
+      z-index: 5;
+    }
+
+    .book-half.left-half {
+      border-radius: 16px 3px 3px 16px;
+      box-shadow: inset -22px 0 26px -16px rgba(15, 23, 42, 0.25);
+    }
+
+    .book-half.right-half {
+      border-radius: 3px 16px 16px 3px;
+      box-shadow: inset 22px 0 26px -16px rgba(15, 23, 42, 0.25);
+    }
+
+    .book-half.left-half.empty-cover-slot {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      pointer-events: none;
+    }
+
+    /* Boekrug in het midden */
+    .spine-crease {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 38px;
+      transform: translateX(-50%);
+      background: linear-gradient(
+        90deg,
+        rgba(15, 23, 42, 0) 0%,
+        rgba(15, 23, 42, 0.13) 32%,
+        rgba(15, 23, 42, 0.38) 50%,
+        rgba(15, 23, 42, 0.13) 68%,
+        rgba(15, 23, 42, 0) 100%
+      );
+      pointer-events: none;
+      z-index: 30;
+    }
+    .open-book-3d.cover-closed .spine-crease {
+      display: none;
+    }
+
+    /* Meebewegende slagschaduw op de spread */
+    .spread-cast-shadow {
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      pointer-events: none;
+      z-index: 25;
+      opacity: 0;
+      transition: opacity 0.14s ease;
+    }
+    .spread-cast-shadow.forward-shadow {
+      opacity: 1;
+      background: linear-gradient(
+        90deg,
+        rgba(15, 23, 42, 0) 44%,
+        rgba(15, 23, 42, 0.24) 52%,
+        rgba(15, 23, 42, 0.05) 72%,
+        rgba(15, 23, 42, 0) 100%
+      );
+    }
+    .spread-cast-shadow.backward-shadow {
+      opacity: 1;
+      background: linear-gradient(
+        90deg,
+        rgba(15, 23, 42, 0) 0%,
+        rgba(15, 23, 42, 0.05) 28%,
+        rgba(15, 23, 42, 0.24) 48%,
+        rgba(15, 23, 42, 0) 56%
+      );
+    }
+
+    /* Snelle 0.32s cilindrische paginarol */
+    .turning-leaf {
+      position: absolute;
+      top: 0;
+      width: 50%;
+      height: 100%;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transition: transform 0.32s cubic-bezier(0.22, 0.85, 0.32, 1);
+      -webkit-transition: -webkit-transform 0.32s cubic-bezier(0.22, 0.85, 0.32, 1);
+      z-index: 40;
+      pointer-events: none;
+      display: none;
+      will-change: transform;
+    }
+
+    .turning-leaf.forward {
+      right: 0;
+      transform-origin: left center;
+      -webkit-transform-origin: left center;
+      display: block;
+      transform: rotateY(0deg);
+    }
+    .turning-leaf.forward.active {
+      transform: rotateY(-180deg);
+    }
+
+    .turning-leaf.backward {
+      left: 0;
+      transform-origin: right center;
+      -webkit-transform-origin: right center;
+      display: block;
+      transform: rotateY(0deg);
+    }
+    .turning-leaf.backward.active {
+      transform: rotateY(180deg);
+    }
+
+    .leaf-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: linear-gradient(180deg, #fffefb 0%, #f4ecdd 100%);
+      border: 1px solid #d4ccb9;
+      padding: 11px 16px 9px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .leaf-face.front {
+      border-radius: 3px 16px 16px 3px;
+      box-shadow:
+        inset 18px 0 24px -10px rgba(15, 23, 42, 0.25),
+        8px 10px 24px rgba(15, 23, 42, 0.22);
+    }
+
+    .leaf-face.back {
+      transform: rotateY(180deg);
+      border-radius: 16px 3px 3px 16px;
+      box-shadow:
+        inset -18px 0 24px -10px rgba(15, 23, 42, 0.25),
+        -8px 10px 24px rgba(15, 23, 42, 0.22);
+    }
+
+    .page-roll-cylinder {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        90deg,
+        rgba(15, 23, 42, 0.25) 0%,
+        rgba(255, 255, 255, 0.44) 18%,
+        rgba(15, 23, 42, 0.28) 34%,
+        rgba(255, 255, 255, 0.16) 56%,
+        rgba(15, 23, 42, 0.24) 100%
+      );
+      opacity: 0.94;
+    }
+
+    /* Vooromslag Niveau 1F */
+    .cover-card {
+      height: 100%;
+      background: linear-gradient(145deg, #1d4ed8 0%, #1e3a8a 52%, #0f172a 100%);
+      color: #ffffff;
+      border-radius: 12px 16px 16px 12px;
+      padding: 14px 18px 12px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      box-shadow: inset 12px 0 22px rgba(0, 0, 0, 0.28);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cover-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .cover-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .cover-title {
+      margin: 2px 0 2px;
+      font-size: 1.48rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.14;
+    }
+
+    .cover-sub {
+      margin: 0 0 6px;
+      font-size: 0.81rem;
+      font-weight: 600;
+      color: #dbeafe;
+    }
+
+    .cover-svg-box {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 14px;
+      padding: 6px 8px;
+      margin: 0 auto;
+      width: 100%;
+      max-width: 405px;
+    }
+
+    .btn-open-book {
+      margin: 7px auto 2px;
+      padding: 9px 20px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #0f172a;
+      font-weight: 900;
+      font-size: 0.89rem;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.38);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn-open-book:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .cover-author {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #eff6ff;
+      letter-spacing: 0.01em;
+      padding-top: 2px;
+    }
+
+    /* Echte horizontale breukstreep (.frac / .top / .bot) — NOOIT '/' */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.05;
+      margin: 0 3px;
+      font-weight: 800;
+    }
+    .frac .top {
+      border-bottom: 2px solid currentColor;
+      padding: 0 5px 2px 5px;
+      font-size: 0.92em;
+    }
+    .frac .bot {
+      padding: 2px 5px 0 5px;
+      font-size: 0.92em;
+    }
+    .mixed {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      vertical-align: middle;
+      font-weight: 800;
+    }
+
+    /* Pagina-header & domeinbadges */
+    .page-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .domain-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+    .dom-1 { background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; }
+    .dom-2 { background: #fdf2f8; color: #be185d; border: 1px solid #f9a8d4; }
+    .dom-3 { background: #f0fdf4; color: #15803d; border: 1px solid #86efac; }
+    .dom-4 { background: #fffbeb; color: #b45309; border: 1px solid #fcd34d; }
+    .dom-5 { background: #f5f3ff; color: #6d28d9; border: 1px solid #c4b5fd; }
+
+    .q-counter {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    /* Groot, helder 3D-illustratiekader voor echte relevante voorwerpen */
+    .math-3d-stage {
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 3px 6px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 3px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    .question-text {
+      font-size: 0.85rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    /* Standaard invoerveld */
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .std-input {
+      width: 142px;
+      height: 34px;
+      border: 2px solid #94a3b8;
+      border-radius: 9px;
+      padding: 0 10px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      text-align: center;
+      color: var(--ink);
+      background: #ffffff;
+    }
+    .std-input:focus {
+      outline: none;
+      border-color: var(--blue-main);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.16);
+    }
+
+    .unit-label {
+      font-size: 0.81rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    /* Gestapelde breukinvoer: Heel + Teller / horizontale streep / Noemer */
+    .frac-input-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 3px 11px;
+      margin-bottom: 6px;
+    }
+
+    .frac-field-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+    }
+    .frac-field-col span {
+      font-size: 0.61rem;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .frac-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .frac-h-bar {
+      width: 64px;
+      height: 2.5px;
+      background: var(--ink);
+      border-radius: 2px;
+    }
+
+    .frac-mini-input {
+      width: 60px;
+      height: 27px;
+      border: 2px solid #94a3b8;
+      border-radius: 7px;
+      text-align: center;
+      font-size: 0.89rem;
+      font-weight: 800;
+      color: var(--ink);
+      background: #ffffff;
+    }
+    .frac-mini-input:focus {
+      outline: none;
+      border-color: var(--blue-main);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.16);
+    }
+
+    /* Invulbare verhoudingstabel */
+    .ratio-table-wrap {
+      margin-bottom: 6px;
+      overflow-x: auto;
+    }
+    .ratio-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.77rem;
+      background: #ffffff;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .ratio-table th, .ratio-table td {
+      border: 1px solid #cbd5e1;
+      padding: 3px 6px;
+      text-align: center;
+      font-weight: 700;
+    }
+    .ratio-table th {
+      background: #f1f5f9;
+      color: #334155;
+      text-align: left;
+      width: 34%;
+    }
+    .ratio-cell-input {
+      width: 58px;
+      height: 26px;
+      border: 2px solid #2563eb;
+      border-radius: 6px;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+      background: #eff6ff;
+      color: var(--ink);
+    }
+    .ratio-cell-input:focus {
+      outline: none;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+    }
+
+    /* Cijfertoetsenbord */
+    .keypad-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 5px;
+    }
+    .key-btn {
+      min-width: 27px;
+      height: 27px;
+      padding: 0 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #ffffff;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .key-btn:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+    .key-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Actieknoppen onder invoer */
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .btn-save-ans {
+      padding: 5px 11px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .btn-save-ans:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-scratch {
+      padding: 5px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .btn-scratch:hover {
+      background: #f1f5f9;
+    }
+
+    .saved-badge {
+      font-size: 0.71rem;
+      font-weight: 800;
+      color: var(--green-dark);
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .scratch-box {
+      display: none;
+      margin-bottom: 4px;
+    }
+    .scratch-box.open {
+      display: block;
+    }
+    .scratch-box textarea {
+      width: 100%;
+      height: 38px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-family: inherit;
+      font-size: 0.77rem;
+      background: #fffbeb;
+      resize: none;
+    }
+
+    /* Knoppen '◀ Vorige' en 'Volgende ▶' onderin elke bladzijde */
+    .page-footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding-top: 5px;
+      border-top: 1px dashed #cbd5e1;
+      margin-top: auto;
+    }
+
+    .btn-nav-page {
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+    .btn-nav-page:hover:not(:disabled) {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: var(--blue-main);
+    }
+    .btn-nav-page:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .page-num-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .info-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid var(--blue-main);
+      border-radius: 10px;
+      padding: 6px 10px;
+      margin-bottom: 5px;
+      font-size: 0.77rem;
+      line-height: 1.35;
+    }
+
+    .btn-start-q1 {
+      width: 100%;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+      margin-top: 3px;
+    }
+    .btn-start-q1:hover {
+      filter: brightness(1.05);
+    }
+
+    .btn-submit-test {
+      width: 100%;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 7px 18px rgba(22, 163, 74, 0.28);
+      margin-top: 4px;
+    }
+    .btn-submit-test:hover {
+      filter: brightness(1.06);
+    }
+
+    .submitted-calm-box {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+      color: #14532d;
+      margin-top: 5px;
+    }
+
+    /* Lichte 3D-animaties voor voorwerpen */
+    @keyframes float3D {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3.5px); }
+    }
+    @keyframes pulse3D {
+      0%, 100% { opacity: 0.9; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.03); }
+    }
+    @keyframes dashMove {
+      0% { stroke-dashoffset: 32; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes slide3D {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(5px); }
+    }
+    @keyframes sway3D {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(3deg); }
+    }
+
+    .anim-float { animation: float3D 3s ease-in-out infinite; }
+    .anim-pulse { animation: pulse3D 2.4s ease-in-out infinite; transform-origin: center; }
+    .anim-dash { stroke-dasharray: 6 3; animation: dashMove 2.5s linear infinite; }
+    .anim-slide { animation: slide3D 3.1s ease-in-out infinite; }
+    .anim-sway { animation: sway3D 2.8s ease-in-out infinite; transform-origin: center; }
+
+    @media (max-width: 820px) {
+      .open-book-3d {
+        grid-template-columns: 1fr;
+        height: auto;
+        max-height: none;
+      }
+      .open-book-3d::before,
+      .open-book-3d::after,
+      .spine-crease,
+      .turning-leaf,
+      .spread-cast-shadow {
+        display: none !important;
+      }
+      .book-half {
+        max-height: none;
+        border-radius: 14px;
+        margin-bottom: 10px;
+      }
+      .book-half.left-half.empty-cover-slot {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-wrapper">
+    <main class="book-viewport" aria-label="Rekenen test Niveau 1F 3D Boek">
+      <div class="open-book-3d cover-closed" id="open-book-3d">
+        <div class="spine-crease"></div>
+        <div class="spread-cast-shadow" id="spread-cast-shadow"></div>
+        <div class="book-half left-half empty-cover-slot" id="left-page-slot"></div>
+        <div class="book-half right-half" id="right-page-slot"></div>
+        <div class="turning-leaf" id="turning-leaf">
+          <div class="leaf-face front" id="leaf-front"></div>
+          <div class="leaf-face back" id="leaf-back"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    /* =========================================================================
+       BREUK-HULPFUNCTIES (.frac / .top / .bot) & GETALPARSERS
+       ========================================================================= */
+    function fHTML(num, den) {
+      return `<span class="frac"><span class="top">${num}</span><span class="bot">${den}</span></span>`;
+    }
+
+    function mHTML(whole, num, den) {
+      const w = Number(whole || 0);
+      const n = Number(num || 0);
+      const d = Number(den || 1);
+      if (n === 0) return `<strong>${w}</strong>`;
+      if (w === 0) return fHTML(n, d);
+      return `<span class="mixed"><span>${w}</span>${fHTML(n, d)}</span>`;
+    }
+
+    function parseDutchNumber(raw) {
+      if (raw === null || raw === undefined) return null;
+      const trimmed = String(raw).trim();
+      if (trimmed === "") return null;
+
+      if (trimmed.includes("/")) {
+        const parts = trimmed.split(/\s+/);
+        if (parts.length === 2 && parts[1].includes("/")) {
+          const w = Number(parts[0].replace(",", "."));
+          const [n, d] = parts[1].split("/").map((x) => Number(x.replace(",", ".")));
+          if (Number.isFinite(w) && Number.isFinite(n) && Number.isFinite(d) && d !== 0) {
+            return w + (w < 0 ? -1 : 1) * (Math.abs(n) / Math.abs(d));
+          }
+        } else if (parts.length === 1) {
+          const [n, d] = trimmed.replace(/\s+/g, "").split("/").map((x) => Number(x.replace(",", ".")));
+          if (Number.isFinite(n) && Number.isFinite(d) && d !== 0) {
+            return n / d;
+          }
+        }
+      }
+
+      const num = Number(trimmed.replace(/\s+/g, "").replace(",", "."));
+      return Number.isFinite(num) ? num : null;
+    }
+
+    function parseFractionInput(wStr, nStr, dStr) {
+      const wClean = String(wStr ?? "").trim().replace(",", ".");
+      const nClean = String(nStr ?? "").trim().replace(",", ".");
+      const dClean = String(dStr ?? "").trim().replace(",", ".");
+
+      if (!wClean && !nClean && !dClean) return null;
+
+      let whole = 0;
+      if (wClean !== "") {
+        whole = Number(wClean);
+        if (!Number.isFinite(whole)) return null;
+      }
+
+      if (!nClean && !dClean) {
+        return whole;
+      }
+
+      if (!nClean || !dClean) return null;
+      const num = Number(nClean);
+      const den = Number(dClean);
+      if (!Number.isFinite(num) || !Number.isFinite(den) || den === 0) return null;
+
+      const sign = whole < 0 ? -1 : 1;
+      return whole + sign * (Math.abs(num) / Math.abs(den));
+    }
+
+    /* =========================================================================
+       GEANIMEERDE 3D SVG-ILLUSTRATIES VAN ECHTE RELEVANTE VOORWERPEN
+       ========================================================================= */
+    function renderCoverSVG() {
+      return `
+        <svg viewBox="0 0 396 144" width="100%" height="138" role="img" aria-label="3D wiskundige coverillustratie Niveau 1F">
+          <defs>
+            <linearGradient id="g1fGold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="100%" stop-color="#f59e0b"/>
+            </linearGradient>
+            <linearGradient id="g1fCyan" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#7dd3fc"/>
+              <stop offset="100%" stop-color="#0284c7"/>
+            </linearGradient>
+            <linearGradient id="g1fGreen" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#86efac"/>
+              <stop offset="100%" stop-color="#16a34a"/>
+            </linearGradient>
+          </defs>
+
+          <!-- 3D Getallenlijn & sprongboog links -->
+          <g transform="translate(14, 12)">
+            <rect x="0" y="0" width="132" height="84" rx="10" fill="rgba(15,23,42,0.42)" stroke="#93c5fd" stroke-width="1.3"/>
+            <line x1="16" y1="62" x2="116" y2="62" stroke="#e2e8f0" stroke-width="2"/>
+            <line x1="22" y1="56" x2="22" y2="68" stroke="#fde047" stroke-width="1.6"/>
+            <line x1="66" y1="56" x2="66" y2="68" stroke="#fde047" stroke-width="1.6"/>
+            <line x1="110" y1="56" x2="110" y2="68" stroke="#fde047" stroke-width="1.6"/>
+            <path d="M22,60 Q44,24 66,60" fill="none" stroke="#67e8f9" stroke-width="2.2" class="anim-dash"/>
+            <path d="M66,60 Q88,24 110,60" fill="none" stroke="#fbbf24" stroke-width="2.2" class="anim-dash"/>
+            <text x="22" y="77" text-anchor="middle" font-size="8" font-weight="800" fill="#e2e8f0">0</text>
+            <text x="66" y="77" text-anchor="middle" font-size="8" font-weight="800" fill="#fde047">500</text>
+            <text x="110" y="77" text-anchor="middle" font-size="8" font-weight="800" fill="#e2e8f0">1.000</text>
+            <text x="66" y="16" text-anchor="middle" font-size="9" font-weight="900" fill="#bae6fd">GETALLEN &amp; SPRONGEN</text>
+          </g>
+
+          <!-- 3D Blok & 3D Breukcilinder -->
+          <g class="anim-float" transform="translate(158, 16)">
+            <polygon points="16,14 44,4 72,14 44,24" fill="url(#g1fGold)" stroke="#ffffff" stroke-width="1.1"/>
+            <polygon points="16,14 44,24 44,58 16,48" fill="#fbbf24" stroke="#ffffff" stroke-width="1.1"/>
+            <polygon points="72,14 44,24 44,58 72,48" fill="#b45309" stroke="#ffffff" stroke-width="1.1"/>
+            <text x="30" y="43" text-anchor="middle" font-size="11.5" font-weight="900" fill="#0f172a">1F</text>
+          </g>
+
+          <g class="anim-pulse" transform="translate(254, 48)">
+            <ellipse cx="0" cy="22" rx="22" ry="9" fill="#0369a1"/>
+            <rect x="-22" y="-14" width="44" height="36" fill="url(#g1fCyan)" stroke="#ffffff" stroke-width="1.1"/>
+            <ellipse cx="0" cy="-14" rx="22" ry="9" fill="#e0f2fe" stroke="#ffffff" stroke-width="1.3"/>
+            <text x="0" y="8" text-anchor="middle" font-size="9.5" font-weight="900" fill="#0f172a">¾ + ½</text>
+          </g>
+
+          <!-- Procent- en meetkaart rechtsboven -->
+          <g class="anim-float" transform="translate(294, 14)">
+            <rect x="0" y="0" width="88" height="44" rx="9" fill="url(#g1fGreen)" stroke="#ffffff" stroke-width="1.3"/>
+            <text x="44" y="19" text-anchor="middle" font-size="11.5" font-weight="900" fill="#052e16">25% · 1 : 50</text>
+            <text x="44" y="34" text-anchor="middle" font-size="8.5" font-weight="800" fill="#14532d">Tijd · Geld · Afstand</text>
+          </g>
+
+          <!-- Onderste 3D-symbolen -->
+          <g transform="translate(18, 106)">
+            <rect x="0" y="0" width="62" height="28" rx="7" fill="rgba(255,255,255,0.16)" stroke="#93c5fd" stroke-width="1.2"/>
+            <text x="31" y="18" text-anchor="middle" font-size="11" font-weight="900" fill="#fde047">+ − × :</text>
+
+            <rect x="72" y="0" width="66" height="28" rx="7" fill="rgba(255,255,255,0.16)" stroke="#93c5fd" stroke-width="1.2"/>
+            <text x="105" y="18" text-anchor="middle" font-size="11" font-weight="900" fill="#7dd3fc">Breuken</text>
+
+            <rect x="148" y="0" width="76" height="28" rx="7" fill="rgba(255,255,255,0.16)" stroke="#93c5fd" stroke-width="1.2"/>
+            <text x="186" y="18" text-anchor="middle" font-size="11" font-weight="900" fill="#86efac">Verhouding</text>
+
+            <rect x="234" y="0" width="64" height="28" rx="7" fill="rgba(255,255,255,0.16)" stroke="#93c5fd" stroke-width="1.2"/>
+            <text x="266" y="18" text-anchor="middle" font-size="11" font-weight="900" fill="#fcd34d">Procent</text>
+
+            <rect x="308" y="0" width="54" height="28" rx="7" fill="#16a34a" stroke="#ffffff" stroke-width="1.2"/>
+            <text x="335" y="18" text-anchor="middle" font-size="10.5" font-weight="900" fill="#ffffff">Meten</text>
+          </g>
+        </svg>`;
+    }
+
+    function renderInstructionSVG(pageNum) {
+      if (pageNum === 2) {
+        return `
+          <svg viewBox="0 0 360 92" width="100%" height="88" role="img" aria-label="3D Boekenstapel en 5 domeinkaarten Niveau 1F">
+            <!-- 3D Boeken links -->
+            <g class="anim-float" transform="translate(10, 14)">
+              <polygon points="4,22 36,12 68,22 36,32" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1.3"/>
+              <polygon points="4,22 36,32 36,46 4,36" fill="#2563eb"/>
+              <polygon points="68,22 36,32 36,46 68,36" fill="#1e3a8a"/>
+              <polygon points="4,38 36,48 36,62 4,52" fill="#fbbf24" stroke="#b45309" stroke-width="1"/>
+              <polygon points="68,38 36,48 36,62 68,52" fill="#d97706"/>
+              <text x="36" y="76" text-anchor="middle" font-size="8.5" font-weight="800" fill="#1e3a8a">3D Testboek</text>
+            </g>
+            <!-- 5 domeinkaarten -->
+            <g transform="translate(86, 12)">
+              <rect x="0" y="0" width="84" height="28" rx="6" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.3"/>
+              <text x="42" y="18" text-anchor="middle" font-size="9.5" font-weight="900" fill="#1e3a8a">1. Getallen</text>
+
+              <rect x="90" y="0" width="84" height="28" rx="6" fill="#fce7f3" stroke="#ec4899" stroke-width="1.3"/>
+              <text x="132" y="18" text-anchor="middle" font-size="9.5" font-weight="900" fill="#9d174d">2. Breuken</text>
+
+              <rect x="180" y="0" width="86" height="28" rx="6" fill="#dcfce7" stroke="#22c55e" stroke-width="1.3"/>
+              <text x="223" y="18" text-anchor="middle" font-size="9.5" font-weight="900" fill="#14532d">3. Verhouding</text>
+
+              <rect x="34" y="34" width="96" height="28" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.3"/>
+              <text x="82" y="52" text-anchor="middle" font-size="9.5" font-weight="900" fill="#92400e">4. Procenten</text>
+
+              <rect x="138" y="34" width="96" height="28" rx="6" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.3"/>
+              <text x="186" y="52" text-anchor="middle" font-size="9.5" font-weight="900" fill="#5b21b6">5. Meten</text>
+            </g>
+          </svg>`;
+      }
+      return `
+        <svg viewBox="0 0 360 92" width="100%" height="88" role="img" aria-label="3D Breukstrook en verhoudingstabel invulvoorbeeld">
+          <!-- 3D Breukstrook met horizontale breukstreep -->
+          <g class="anim-float" transform="translate(14, 12)">
+            <rect x="0" y="0" width="154" height="66" rx="9" fill="#fdf2f8" stroke="#f472b6" stroke-width="1.4"/>
+            <text x="77" y="16" text-anchor="middle" font-size="9" font-weight="900" fill="#9d174d">Gestapelde breuk</text>
+            <rect x="24" y="23" width="32" height="32" rx="5" fill="#ffffff" stroke="#db2777" stroke-width="1.4"/>
+            <text x="40" y="44" text-anchor="middle" font-size="13" font-weight="900" fill="#0f172a">1</text>
+            <rect x="66" y="21" width="44" height="15" rx="4" fill="#ffffff" stroke="#db2777" stroke-width="1.4"/>
+            <text x="88" y="32" text-anchor="middle" font-size="10.5" font-weight="900" fill="#0f172a">3</text>
+            <line x1="64" y1="39" x2="112" y2="39" stroke="#0f172a" stroke-width="2.2"/>
+            <rect x="66" y="42" width="44" height="15" rx="4" fill="#ffffff" stroke="#db2777" stroke-width="1.4"/>
+            <text x="88" y="53" text-anchor="middle" font-size="10.5" font-weight="900" fill="#0f172a">4</text>
+          </g>
+
+          <!-- 3D Verhoudingstabel -->
+          <g class="anim-pulse" transform="translate(182, 12)">
+            <rect x="0" y="0" width="164" height="66" rx="9" fill="#f0fdf4" stroke="#4ade80" stroke-width="1.4"/>
+            <text x="82" y="16" text-anchor="middle" font-size="9" font-weight="900" fill="#14532d">Verhoudingstabel</text>
+            <rect x="14" y="23" width="136" height="34" rx="5" fill="#ffffff" stroke="#16a34a" stroke-width="1.3"/>
+            <line x1="14" y1="40" x2="150" y2="40" stroke="#16a34a" stroke-width="1.2"/>
+            <line x1="60" y1="23" x2="60" y2="57" stroke="#16a34a" stroke-width="1.2"/>
+            <line x1="105" y1="23" x2="105" y2="57" stroke="#16a34a" stroke-width="1.2"/>
+            <text x="37" y="35" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0f172a">3</text>
+            <text x="82" y="35" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0f172a">1</text>
+            <text x="127" y="35" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0f172a">5</text>
+            <text x="37" y="52" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0f172a">€ 6</text>
+            <text x="82" y="52" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0f172a">€ 2</text>
+            <text x="127" y="52" text-anchor="middle" font-size="10" font-weight="900" fill="#1d4ed8">?</text>
+          </g>
+        </svg>`;
+    }
+
+    function renderQuestionObjectSVG(qNr) {
+      let scene = "";
+      switch (qNr) {
+        case 1:
+          // V1: Tak met groene bladeren (460 + 285)
+          scene = `
+            <g class="anim-sway">
+              <path d="M26,56 Q120,40 220,48" fill="none" stroke="#78350f" stroke-width="5" stroke-linecap="round"/>
+              <path d="M110,45 Q145,28 175,22" fill="none" stroke="#92400e" stroke-width="3.5" stroke-linecap="round"/>
+              <ellipse cx="64" cy="34" rx="18" ry="9" transform="rotate(-24 64 34)" fill="#22c55e" stroke="#15803d" stroke-width="1.4"/>
+              <ellipse cx="104" cy="28" rx="19" ry="9" transform="rotate(-16 104 28)" fill="#4ade80" stroke="#15803d" stroke-width="1.4"/>
+              <ellipse cx="152" cy="18" rx="18" ry="8" transform="rotate(-12 152 18)" fill="#16a34a" stroke="#14532d" stroke-width="1.4"/>
+              <ellipse cx="188" cy="34" rx="18" ry="9" transform="rotate(18 188 34)" fill="#22c55e" stroke="#15803d" stroke-width="1.4"/>
+              <ellipse cx="136" cy="58" rx="17" ry="8" transform="rotate(22 136 58)" fill="#4ade80" stroke="#15803d" stroke-width="1.4"/>
+            </g>
+            <g transform="translate(232, 14)">
+              <rect x="0" y="0" width="114" height="50" rx="9" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+              <text x="57" y="21" text-anchor="middle" font-size="11.5" font-weight="900" fill="#1e3a8a">460 + 285</text>
+              <text x="57" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#15803d">Bladeren optellen</text>
+            </g>`;
+          break;
+
+        case 2:
+          // V2: 3D Aquarium met zwemmende vissen (920 - 375)
+          scene = `
+            <g class="anim-float">
+              <polygon points="24,18 46,10 198,10 176,18" fill="#bae6fd" stroke="#0284c7" stroke-width="1.4"/>
+              <rect x="24" y="18" width="152" height="48" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+              <polygon points="176,18 198,10 198,58 176,66" fill="#7dd3fc" stroke="#0284c7" stroke-width="1.4"/>
+              <!-- Vis 1 -->
+              <ellipse cx="74" cy="36" rx="15" ry="8" fill="#f97316"/>
+              <polygon points="56,36 47,29 47,43" fill="#ea580c"/>
+              <circle cx="82" cy="34" r="1.8" fill="#0f172a"/>
+              <!-- Vis 2 -->
+              <ellipse cx="132" cy="48" rx="14" ry="7.5" fill="#eab308"/>
+              <polygon points="115,48 106,42 106,54" fill="#ca8a04"/>
+              <circle cx="139" cy="46" r="1.8" fill="#0f172a"/>
+            </g>
+            <g transform="translate(212, 14)">
+              <rect x="0" y="0" width="134" height="50" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+              <text x="67" y="21" text-anchor="middle" font-size="11.5" font-weight="900" fill="#1e3a8a">920 − 375</text>
+              <text x="67" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0369a1">Vissen over</text>
+            </g>`;
+          break;
+
+        case 3:
+          // V3: 3D Treinwagons (18 × 24)
+          scene = `
+            <g class="anim-slide">
+              <!-- Locomotief -->
+              <rect x="20" y="22" width="54" height="30" rx="5" fill="#dc2626" stroke="#991b1b" stroke-width="1.4"/>
+              <rect x="26" y="12" width="10" height="10" fill="#1e293b"/>
+              <rect x="46" y="26" width="18" height="12" rx="2" fill="#fef08a"/>
+              <circle cx="34" cy="55" r="6" fill="#0f172a"/>
+              <circle cx="60" cy="55" r="6" fill="#0f172a"/>
+              <line x1="74" y1="42" x2="84" y2="42" stroke="#0f172a" stroke-width="2.5"/>
+              <!-- Wagon 1 -->
+              <rect x="84" y="24" width="56" height="28" rx="4" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.4"/>
+              <text x="112" y="42" text-anchor="middle" font-size="11" font-weight="900" fill="#ffffff">24</text>
+              <circle cx="98" cy="55" r="6" fill="#0f172a"/>
+              <circle cx="126" cy="55" r="6" fill="#0f172a"/>
+              <line x1="140" y1="42" x2="150" y2="42" stroke="#0f172a" stroke-width="2.5"/>
+              <!-- Wagon 2 -->
+              <rect x="150" y="24" width="56" height="28" rx="4" fill="#3b82f6" stroke="#1e3a8a" stroke-width="1.4"/>
+              <text x="178" y="42" text-anchor="middle" font-size="11" font-weight="900" fill="#ffffff">× 18</text>
+              <circle cx="164" cy="55" r="6" fill="#0f172a"/>
+              <circle cx="192" cy="55" r="6" fill="#0f172a"/>
+            </g>
+            <g transform="translate(222, 14)">
+              <rect x="0" y="0" width="124" height="50" rx="9" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+              <text x="62" y="21" text-anchor="middle" font-size="11.5" font-weight="900" fill="#1e3a8a">18 × 24</text>
+              <text x="62" y="38" text-anchor="middle" font-size="9" font-weight="800" fill="#1d4ed8">18 wagons × 24</text>
+            </g>`;
+          break;
+
+        case 4:
+          // V4: 3D Bijenkorven & bloemen (960 : 16)
+          scene = `
+            <g class="anim-float">
+              <!-- Bijenkorf 1 -->
+              <ellipse cx="52" cy="48" rx="22" ry="14" fill="#f59e0b" stroke="#b45309" stroke-width="1.4"/>
+              <ellipse cx="52" cy="36" rx="18" ry="11" fill="#fbbf24" stroke="#b45309" stroke-width="1.4"/>
+              <ellipse cx="52" cy="25" rx="12" ry="8" fill="#fde047" stroke="#b45309" stroke-width="1.4"/>
+              <circle cx="52" cy="48" r="4.5" fill="#78350f"/>
+              <!-- Bijenkorf 2 -->
+              <ellipse cx="106" cy="48" rx="22" ry="14" fill="#f59e0b" stroke="#b45309" stroke-width="1.4"/>
+              <ellipse cx="106" cy="36" rx="18" ry="11" fill="#fbbf24" stroke="#b45309" stroke-width="1.4"/>
+              <ellipse cx="106" cy="25" rx="12" ry="8" fill="#fde047" stroke="#b45309" stroke-width="1.4"/>
+              <circle cx="106" cy="48" r="4.5" fill="#78350f"/>
+              <!-- Bloem & bij -->
+              <line x1="162" y1="62" x2="162" y2="38" stroke="#16a34a" stroke-width="3"/>
+              <circle cx="162" cy="34" r="10" fill="#f43f5e"/>
+              <circle cx="162" cy="34" r="4.5" fill="#fde047"/>
+              <ellipse cx="144" cy="20" rx="8" ry="5" fill="#facc15" stroke="#0f172a" stroke-width="1.2"/>
+            </g>
+            <g transform="translate(194, 14)">
+              <rect x="0" y="0" width="152" height="50" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="76" y="21" text-anchor="middle" font-size="11.5" font-weight="900" fill="#92400e">960 : 16</text>
+              <text x="76" y="38" text-anchor="middle" font-size="9" font-weight="800" fill="#b45309">Verdelen over 16 korven</text>
+            </g>`;
+          break;
+
+        case 5:
+          // V5: Getallenlijn met stapstenen tussen 350 en 850
+          scene = `
+            <g>
+              <line x1="22" y1="48" x2="338" y2="48" stroke="#1e293b" stroke-width="2.6"/>
+              <g class="anim-pulse">
+                <ellipse cx="52" cy="48" rx="24" ry="11" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+                <text x="52" y="52" text-anchor="middle" font-size="10.5" font-weight="900" fill="#1e3a8a">350</text>
+              </g>
+              <path d="M54,35 Q180,6 306,35" fill="none" stroke="#2563eb" stroke-width="2.2" class="anim-dash"/>
+              <ellipse cx="180" cy="48" rx="28" ry="12" fill="#fef08a" stroke="#d97706" stroke-width="1.8"/>
+              <text x="180" y="52" text-anchor="middle" font-size="11" font-weight="900" fill="#92400e">?</text>
+              <g class="anim-pulse">
+                <ellipse cx="308" cy="48" rx="24" ry="11" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+                <text x="308" y="52" text-anchor="middle" font-size="10.5" font-weight="900" fill="#1e3a8a">850</text>
+              </g>
+              <text x="180" y="16" text-anchor="middle" font-size="9.5" font-weight="900" fill="#1d4ed8">Precies in het midden</text>
+            </g>`;
+          break;
+
+        case 6:
+          // V6: Afrondingsbord & zonnebloempotten (4.680 op honderdtallen)
+          scene = `
+            <g class="anim-float">
+              <!-- Zonnebloempot links -->
+              <polygon points="34,46 58,46 54,66 38,66" fill="#c2410c" stroke="#7c2d12" stroke-width="1.3"/>
+              <line x1="46" y1="46" x2="46" y2="26" stroke="#16a34a" stroke-width="3"/>
+              <circle cx="46" cy="22" r="11" fill="#facc15" stroke="#ca8a04" stroke-width="1.3"/>
+              <circle cx="46" cy="22" r="5" fill="#713f12"/>
+              <!-- Afrondingsbord -->
+              <rect x="84" y="14" width="188" height="48" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+              <text x="178" y="34" text-anchor="middle" font-size="12" font-weight="900" fill="#1e3a8a">4.680 ≈ ...</text>
+              <text x="178" y="51" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1d4ed8">Afronden op honderdtallen</text>
+              <!-- Zonnebloempot rechts -->
+              <polygon points="298,46 322,46 318,66 302,66" fill="#c2410c" stroke="#7c2d12" stroke-width="1.3"/>
+              <line x1="310" y1="46" x2="310" y2="26" stroke="#16a34a" stroke-width="3"/>
+              <circle cx="310" cy="22" r="11" fill="#facc15" stroke="#ca8a04" stroke-width="1.3"/>
+              <circle cx="310" cy="22" r="5" fill="#713f12"/>
+            </g>`;
+          break;
+
+        case 7:
+          // V7: 3D Chocoladereep verdeeld in 7 stukken (2/7 + 3/7)
+          scene = `
+            <g class="anim-float" transform="translate(18, 16)">
+              <polygon points="6,10 16,2 212,2 202,10" fill="#92400e"/>
+              <rect x="6" y="10" width="196" height="36" rx="4" fill="#78350f" stroke="#451a03" stroke-width="1.5"/>
+              ${[0,1,2,3,4,5,6].map((i) => {
+                const bx = 10 + i * 27.5;
+                const fill = i < 2 ? "#f472b6" : (i < 5 ? "#fbbf24" : "#a16207");
+                return `<rect x="${bx}" y="14" width="24" height="28" rx="3" fill="${fill}" stroke="#451a03" stroke-width="1.1"/>`;
+              }).join("")}
+            </g>
+            <g transform="translate(234, 14)">
+              <rect x="0" y="0" width="112" height="50" rx="9" fill="#fdf2f8" stroke="#db2777" stroke-width="1.5"/>
+              <text x="56" y="21" text-anchor="middle" font-size="11" font-weight="900" fill="#9d174d">7 stukken</text>
+              <text x="56" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#be185d">2 + 3 stukken</text>
+            </g>`;
+          break;
+
+        case 8:
+          // V8: 3D Taart verdeeld in 8 punten (1/4 + 3/8)
+          scene = `
+            <g class="anim-pulse" transform="translate(88, 39)">
+              <ellipse cx="0" cy="5" rx="36" ry="27" fill="#d97706"/>
+              <circle cx="0" cy="0" r="32" fill="#fef3c7" stroke="#b45309" stroke-width="1.6"/>
+              <!-- 2/8 punt gekleurd -->
+              <path d="M0,0 L0,-32 A32,32 0 0,1 32,0 Z" fill="#f472b6"/>
+              <!-- 3/8 punt gekleurd -->
+              <path d="M0,0 L32,0 A32,32 0 0,1 -22.6,22.6 Z" fill="#fbbf24"/>
+              <line x1="0" y1="-32" x2="0" y2="32" stroke="#92400e" stroke-width="1.3"/>
+              <line x1="-32" y1="0" x2="32" y2="0" stroke="#92400e" stroke-width="1.3"/>
+              <line x1="-22.6" y1="-22.6" x2="22.6" y2="22.6" stroke="#92400e" stroke-width="1.3"/>
+              <line x1="-22.6" y1="22.6" x2="22.6" y2="-22.6" stroke="#92400e" stroke-width="1.3"/>
+            </g>
+            <g transform="translate(154, 14)">
+              <rect x="0" y="0" width="184" height="50" rx="9" fill="#fdf2f8" stroke="#ec4899" stroke-width="1.5"/>
+              <text x="92" y="21" text-anchor="middle" font-size="11" font-weight="900" fill="#9d174d">Taart in 8 punten</text>
+              <text x="92" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#be185d">1 kwart = 2 achtsten</text>
+            </g>`;
+          break;
+
+        case 9:
+          // V9: 3D Pizza verdeeld in kwarten (3/4 + 3/4)
+          scene = `
+            <g class="anim-float" transform="translate(56, 39)">
+              <circle cx="0" cy="0" r="28" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+              <circle cx="0" cy="0" r="23" fill="#fde047"/>
+              <path d="M0,0 L0,-23 A23,23 0 1,1 -23,0 Z" fill="#ef4444" opacity="0.82"/>
+              <line x1="0" y1="-28" x2="0" y2="28" stroke="#78350f" stroke-width="1.5"/>
+              <line x1="-28" y1="0" x2="28" y2="0" stroke="#78350f" stroke-width="1.5"/>
+            </g>
+            <g class="anim-float" transform="translate(126, 39)">
+              <circle cx="0" cy="0" r="28" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+              <circle cx="0" cy="0" r="23" fill="#fde047"/>
+              <path d="M0,0 L0,-23 A23,23 0 1,1 -23,0 Z" fill="#ef4444" opacity="0.82"/>
+              <line x1="0" y1="-28" x2="0" y2="28" stroke="#78350f" stroke-width="1.5"/>
+              <line x1="-28" y1="0" x2="28" y2="0" stroke="#78350f" stroke-width="1.5"/>
+            </g>
+            <g transform="translate(174, 14)">
+              <rect x="0" y="0" width="168" height="50" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="84" y="21" text-anchor="middle" font-size="11" font-weight="900" fill="#92400e">2 pizza's in kwarten</text>
+              <text x="84" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b45309">3 kwarten + 3 kwarten</text>
+            </g>`;
+          break;
+
+        case 10:
+          // V10: 3D Chocoladereep in 6 blokjes (5/6 - 1/3)
+          scene = `
+            <g class="anim-float" transform="translate(20, 14)">
+              <rect x="0" y="0" width="180" height="48" rx="6" fill="#78350f" stroke="#451a03" stroke-width="1.6"/>
+              ${[0,1,2,3,4,5].map((i) => {
+                const bx = 6 + i * 28.5;
+                const fill = i < 3 ? "#f472b6" : (i < 5 ? "#fbbf24" : "#92400e");
+                return `<rect x="${bx}" y="6" width="24" height="36" rx="4" fill="${fill}" stroke="#451a03" stroke-width="1.2"/>`;
+              }).join("")}
+            </g>
+            <g transform="translate(212, 14)">
+              <rect x="0" y="0" width="134" height="50" rx="9" fill="#fdf2f8" stroke="#db2777" stroke-width="1.5"/>
+              <text x="67" y="21" text-anchor="middle" font-size="11" font-weight="900" fill="#9d174d">Reep van 6 blokjes</text>
+              <text x="67" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#be185d">1 derde = 2 blokjes</text>
+            </g>`;
+          break;
+
+        case 11:
+          // V11: 3D Taart verdeeld in 15 stukjes (2/3 + 1/5)
+          scene = `
+            <g class="anim-pulse" transform="translate(76, 39)">
+              <circle cx="0" cy="0" r="30" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+              <path d="M0,0 L0,-30 A30,30 0 1,1 -26,15 Z" fill="#f472b6" opacity="0.8"/>
+              <path d="M0,0 L-26,15 A30,30 0 0,1 -28,-10 Z" fill="#38bdf8" opacity="0.85"/>
+              <text x="0" y="4" text-anchor="middle" font-size="10" font-weight="900" fill="#0f172a">15 delen</text>
+            </g>
+            <g transform="translate(130, 14)">
+              <rect x="0" y="0" width="210" height="50" rx="9" fill="#fdf2f8" stroke="#ec4899" stroke-width="1.5"/>
+              <text x="105" y="21" text-anchor="middle" font-size="11" font-weight="900" fill="#9d174d">Verdelen in vijftienden</text>
+              <text x="105" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#be185d">10 vijftienden + 3 vijftienden</text>
+            </g>`;
+          break;
+
+        case 12:
+          // V12: 3D Pizza verdeeld in 5 punten (3/5 van 35)
+          scene = `
+            <g class="anim-float" transform="translate(68, 39)">
+              <circle cx="0" cy="0" r="30" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+              <circle cx="0" cy="0" r="24" fill="#fef08a"/>
+              <path d="M0,0 L0,-24 A24,24 0 1,1 -14,19 Z" fill="#f97316" opacity="0.85"/>
+              <line x1="0" y1="0" x2="0" y2="-24" stroke="#78350f" stroke-width="1.4"/>
+              <line x1="0" y1="0" x2="23" y2="-7" stroke="#78350f" stroke-width="1.4"/>
+              <line x1="0" y1="0" x2="14" y2="19" stroke="#78350f" stroke-width="1.4"/>
+              <line x1="0" y1="0" x2="-14" y2="19" stroke="#78350f" stroke-width="1.4"/>
+              <line x1="0" y1="0" x2="-23" y2="-7" stroke="#78350f" stroke-width="1.4"/>
+            </g>
+            <g transform="translate(122, 14)">
+              <rect x="0" y="0" width="218" height="50" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="109" y="21" text-anchor="middle" font-size="11" font-weight="900" fill="#92400e">3 van de 5 delen van 35</text>
+              <text x="109" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b45309">Eerst delen door 5, dan × 3</text>
+            </g>`;
+          break;
+
+        case 13:
+          // V13: Bosjes tulpen & prijskaartje € 6
+          scene = `
+            <g class="anim-sway" transform="translate(26, 12)">
+              ${[0, 34, 68].map((ox) => `
+                <g transform="translate(${ox}, 0)">
+                  <line x1="16" y1="54" x2="16" y2="24" stroke="#16a34a" stroke-width="3"/>
+                  <path d="M8,24 C8,10 24,10 24,24 Z" fill="#ec4899"/>
+                  <polygon points="8,16 12,24 16,16 20,24 24,16" fill="#f472b6"/>
+                </g>
+              `).join("")}
+            </g>
+            <g class="anim-float" transform="translate(138, 16)">
+              <polygon points="0,12 14,0 74,0 74,44 14,44 0,32" fill="#fef08a" stroke="#ca8a04" stroke-width="1.6"/>
+              <circle cx="14" cy="22" r="3.5" fill="#ffffff" stroke="#ca8a04" stroke-width="1.3"/>
+              <text x="44" y="27" text-anchor="middle" font-size="13" font-weight="900" fill="#854d0e">€ 6</text>
+            </g>
+            <g transform="translate(226, 14)">
+              <rect x="0" y="0" width="120" height="50" rx="9" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
+              <text x="60" y="21" text-anchor="middle" font-size="10.5" font-weight="900" fill="#14532d">3 bosjes = € 6</text>
+              <text x="60" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#15803d">7 bosjes = € ?</text>
+            </g>`;
+          break;
+
+        case 14:
+          // V14: Maatbeker siroop & water (1 : 4, 200 ml siroop)
+          scene = `
+            <g class="anim-float" transform="translate(36, 12)">
+              <!-- Maatbeker 1: siroop -->
+              <rect x="0" y="10" width="44" height="44" rx="5" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>
+              <rect x="3" y="32" width="38" height="20" rx="3" fill="#ec4899"/>
+              <text x="22" y="64" text-anchor="middle" font-size="8.5" font-weight="800" fill="#be185d">200 ml</text>
+              <!-- Maatbeker 2: water (4x) -->
+              <rect x="66" y="4" width="54" height="50" rx="5" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>
+              <rect x="69" y="12" width="48" height="40" rx="3" fill="#38bdf8"/>
+              <text x="93" y="64" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0369a1">4 × zoveel</text>
+            </g>
+            <g transform="translate(174, 14)">
+              <rect x="0" y="0" width="170" height="50" rx="9" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+              <text x="85" y="21" text-anchor="middle" font-size="11" font-weight="900" fill="#1e3a8a">Verhouding 1 : 4</text>
+              <text x="85" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1d4ed8">1 deel siroop · 4 delen water</text>
+            </g>`;
+          break;
+
+        case 15:
+          // V15: 3D Zeilboot & afstandsbord 12 km/uur
+          scene = `
+            <g class="anim-slide" transform="translate(24, 10)">
+              <line x1="28" y1="6" x2="28" y2="42" stroke="#78350f" stroke-width="2.5"/>
+              <polygon points="28,8 56,36 28,36" fill="#38bdf8" stroke="#0284c7" stroke-width="1.3"/>
+              <polygon points="26,12 8,36 26,36" fill="#bae6fd" stroke="#0284c7" stroke-width="1.3"/>
+              <polygon points="6,42 58,42 48,54 14,54" fill="#dc2626"/>
+              <path d="M2,58 Q20,53 38,58 T72,58" fill="none" stroke="#0284c7" stroke-width="2"/>
+            </g>
+            <g transform="translate(114, 14)">
+              <rect x="0" y="0" width="228" height="50" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+              <text x="114" y="21" text-anchor="middle" font-size="11" font-weight="900" fill="#1e3a8a">Snelheid: 12 km per uur</text>
+              <text x="114" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1d4ed8">Afstand in 2,5 uur = ? km</text>
+            </g>`;
+          break;
+
+        case 16:
+          // V16: Stapel pannenkoeken & pak meel 200 g
+          scene = `
+            <g class="anim-float" transform="translate(24, 12)">
+              <!-- Pak meel -->
+              <rect x="0" y="6" width="44" height="48" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+              <text x="22" y="27" text-anchor="middle" font-size="9" font-weight="900" fill="#92400e">MEEL</text>
+              <text x="22" y="42" text-anchor="middle" font-size="9" font-weight="800" fill="#b45309">200 g</text>
+              <!-- Stapel pannenkoeken -->
+              <ellipse cx="92" cy="48" rx="32" ry="8" fill="#d97706"/>
+              <ellipse cx="92" cy="42" rx="32" ry="8" fill="#f59e0b"/>
+              <ellipse cx="92" cy="36" rx="32" ry="8" fill="#fbbf24"/>
+              <ellipse cx="92" cy="30" rx="32" ry="8" fill="#fde047" stroke="#ca8a04" stroke-width="1.2"/>
+            </g>
+            <g transform="translate(164, 14)">
+              <rect x="0" y="0" width="180" height="50" rx="9" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
+              <text x="90" y="21" text-anchor="middle" font-size="10.5" font-weight="900" fill="#14532d">6 pannenkoeken = 200 g</text>
+              <text x="90" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#15803d">9 pannenkoeken = ? g</text>
+            </g>`;
+          break;
+
+        case 17:
+          // V17: 3D Kisten met appels & prijskaartje € 14
+          scene = `
+            <g class="anim-float" transform="translate(22, 12)">
+              <!-- Kist 1 -->
+              <rect x="0" y="22" width="54" height="32" rx="4" fill="#d97706" stroke="#78350f" stroke-width="1.5"/>
+              <circle cx="15" cy="18" r="8" fill="#ef4444"/>
+              <circle cx="38" cy="18" r="8" fill="#dc2626"/>
+              <!-- Kist 2 -->
+              <rect x="64" y="22" width="54" height="32" rx="4" fill="#d97706" stroke="#78350f" stroke-width="1.5"/>
+              <circle cx="79" cy="18" r="8" fill="#ef4444"/>
+              <circle cx="102" cy="18" r="8" fill="#22c55e"/>
+            </g>
+            <g transform="translate(154, 14)">
+              <rect x="0" y="0" width="190" height="50" rx="9" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
+              <text x="95" y="21" text-anchor="middle" font-size="10.5" font-weight="900" fill="#14532d">2 kisten = € 14,00</text>
+              <text x="95" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#15803d">5 kisten = € ?</text>
+            </g>`;
+          break;
+
+        case 18:
+          // V18: 3D Honingpotten & prijskaartje € 15
+          scene = `
+            <g class="anim-float" transform="translate(22, 10)">
+              ${[0, 38, 76].map((ox) => `
+                <g transform="translate(${ox}, 0)">
+                  <rect x="4" y="8" width="24" height="7" rx="2" fill="#78350f"/>
+                  <rect x="2" y="15" width="28" height="38" rx="6" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>
+                  <rect x="6" y="26" width="20" height="14" rx="2" fill="#fef9c3"/>
+                </g>
+              `).join("")}
+            </g>
+            <g transform="translate(148, 14)">
+              <rect x="0" y="0" width="196" height="50" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="98" y="21" text-anchor="middle" font-size="10.5" font-weight="900" fill="#92400e">3 potten honing = € 15,00</text>
+              <text x="98" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b45309">4 potten honing = € ?</text>
+            </g>`;
+          break;
+
+        case 19:
+          // V19: Prijskaartje 25% van € 160
+          scene = `
+            <g class="anim-float" transform="translate(26, 12)">
+              <polygon points="0,14 18,0 116,0 116,52 18,52 0,38" fill="#fef08a" stroke="#ca8a04" stroke-width="1.8"/>
+              <circle cx="16" cy="26" r="4" fill="#ffffff" stroke="#ca8a04" stroke-width="1.4"/>
+              <text x="66" y="23" text-anchor="middle" font-size="13" font-weight="900" fill="#854d0e">25%</text>
+              <text x="66" y="41" text-anchor="middle" font-size="11" font-weight="800" fill="#a16207">van € 160</text>
+            </g>
+            <g transform="translate(158, 14)">
+              <rect x="0" y="0" width="184" height="50" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="92" y="21" text-anchor="middle" font-size="11" font-weight="900" fill="#92400e">25% = één kwart ( : 4 )</text>
+              <text x="92" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b45309">€ 160 : 4 = € ?</text>
+            </g>`;
+          break;
+
+        case 20:
+          // V20: Prijskaartje 10% van € 820
+          scene = `
+            <g class="anim-float" transform="translate(26, 12)">
+              <polygon points="0,14 18,0 116,0 116,52 18,52 0,38" fill="#fde68a" stroke="#d97706" stroke-width="1.8"/>
+              <circle cx="16" cy="26" r="4" fill="#ffffff" stroke="#d97706" stroke-width="1.4"/>
+              <text x="66" y="23" text-anchor="middle" font-size="13" font-weight="900" fill="#92400e">10%</text>
+              <text x="66" y="41" text-anchor="middle" font-size="11" font-weight="800" fill="#b45309">van € 820</text>
+            </g>
+            <g transform="translate(158, 14)">
+              <rect x="0" y="0" width="184" height="50" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="92" y="21" text-anchor="middle" font-size="11" font-weight="900" fill="#92400e">10% = één tiende ( : 10 )</text>
+              <text x="92" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b45309">€ 820 : 10 = € ?</text>
+            </g>`;
+          break;
+
+        case 21:
+          // V21: 3D Rugzak € 80 met 25% kortingslabel
+          scene = `
+            <g class="anim-float" transform="translate(28, 10)">
+              <path d="M22,14 Q36,2 50,14" fill="none" stroke="#1e3a8a" stroke-width="4"/>
+              <rect x="12" y="14" width="48" height="44" rx="12" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.6"/>
+              <rect x="20" y="34" width="32" height="18" rx="5" fill="#60a5fa" stroke="#1e3a8a" stroke-width="1.3"/>
+              <!-- Kortinglabel -->
+              <rect x="68" y="14" width="66" height="40" rx="8" fill="#fef08a" stroke="#ca8a04" stroke-width="1.6"/>
+              <text x="101" y="31" text-anchor="middle" font-size="11.5" font-weight="900" fill="#dc2626">-25%</text>
+              <text x="101" y="46" text-anchor="middle" font-size="9.5" font-weight="800" fill="#78350f">van € 80</text>
+            </g>
+            <g transform="translate(174, 14)">
+              <rect x="0" y="0" width="170" height="50" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="85" y="21" text-anchor="middle" font-size="10.5" font-weight="900" fill="#92400e">Rugzak € 80,00</text>
+              <text x="85" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b45309">Korting in euro = ?</text>
+            </g>`;
+          break;
+
+        case 22:
+          // V22: 3D Trui € 60 met 10% kortingslabel
+          scene = `
+            <g class="anim-float" transform="translate(24, 10)">
+              <polygon points="24,10 52,10 68,26 58,34 50,26 50,56 26,56 26,26 18,34 8,26" fill="#16a34a" stroke="#14532d" stroke-width="1.6"/>
+              <rect x="74" y="14" width="66" height="40" rx="8" fill="#fef08a" stroke="#ca8a04" stroke-width="1.6"/>
+              <text x="107" y="31" text-anchor="middle" font-size="11.5" font-weight="900" fill="#dc2626">-10%</text>
+              <text x="107" y="46" text-anchor="middle" font-size="9.5" font-weight="800" fill="#78350f">€ 60,00</text>
+            </g>
+            <g transform="translate(174, 14)">
+              <rect x="0" y="0" width="170" height="50" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="85" y="21" text-anchor="middle" font-size="10.5" font-weight="900" fill="#92400e">Nieuwe prijs na 10%</text>
+              <text x="85" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b45309">€ 60 − € 6 = € ?</text>
+            </g>`;
+          break;
+
+        case 23:
+          // V23: 3D Vaas met 20 tulpen waarvan 15 rood
+          scene = `
+            <g class="anim-sway" transform="translate(36, 8)">
+              <!-- Vaas -->
+              <polygon points="24,38 56,38 62,62 18,62" fill="#38bdf8" stroke="#0284c7" stroke-width="1.6"/>
+              <!-- Rode en gele tulpen -->
+              <line x1="30" y1="38" x2="22" y2="18" stroke="#16a34a" stroke-width="2.5"/>
+              <circle cx="22" cy="14" r="6" fill="#ef4444"/>
+              <line x1="40" y1="38" x2="40" y2="14" stroke="#16a34a" stroke-width="2.5"/>
+              <circle cx="40" cy="10" r="6" fill="#ef4444"/>
+              <line x1="50" y1="38" x2="58" y2="18" stroke="#16a34a" stroke-width="2.5"/>
+              <circle cx="58" cy="14" r="6" fill="#facc15"/>
+            </g>
+            <g transform="translate(120, 14)">
+              <rect x="0" y="0" width="222" height="50" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="111" y="21" text-anchor="middle" font-size="11" font-weight="900" fill="#92400e">15 van de 20 tulpen rood</text>
+              <text x="111" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b45309">15 op 20 = ? op 100 (%)</text>
+            </g>`;
+          break;
+
+        case 24:
+          // V24: 3D Taart met 50% verdeling van 340
+          scene = `
+            <g class="anim-pulse" transform="translate(76, 39)">
+              <circle cx="0" cy="0" r="29" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+              <path d="M0,-29 A29,29 0 0,1 0,29 Z" fill="#f59e0b"/>
+              <line x1="0" y1="-29" x2="0" y2="29" stroke="#78350f" stroke-width="2"/>
+              <text x="-13" y="4" text-anchor="middle" font-size="9" font-weight="900" fill="#78350f">50%</text>
+              <text x="13" y="4" text-anchor="middle" font-size="9" font-weight="900" fill="#ffffff">50%</text>
+            </g>
+            <g transform="translate(132, 14)">
+              <rect x="0" y="0" width="208" height="50" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="104" y="21" text-anchor="middle" font-size="11" font-weight="900" fill="#92400e">50% = precies de helft</text>
+              <text x="104" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b45309">340 : 2 = ?</text>
+            </g>`;
+          break;
+
+        case 25:
+          // V25: 3D Raket & afstandsbord 1,8 km = ... m
+          scene = `
+            <g class="anim-slide" transform="translate(22, 14)">
+              <polygon points="56,14 78,24 56,34" fill="#ef4444"/>
+              <rect x="20" y="16" width="36" height="16" rx="6" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+              <polygon points="20,16 10,8 26,16" fill="#2563eb"/>
+              <polygon points="20,32 10,40 26,32" fill="#2563eb"/>
+              <circle cx="42" cy="24" r="4" fill="#38bdf8"/>
+            </g>
+            <g transform="translate(116, 14)">
+              <rect x="0" y="0" width="226" height="50" rx="9" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1.5"/>
+              <text x="113" y="21" text-anchor="middle" font-size="11" font-weight="900" fill="#5b21b6">1,8 km = ... meter</text>
+              <text x="113" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#6d28d9">1 kilometer = 1.000 meter</text>
+            </g>`;
+          break;
+
+        case 26:
+          // V26: 3D Meetlat 4,2 m = ... cm
+          scene = `
+            <g class="anim-float" transform="translate(20, 16)">
+              <polygon points="0,12 166,12 174,6 8,6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.2"/>
+              <rect x="0" y="12" width="166" height="28" rx="4" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+              ${[18, 42, 66, 90, 114, 138].map((lx, idx) =>
+                `<line x1="${lx}" y1="12" x2="${lx}" y2="${idx % 2 === 0 ? 27 : 21}" stroke="#78350f" stroke-width="1.6"/>`
+              ).join("")}
+            </g>
+            <g transform="translate(204, 14)">
+              <rect x="0" y="0" width="140" height="50" rx="9" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1.5"/>
+              <text x="70" y="21" text-anchor="middle" font-size="11" font-weight="900" fill="#5b21b6">4,2 m = ? cm</text>
+              <text x="70" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#6d28d9">1 m = 100 cm</text>
+            </g>`;
+          break;
+
+        case 27:
+          // V27: Analoge/digitale klok 2,5 uur
+          scene = `
+            <g class="anim-pulse" transform="translate(66, 39)">
+              <circle cx="0" cy="0" r="28" fill="#ffffff" stroke="#7c3aed" stroke-width="2.6"/>
+              <line x1="0" y1="0" x2="0" y2="-16" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/>
+              <line x1="0" y1="0" x2="14" y2="8" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="0" cy="0" r="3" fill="#0f172a"/>
+            </g>
+            <g transform="translate(116, 14)">
+              <rect x="0" y="0" width="224" height="50" rx="9" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1.5"/>
+              <text x="112" y="21" text-anchor="middle" font-size="11" font-weight="900" fill="#5b21b6">2,5 uur = ... minuten</text>
+              <text x="112" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#6d28d9">1 uur = 60 min · 0,5 uur = 30 min</text>
+            </g>`;
+          break;
+
+        case 28:
+          // V28: Lesklok 09:15 tot 09:55
+          scene = `
+            <g class="anim-float" transform="translate(22, 14)">
+              <rect x="0" y="6" width="84" height="36" rx="8" fill="#1e1b4b" stroke="#8b5cf6" stroke-width="1.6"/>
+              <text x="42" y="29" text-anchor="middle" font-size="13" font-weight="900" fill="#fde047">09:15</text>
+              <text x="102" y="29" text-anchor="middle" font-size="14" font-weight="900" fill="#6d28d9">→</text>
+              <rect x="120" y="6" width="84" height="36" rx="8" fill="#1e1b4b" stroke="#8b5cf6" stroke-width="1.6"/>
+              <text x="162" y="29" text-anchor="middle" font-size="13" font-weight="900" fill="#86efac">09:55</text>
+            </g>
+            <g transform="translate(220, 14)">
+              <rect x="0" y="0" width="124" height="50" rx="9" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1.5"/>
+              <text x="62" y="21" text-anchor="middle" font-size="10.5" font-weight="900" fill="#5b21b6">Duur van de les</text>
+              <text x="62" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#6d28d9">55 − 15 = ? min</text>
+            </g>`;
+          break;
+
+        case 29:
+          // V29: 3D Boek € 13,50 en biljet € 20
+          scene = `
+            <g class="anim-float" transform="translate(22, 12)">
+              <!-- 3D Boek -->
+              <polygon points="0,12 36,6 44,48 8,54" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.5"/>
+              <text x="22" y="34" text-anchor="middle" font-size="8.5" font-weight="900" fill="#ffffff">€13,50</text>
+              <!-- Biljet € 20 -->
+              <rect x="58" y="12" width="76" height="38" rx="6" fill="#bae6fd" stroke="#0284c7" stroke-width="1.6"/>
+              <text x="96" y="36" text-anchor="middle" font-size="13" font-weight="900" fill="#0369a1">€ 20</text>
+            </g>
+            <g transform="translate(172, 14)">
+              <rect x="0" y="0" width="172" height="50" rx="9" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1.5"/>
+              <text x="86" y="21" text-anchor="middle" font-size="10.5" font-weight="900" fill="#5b21b6">Wisselgeld berekenen</text>
+              <text x="86" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#6d28d9">€ 20,00 − € 13,50 = ?</text>
+            </g>`;
+          break;
+
+        default:
+          // V30: 3D Weegschaal met pak van 1,75 kg
+          scene = `
+            <g class="anim-float" transform="translate(26, 10)">
+              <!-- Pak 1,75 kg -->
+              <rect x="18" y="4" width="52" height="26" rx="5" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>
+              <text x="44" y="21" text-anchor="middle" font-size="9.5" font-weight="900" fill="#78350f">1,75 kg</text>
+              <!-- Weegschaal -->
+              <line x1="10" y1="32" x2="78" y2="32" stroke="#475569" stroke-width="3"/>
+              <rect x="24" y="34" width="40" height="24" rx="6" fill="#e2e8f0" stroke="#475569" stroke-width="1.6"/>
+              <circle cx="44" cy="46" r="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+            </g>
+            <g transform="translate(124, 14)">
+              <rect x="0" y="0" width="218" height="50" rx="9" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1.5"/>
+              <text x="109" y="21" text-anchor="middle" font-size="11" font-weight="900" fill="#5b21b6">1,75 kg = ... gram</text>
+              <text x="109" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#6d28d9">1 kilogram = 1.000 gram</text>
+            </g>`;
+          break;
+      }
+
+      return `
+        <svg viewBox="0 0 360 76" width="100%" height="72" role="img" aria-label="3D Illustratie bij vraag ${qNr}">
+          ${scene}
+        </svg>
+      `;
+    }
+
+    /* =========================================================================
+       30 UNIEKE 1F-OPDRACHTEN OVER ALLE 5 DOMEINEN
+       ========================================================================= */
+    const QUESTIONS = [
+      // Domein 1 (V1–V6): Getallen & hoofdrekenen
+      {
+        nr: 1, domainKey: "getallen", domainLabel: "Getallen & hoofdrekenen", domClass: "dom-1",
+        type: "number", unit: "bladeren",
+        promptHTML: "Vraag 1: Aan een tak zitten <strong>460</strong> bladeren en aan een tweede tak zitten <strong>285</strong> bladeren. Hoeveel bladeren zijn dat samen?",
+        expected: 745, errorTag: "optellen_honderdtallen"
+      },
+      {
+        nr: 2, domainKey: "getallen", domainLabel: "Getallen & hoofdrekenen", domClass: "dom-1",
+        type: "number", unit: "vissen",
+        promptHTML: "Vraag 2: In een groot aquarium zwemmen <strong>920</strong> vissen. Er worden <strong>375</strong> vissen verplaatst. Hoeveel vissen blijven er over?",
+        expected: 545, errorTag: "aftrekken_honderdtallen"
+      },
+      {
+        nr: 3, domainKey: "getallen", domainLabel: "Getallen & hoofdrekenen", domClass: "dom-1",
+        type: "number", unit: "dozen",
+        promptHTML: "Vraag 3: Een trein heeft <strong>18</strong> wagons met elk <strong>24</strong> dozen. Hoeveel dozen vervoert de trein in totaal?",
+        expected: 432, errorTag: "vermenigvuldigen_18_24"
+      },
+      {
+        nr: 4, domainKey: "getallen", domainLabel: "Getallen & hoofdrekenen", domClass: "dom-1",
+        type: "number", unit: "potjes",
+        promptHTML: "Vraag 4: Een imker verdeelt <strong>960</strong> potjes honing eerlijk over <strong>16</strong> bijenkorven. Hoeveel potjes hoort dat bij elke korf?",
+        expected: 60, errorTag: "delen_960_16"
+      },
+      {
+        nr: 5, domainKey: "getallen", domainLabel: "Getallen & hoofdrekenen", domClass: "dom-1",
+        type: "number", unit: "",
+        promptHTML: "Vraag 5: Welk getal ligt op de getallenlijn precies midden tussen <strong>350</strong> en <strong>850</strong>?",
+        expected: 600, errorTag: "midden_getallenlijn_350_850"
+      },
+      {
+        nr: 6, domainKey: "getallen", domainLabel: "Getallen & hoofdrekenen", domClass: "dom-1",
+        type: "number", unit: "",
+        promptHTML: "Vraag 6: Een kweker heeft <strong>4.680</strong> zonnebloemen. Rond het getal <strong>4.680</strong> af op honderdtallen.",
+        expected: 4700, errorTag: "afronden_honderdtallen_4680"
+      },
+
+      // Domein 2 (V7–V12): Breuken met echte horizontale breukstrepen & gestapelde invoer
+      {
+        nr: 7, domainKey: "breuken", domainLabel: "Breuken (1F)", domClass: "dom-2",
+        type: "fraction",
+        promptHTML: `Vraag 7: Van een chocoladereep van 7 stukken eet je eerst ${fHTML(2, 7)} en later ${fHTML(3, 7)}. Hoeveel heb je samen gegeten?`,
+        expected: { whole: 0, num: 5, den: 7 }, errorTag: "gelijknamig_zevenden"
+      },
+      {
+        nr: 8, domainKey: "breuken", domainLabel: "Breuken (1F)", domClass: "dom-2",
+        type: "fraction",
+        promptHTML: `Vraag 8: Van een taart van 8 punten eet je ${fHTML(1, 4)} deel en nog ${fHTML(3, 8)} deel. Welk deel van de taart is op?`,
+        expected: { whole: 0, num: 5, den: 8 }, errorTag: "ongelijknamig_kwart_achtste"
+      },
+      {
+        nr: 9, domainKey: "breuken", domainLabel: "Breuken (1F)", domClass: "dom-2",
+        type: "fraction",
+        promptHTML: `Vraag 9: Je hebt twee pizza's in kwarten: ${fHTML(3, 4)} + ${fHTML(3, 4)}. Schrijf het antwoord als gemengde breuk:`,
+        expected: { whole: 1, num: 1, den: 2 }, errorTag: "helen_eruit_en_vereenvoudigen"
+      },
+      {
+        nr: 10, domainKey: "breuken", domainLabel: "Breuken (1F)", domClass: "dom-2",
+        type: "fraction",
+        promptHTML: `Vraag 10: Van een reep met 6 blokjes ligt er nog ${fHTML(5, 6)}. Je geeft ${fHTML(1, 3)} deel weg. Hoeveel blijft er over?`,
+        expected: { whole: 0, num: 1, den: 2 }, errorTag: "aftrekken_zesden_derden"
+      },
+      {
+        nr: 11, domainKey: "breuken", domainLabel: "Breuken (1F)", domClass: "dom-2",
+        type: "fraction",
+        promptHTML: `Vraag 11: Maak gelijknamig in vijftienden en tel op: ${fHTML(2, 3)} + ${fHTML(1, 5)} =`,
+        expected: { whole: 0, num: 13, den: 15 }, errorTag: "ongelijknamig_derde_vijfde"
+      },
+      {
+        nr: 12, domainKey: "breuken", domainLabel: "Breuken (1F)", domClass: "dom-2",
+        type: "number", unit: "",
+        promptHTML: `Vraag 12: Hoeveel is ${fHTML(3, 5)} deel van <strong>35</strong>?`,
+        expected: 21, errorTag: "breuk_van_getal_35"
+      },
+
+      // Domein 3 (V13–V18): Verhoudingen met invulbare verhoudingstabellen
+      {
+        nr: 13, domainKey: "verhoudingen", domainLabel: "Verhoudingen (1F)", domClass: "dom-3",
+        type: "ratio", unit: "euro",
+        promptHTML: "Vraag 13: <strong>3 bosjes tulpen</strong> kosten <strong>€ 6,00</strong>. Vul de verhoudingstabel in voor <strong>7 bosjes</strong>.",
+        tableTopLabel: "Bosjes tulpen",
+        tableBotLabel: "Prijs (€)",
+        cols: [
+          { top: "3", bot: "6" },
+          { top: "1", bot: "2" },
+          { top: "7", bot: "?" }
+        ],
+        targetCol: 2, targetRow: "bot",
+        expected: 14, errorTag: "verhoudingstabel_tulpen"
+      },
+      {
+        nr: 14, domainKey: "verhoudingen", domainLabel: "Verhoudingen (1F)", domClass: "dom-3",
+        type: "number", unit: "ml",
+        promptHTML: "Vraag 14: Je mengt siroop en water in de verhouding <strong>1 : 4</strong>. Bij <strong>200 ml</strong> siroop, hoeveel ml water hoort daarbij?",
+        expected: 800, errorTag: "mengverhouding_siroop_water"
+      },
+      {
+        nr: 15, domainKey: "verhoudingen", domainLabel: "Verhoudingen (1F)", domClass: "dom-3",
+        type: "number", unit: "km",
+        promptHTML: "Vraag 15: Een zeilboot vaart gemiddeld <strong>12 km per uur</strong>. Hoeveel kilometer legt de boot af in <strong>2,5 uur</strong>?",
+        expected: 30, errorTag: "snelheid_12kmu_2_5uur"
+      },
+      {
+        nr: 16, domainKey: "verhoudingen", domainLabel: "Verhoudingen (1F)", domClass: "dom-3",
+        type: "ratio", unit: "gram",
+        promptHTML: "Vraag 16: Voor <strong>6 pannenkoeken</strong> heb je <strong>200 gram</strong> meel nodig. Vul de tabel in voor <strong>9 pannenkoeken</strong>.",
+        tableTopLabel: "Pannenkoeken",
+        tableBotLabel: "Meel (g)",
+        cols: [
+          { top: "6", bot: "200" },
+          { top: "3", bot: "100" },
+          { top: "9", bot: "?" }
+        ],
+        targetCol: 2, targetRow: "bot",
+        expected: 300, errorTag: "verhoudingstabel_meel"
+      },
+      {
+        nr: 17, domainKey: "verhoudingen", domainLabel: "Verhoudingen (1F)", domClass: "dom-3",
+        type: "ratio", unit: "euro",
+        promptHTML: "Vraag 17: <strong>2 kisten appels</strong> kosten <strong>€ 14,00</strong>. Vul de verhoudingstabel in voor <strong>5 kisten</strong>.",
+        tableTopLabel: "Kisten appels",
+        tableBotLabel: "Prijs (€)",
+        cols: [
+          { top: "2", bot: "14" },
+          { top: "1", bot: "7" },
+          { top: "5", bot: "?" }
+        ],
+        targetCol: 2, targetRow: "bot",
+        expected: 35, errorTag: "verhoudingstabel_appels"
+      },
+      {
+        nr: 18, domainKey: "verhoudingen", domainLabel: "Verhoudingen (1F)", domClass: "dom-3",
+        type: "number", unit: "euro",
+        promptHTML: "Vraag 18: <strong>3 potten honing</strong> kosten samen <strong>€ 15,00</strong>. Wat kosten <strong>4 potten honing</strong>?",
+        expected: 20, errorTag: "eenheidsprijs_honing"
+      },
+
+      // Domein 4 (V19–V24): Procenten
+      {
+        nr: 19, domainKey: "procenten", domainLabel: "Procenten (1F)", domClass: "dom-4",
+        type: "number", unit: "euro",
+        promptHTML: "Vraag 19: Bereken <strong>25%</strong> van <strong>€ 160,00</strong>.",
+        expected: 40, errorTag: "procent_25_van_160"
+      },
+      {
+        nr: 20, domainKey: "procenten", domainLabel: "Procenten (1F)", domClass: "dom-4",
+        type: "number", unit: "euro",
+        promptHTML: "Vraag 20: Bereken <strong>10%</strong> van <strong>€ 820,00</strong>.",
+        expected: 82, errorTag: "procent_10_van_820"
+      },
+      {
+        nr: 21, domainKey: "procenten", domainLabel: "Procenten (1F)", domClass: "dom-4",
+        type: "number", unit: "euro",
+        promptHTML: "Vraag 21: Een rugzak kost <strong>€ 80,00</strong> en krijgt <strong>25% korting</strong>. Hoeveel euro korting krijg je?",
+        expected: 20, errorTag: "korting_rugzak_25pct"
+      },
+      {
+        nr: 22, domainKey: "procenten", domainLabel: "Procenten (1F)", domClass: "dom-4",
+        type: "number", unit: "euro",
+        promptHTML: "Vraag 22: Een trui kost <strong>€ 60,00</strong> en krijgt <strong>10% korting</strong>. Wat is de nieuwe prijs van de trui?",
+        expected: 54, errorTag: "nieuwe_prijs_trui_10pct"
+      },
+      {
+        nr: 23, domainKey: "procenten", domainLabel: "Procenten (1F)", domClass: "dom-4",
+        type: "number", unit: "%",
+        promptHTML: "Vraag 23: In een vaas staan <strong>20 tulpen</strong>, waarvan <strong>15 rode tulpen</strong>. Hoeveel <strong>procent</strong> van de tulpen is rood?",
+        expected: 75, errorTag: "procent_15_van_20_tulpen"
+      },
+      {
+        nr: 24, domainKey: "procenten", domainLabel: "Procenten (1F)", domClass: "dom-4",
+        type: "number", unit: "",
+        promptHTML: "Vraag 24: Bereken <strong>50%</strong> van <strong>340</strong>.",
+        expected: 170, errorTag: "procent_50_van_340"
+      },
+
+      // Domein 5 (V25–V30): Meten, tijd, geld & afstand
+      {
+        nr: 25, domainKey: "meten", domainLabel: "Meten · Tijd · Geld · Afstand", domClass: "dom-5",
+        type: "number", unit: "meter",
+        promptHTML: "Vraag 25: Reken om: <strong>1,8 kilometer (km) = ... meter (m)</strong>.",
+        expected: 1800, errorTag: "km_naar_meter_1_8"
+      },
+      {
+        nr: 26, domainKey: "meten", domainLabel: "Meten · Tijd · Geld · Afstand", domClass: "dom-5",
+        type: "number", unit: "cm",
+        promptHTML: "Vraag 26: Reken om: <strong>4,2 meter (m) = ... centimeter (cm)</strong>.",
+        expected: 420, errorTag: "meter_naar_cm_4_2"
+      },
+      {
+        nr: 27, domainKey: "meten", domainLabel: "Meten · Tijd · Geld · Afstand", domClass: "dom-5",
+        type: "number", unit: "minuten",
+        promptHTML: "Vraag 27: Reken om: <strong>2,5 uur = ... minuten</strong>.",
+        expected: 150, errorTag: "uren_naar_minuten_2_5"
+      },
+      {
+        nr: 28, domainKey: "meten", domainLabel: "Meten · Tijd · Geld · Afstand", domClass: "dom-5",
+        type: "number", unit: "minuten",
+        promptHTML: "Vraag 28: Een les begint om <strong>09:15</strong> en eindigt om <strong>09:55</strong>. Hoeveel <strong>minuten</strong> duurt de les?",
+        expected: 40, errorTag: "lesduur_0915_0955"
+      },
+      {
+        nr: 29, domainKey: "meten", domainLabel: "Meten · Tijd · Geld · Afstand", domClass: "dom-5",
+        type: "number", unit: "euro",
+        promptHTML: "Vraag 29: Je koopt een boek van <strong>€ 13,50</strong> en betaalt met een biljet van <strong>€ 20,00</strong>. Hoeveel wisselgeld krijg je terug?",
+        expected: 6.5, errorTag: "wisselgeld_boek_13_50"
+      },
+      {
+        nr: 30, domainKey: "meten", domainLabel: "Meten · Tijd · Geld · Afstand", domClass: "dom-5",
+        type: "number", unit: "gram",
+        promptHTML: "Vraag 30: Op de weegschaal ligt een pak van <strong>1,75 kilogram (kg)</strong>. Hoeveel <strong>gram (g)</strong> is dat?",
+        expected: 1750, errorTag: "kg_naar_gram_1_75"
+      }
+    ];
+
+    /* =========================================================================
+       34 PAGINA'S OPBOUWEN (1 OMSLAG + 2 INSTRUCTIE + 30 VRAGEN + 1 INLEVER)
+       ========================================================================= */
+    const FINAL_PAGE = 34;
+    const PAGES = [
+      { num: 1, kind: "cover" },
+      { num: 2, kind: "instruct_left" },
+      { num: 3, kind: "instruct_right" }
+    ];
+
+    QUESTIONS.forEach((q) => {
+      PAGES.push({
+        num: 3 + q.nr,
+        kind: "question",
+        question: q
+      });
+    });
+
+    PAGES.push({
+      num: FINAL_PAGE,
+      kind: "submit"
+    });
+
+    /* =========================================================================
+       SESSIESTATUS, REACTIETIJD (rtMs) & 3D-BLADERLOGICA (75ms DEBOUNCE, 0.32s ROL)
+       ========================================================================= */
+    const STORAGE_KEY = "rekenslim_1f_test_3d_resultaat_v1";
+    const attemptId = `1f_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
+    let currentPage = 1;
+    let isSubmitted = false;
+    let lastTurnTimestamp = 0;
+    let flipToken = 0;
+    let flipTimerId = null;
+
+    const responses = {};
+    const scratchNotes = {};
+    const pageEnterTimes = {};
+    const accumulatedRtMs = {};
+    let activeFocusTarget = { nr: null, field: "val" };
+
+    QUESTIONS.forEach((q) => {
+      responses[q.nr] = {
+        saved: false,
+        val: "",
+        w: "",
+        n: "",
+        d: ""
+      };
+      scratchNotes[q.nr] = "";
+      accumulatedRtMs[q.nr] = 0;
+    });
+
+    function recordVisibleQuestionTimers(entering) {
+      const now = performance.now();
+      const pair = getSpreadPair(currentPage);
+      [pair.left, pair.right].forEach((p) => {
+        if (!p || p.kind !== "question") return;
+        const qNr = p.question.nr;
+        if (entering) {
+          pageEnterTimes[qNr] = now;
+        } else if (pageEnterTimes[qNr]) {
+          accumulatedRtMs[qNr] += Math.max(0, Math.round(now - pageEnterTimes[qNr]));
+          delete pageEnterTimes[qNr];
+        }
+      });
+    }
+
+    function getQuestionRtMs(qNr) {
+      let total = accumulatedRtMs[qNr] || 0;
+      if (pageEnterTimes[qNr]) {
+        total += Math.max(0, Math.round(performance.now() - pageEnterTimes[qNr]));
+      }
+      return total;
+    }
+
+    function getSpreadPair(pageNum) {
+      if (pageNum <= 1) {
+        return { left: null, right: PAGES[0] };
+      }
+      const leftNum = pageNum % 2 === 0 ? pageNum : pageNum - 1;
+      const rightNum = leftNum + 1;
+      return {
+        left: PAGES.find((p) => p.num === leftNum) || null,
+        right: PAGES.find((p) => p.num === rightNum) || null
+      };
+    }
+
+    function computeTargetPage(delta) {
+      if (delta > 0) {
+        if (currentPage === 1) return 2;
+        const leftNum = currentPage % 2 === 0 ? currentPage : currentPage - 1;
+        return Math.min(FINAL_PAGE, leftNum + 2);
+      } else {
+        if (currentPage <= 3) return 1;
+        const leftNum = currentPage % 2 === 0 ? currentPage : currentPage - 1;
+        return Math.max(1, leftNum - 2);
+      }
+    }
+
+    function cancelLeafRoll() {
+      flipToken += 1;
+      if (flipTimerId) {
+        clearTimeout(flipTimerId);
+        flipTimerId = null;
+      }
+      const leaf = document.getElementById("turning-leaf");
+      const frontFace = document.getElementById("leaf-front");
+      const backFace = document.getElementById("leaf-back");
+      const shadow = document.getElementById("spread-cast-shadow");
+
+      if (leaf) {
+        leaf.className = "turning-leaf";
+        leaf.style.display = "none";
+      }
+      if (frontFace) frontFace.innerHTML = "";
+      if (backFace) backFace.innerHTML = "";
+      if (shadow) shadow.className = "spread-cast-shadow";
+    }
+
+    function turnPage(delta) {
+      const now = Date.now();
+      if (now - lastTurnTimestamp < 75) return;
+      lastTurnTimestamp = now;
+
+      const target = computeTargetPage(delta);
+      if (target === currentPage) return;
+
+      recordVisibleQuestionTimers(false);
+
+      const prevPair = getSpreadPair(currentPage);
+      const nextPair = getSpreadPair(target);
+
+      currentPage = target;
+      renderSpreadDOM();
+      recordVisibleQuestionTimers(true);
+
+      const leaf = document.getElementById("turning-leaf");
+      const frontFace = document.getElementById("leaf-front");
+      const backFace = document.getElementById("leaf-back");
+      const shadow = document.getElementById("spread-cast-shadow");
+
+      if (!leaf || !frontFace || !backFace || window.innerWidth <= 820) return;
+
+      cancelLeafRoll();
+      const token = flipToken;
+
+      if (delta > 0) {
+        frontFace.innerHTML = renderPageContent(prevPair.right, "right", true) + `<div class="page-roll-cylinder"></div>`;
+        backFace.innerHTML = renderPageContent(nextPair.left, "left", true) + `<div class="page-roll-cylinder"></div>`;
+      } else {
+        frontFace.innerHTML = renderPageContent(prevPair.left, "left", true) + `<div class="page-roll-cylinder"></div>`;
+        backFace.innerHTML = renderPageContent(nextPair.right, "right", true) + `<div class="page-roll-cylinder"></div>`;
+      }
+
+      leaf.style.display = "block";
+      leaf.className = `turning-leaf ${delta > 0 ? "forward" : "backward"}`;
+      if (shadow) {
+        shadow.className = `spread-cast-shadow ${delta > 0 ? "forward-shadow" : "backward-shadow"}`;
+      }
+
+      void leaf.offsetWidth;
+      requestAnimationFrame(() => {
+        if (token !== flipToken) return;
+        leaf.classList.add("active");
+      });
+
+      const onEnd = () => {
+        if (token !== flipToken) return;
+        leaf.removeEventListener("transitionend", onEnd);
+        cancelLeafRoll();
+      };
+      leaf.addEventListener("transitionend", onEnd, { once: true });
+
+      flipTimerId = setTimeout(() => {
+        if (token !== flipToken) return;
+        leaf.removeEventListener("transitionend", onEnd);
+        cancelLeafRoll();
+      }, 340);
+    }
+
+    function jumpToPage(num) {
+      const target = Math.max(1, Math.min(FINAL_PAGE, Number(num) || 1));
+      if (target === currentPage) return;
+      recordVisibleQuestionTimers(false);
+      cancelLeafRoll();
+      currentPage = target;
+      renderSpreadDOM();
+      recordVisibleQuestionTimers(true);
+    }
+
+    /* =========================================================================
+       INVOERVERWERKING & CIJFERTOETSENBORD
+       ========================================================================= */
+    function updateField(qNr, field, value) {
+      if (!responses[qNr]) return;
+      responses[qNr][field] = value;
+    }
+
+    function pressKey(qNr, defaultField, key) {
+      if (!responses[qNr]) return;
+      const field = (activeFocusTarget.nr === qNr && activeFocusTarget.field)
+        ? activeFocusTarget.field
+        : defaultField;
+
+      let cur = String(responses[qNr][field] ?? "");
+      if (key === "CLR") {
+        cur = "";
+      } else if (key === "BACK") {
+        cur = cur.slice(0, -1);
+      } else {
+        cur += key;
+      }
+      responses[qNr][field] = cur;
+
+      const el = document.getElementById(`inp-${qNr}-${field}`);
+      if (el) {
+        el.value = cur;
+        el.focus();
+      }
+    }
+
+    function saveAnswer(qNr) {
+      if (!responses[qNr]) return;
+      responses[qNr].saved = true;
+      renderSpreadDOM();
+    }
+
+    function toggleScratch(qNr) {
+      const box = document.getElementById(`scratch-${qNr}`);
+      if (box) box.classList.toggle("open");
+    }
+
+    /* =========================================================================
+       PAGINA-INHOUD RENDEREN (34 PAGINA'S)
+       ========================================================================= */
+    function renderPageContent(pageObj, side, isCloneForLeaf = false) {
+      if (!pageObj) {
+        return `<div></div><div class="page-footer-nav"><span></span><span class="page-num-pill"></span><span></span></div>`;
+      }
+
+      if (pageObj.kind === "cover") {
+        return `
+          <div class="cover-card">
+            <div class="cover-top-row">
+              <span class="cover-pill">rekenslim.nl</span>
+              <span class="cover-pill">Niveau 1F</span>
+            </div>
+
+            <div>
+              <h1 class="cover-title">Rekenen test · Niveau 1F</h1>
+              <p class="cover-sub">3D Boek · 5 domeinen · 30 opdrachten</p>
+              <div class="cover-svg-box">${renderCoverSVG()}</div>
+              <button type="button" class="btn-open-book" ${isCloneForLeaf ? "" : `onclick="turnPage(1)"`}>
+                Open het testboek ▶
+              </button>
+            </div>
+
+            <div class="cover-author">Auteur: Mehdi el Mourabit</div>
+          </div>
+        `;
+      }
+
+      if (pageObj.kind === "instruct_left") {
+        return `
+          <div>
+            <div class="page-header-row">
+              <span class="domain-badge dom-1">Uitleg · Deel 1</span>
+              <span class="q-counter">Startinformatie</span>
+            </div>
+            <h2 style="margin:0 0 5px;font-size:1.02rem;color:var(--blue-dark);">Wat kun je verwachten in Niveau 1F?</h2>
+            <div class="math-3d-stage">${renderInstructionSVG(2)}</div>
+            <div class="info-card">
+              <strong>30 1F-opdrachten verdeeld over 5 onderdelen:</strong><br/>
+              • V1–V6: Getallen &amp; hoofdrekenen<br/>
+              • V7–V12: Breuken (met breukstreep &amp; delen van een getal)<br/>
+              • V13–V18: Verhoudingen &amp; verhoudingstabellen<br/>
+              • V19–V24: Procenten &amp; korting<br/>
+              • V25–V30: Meten, tijd, geld &amp; afstand
+            </div>
+            <div class="info-card">
+              <strong>Geen cijferdruk onderweg:</strong> Je krijgt tijdens het maken geen score of uitslag te zien. Werk rustig en op je eigen tempo.
+            </div>
+          </div>
+          ${renderFooterNav(2, isCloneForLeaf)}
+        `;
+      }
+
+      if (pageObj.kind === "instruct_right") {
+        return `
+          <div>
+            <div class="page-header-row">
+              <span class="domain-badge dom-3">Uitleg · Deel 2</span>
+              <span class="q-counter">Invulhulp</span>
+            </div>
+            <h2 style="margin:0 0 5px;font-size:1.02rem;color:var(--blue-dark);">Hoe vul je je antwoorden in?</h2>
+            <div class="math-3d-stage">${renderInstructionSVG(3)}</div>
+            <div class="info-card">
+              <strong>1. Antwoorden &amp; breuken:</strong> Vul een getal, een verhoudingstabel of een breuk in (via Heel / Teller / Noemer of het cijfertoetsenbord) en klik op <strong>Antwoord invullen</strong>.
+            </div>
+            <div class="info-card">
+              <strong>2. Kladblaadje &amp; inleveren:</strong> Gebruik <strong>📝 Kladblaadje</strong> voor je tussenstappen en klik aan het eind op <strong>✅ Test inleveren</strong>.
+            </div>
+            <button type="button" class="btn-start-q1" ${isCloneForLeaf ? "" : `onclick="jumpToPage(4)"`}>
+              Start direct bij Vraag 1 →
+            </button>
+          </div>
+          ${renderFooterNav(3, isCloneForLeaf)}
+        `;
+      }
+
+      if (pageObj.kind === "question") {
+        const q = pageObj.question;
+        const st = responses[q.nr];
+        const note = scratchNotes[q.nr] || "";
+        const idSuffix = isCloneForLeaf ? `-clone-${q.nr}` : "";
+        const defaultField = q.type === "fraction" ? "n" : "val";
+
+        let answerWidget = "";
+        if (q.type === "fraction") {
+          answerWidget = `
+            <div class="frac-input-box">
+              <div class="frac-field-col">
+                <span>Heel</span>
+                <input id="inp-${q.nr}-w${idSuffix}" type="text" inputmode="numeric" class="frac-mini-input"
+                  value="${escapeAttr(st.w)}"
+                  onfocus="activeFocusTarget={nr:${q.nr},field:'w'}"
+                  oninput="updateField(${q.nr}, 'w', this.value)" />
+              </div>
+              <div class="frac-stack">
+                <div class="frac-field-col">
+                  <span>Teller</span>
+                  <input id="inp-${q.nr}-n${idSuffix}" type="text" inputmode="numeric" class="frac-mini-input"
+                    value="${escapeAttr(st.n)}"
+                    onfocus="activeFocusTarget={nr:${q.nr},field:'n'}"
+                    oninput="updateField(${q.nr}, 'n', this.value)" />
+                </div>
+                <div class="frac-h-bar"></div>
+                <div class="frac-field-col">
+                  <span>Noemer</span>
+                  <input id="inp-${q.nr}-d${idSuffix}" type="text" inputmode="numeric" class="frac-mini-input"
+                    value="${escapeAttr(st.d)}"
+                    onfocus="activeFocusTarget={nr:${q.nr},field:'d'}"
+                    oninput="updateField(${q.nr}, 'd', this.value)" />
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (q.type === "ratio") {
+          const topCells = q.cols.map((col, idx) => {
+            if (q.targetCol === idx && q.targetRow === "top") {
+              return `<td><input id="inp-${q.nr}-val${idSuffix}" type="text" inputmode="decimal" class="ratio-cell-input"
+                value="${escapeAttr(st.val)}"
+                onfocus="activeFocusTarget={nr:${q.nr},field:'val'}"
+                oninput="updateField(${q.nr}, 'val', this.value)" /></td>`;
+            }
+            return `<td>${col.top}</td>`;
+          }).join("");
+
+          const botCells = q.cols.map((col, idx) => {
+            if (q.targetCol === idx && q.targetRow === "bot") {
+              return `<td><input id="inp-${q.nr}-val${idSuffix}" type="text" inputmode="decimal" class="ratio-cell-input"
+                value="${escapeAttr(st.val)}"
+                onfocus="activeFocusTarget={nr:${q.nr},field:'val'}"
+                oninput="updateField(${q.nr}, 'val', this.value)" /></td>`;
+            }
+            return `<td>${col.bot}</td>`;
+          }).join("");
+
+          answerWidget = `
+            <div class="ratio-table-wrap">
+              <table class="ratio-table" aria-label="Verhoudingstabel bij vraag ${q.nr}">
+                <tbody>
+                  <tr><th>${q.tableTopLabel}</th>${topCells}</tr>
+                  <tr><th>${q.tableBotLabel}</th>${botCells}</tr>
+                </tbody>
+              </table>
+            </div>
+          `;
+        } else {
+          answerWidget = `
+            <div class="input-row">
+              <input id="inp-${q.nr}-val${idSuffix}" type="text" inputmode="decimal" class="std-input"
+                value="${escapeAttr(st.val)}"
+                onfocus="activeFocusTarget={nr:${q.nr},field:'val'}"
+                oninput="updateField(${q.nr}, 'val', this.value)" />
+              ${q.unit ? `<span class="unit-label">${q.unit}</span>` : ""}
+            </div>
+          `;
+        }
+
+        const keys = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "/", "-"];
+        const keypadHTML = `
+          <div class="keypad-row" aria-label="Cijfertoetsenbord">
+            ${keys.map((k) => `<button type="button" class="key-btn" ${isCloneForLeaf ? "" : `onclick="pressKey(${q.nr}, '${defaultField}', '${k}')"`}>${k}</button>`).join("")}
+            <button type="button" class="key-btn" ${isCloneForLeaf ? "" : `onclick="pressKey(${q.nr}, '${defaultField}', 'BACK')"`}>⌫</button>
+            <button type="button" class="key-btn" ${isCloneForLeaf ? "" : `onclick="pressKey(${q.nr}, '${defaultField}', 'CLR')"`}>Wis</button>
+          </div>
+        `;
+
+        const quickSubmitOnQ30 = (q.nr === 30)
+          ? (isSubmitted
+              ? `<div class="submitted-calm-box" style="margin-top:4px;padding:6px 10px;">
+                   <div style="font-weight:800;font-size:0.79rem;">✅ Je test is ingeleverd en opgeslagen.</div>
+                 </div>`
+              : `<button type="button" class="btn-submit-test" style="margin-top:4px;padding:7px 12px;font-size:0.83rem;" ${isCloneForLeaf ? "" : `onclick="submitFinalTest()"`}>
+                   ✅ Test inleveren
+                 </button>`)
+          : "";
+
+        return `
+          <div>
+            <div class="page-header-row">
+              <span class="domain-badge ${q.domClass}">${q.domainLabel}</span>
+              <span class="q-counter">Vraag ${q.nr} / 30</span>
+            </div>
+            <div class="math-3d-stage">${renderQuestionObjectSVG(q.nr)}</div>
+            <div class="question-text">${q.promptHTML}</div>
+            ${answerWidget}
+            ${keypadHTML}
+            <div class="action-row">
+              <button type="button" class="btn-save-ans" ${isCloneForLeaf ? "" : `onclick="saveAnswer(${q.nr})"`}>Antwoord invullen</button>
+              <button type="button" class="btn-scratch" ${isCloneForLeaf ? "" : `onclick="toggleScratch(${q.nr})"`}>📝 Kladblaadje</button>
+              ${st.saved ? `<span class="saved-badge">✓ Antwoord bewaard</span>` : ""}
+            </div>
+            <div class="scratch-box" id="scratch-${q.nr}${idSuffix}">
+              <textarea placeholder="Schrijf hier je tussenstap..." ${isCloneForLeaf ? "" : `oninput="scratchNotes[${q.nr}]=this.value"`}>${escapeHTML(note)}</textarea>
+            </div>
+            ${quickSubmitOnQ30}
+          </div>
+          ${renderFooterNav(pageObj.num, isCloneForLeaf)}
+        `;
+      }
+
+      if (pageObj.kind === "submit") {
+        const filledCount = QUESTIONS.filter((q) => hasAnyInput(q)).length;
+        return `
+          <div>
+            <div class="page-header-row">
+              <span class="domain-badge dom-1">Afronden · Niveau 1F</span>
+              <span class="q-counter">Pagina 34 / 34</span>
+            </div>
+            <h2 style="margin:2px 0 6px;font-size:1.12rem;color:var(--blue-dark);">Klaar met de 1F-test?</h2>
+            <p style="margin:0 0 8px;font-size:0.83rem;color:var(--muted);line-height:1.45;">
+              Controleer eventueel nog een bladzijde terug. Je hebt <strong>${filledCount} van de 30</strong> opdrachten ingevuld.
+            </p>
+            <div class="info-card">
+              Klik hieronder op <strong>✅ Test inleveren</strong> om je antwoorden definitief in te leveren.
+            </div>
+            ${
+              isSubmitted
+                ? `<div class="submitted-calm-box">
+                     <div style="font-size:1.3rem;margin-bottom:4px;">✅</div>
+                     <div style="font-weight:800;font-size:0.94rem;">Goed gedaan! Je test is ingeleverd en je antwoorden zijn veilig opgeslagen.</div>
+                   </div>`
+                : `<button type="button" class="btn-submit-test" ${isCloneForLeaf ? "" : `onclick="submitFinalTest()"`}>
+                     ✅ Test inleveren
+                   </button>`
+            }
+          </div>
+          ${renderFooterNav(FINAL_PAGE, isCloneForLeaf)}
+        `;
+      }
+
+      return "";
+    }
+
+    function renderFooterNav(pageNum, isCloneForLeaf) {
+      const prevDisabled = pageNum <= 1 ? "disabled" : "";
+      const nextDisabled = pageNum >= FINAL_PAGE ? "disabled" : "";
+      return `
+        <div class="page-footer-nav">
+          <button type="button" class="btn-nav-page" ${prevDisabled} ${isCloneForLeaf ? "" : `onclick="turnPage(-1)"`}>◀ Vorige</button>
+          <span class="page-num-pill">Pag. ${pageNum} / ${FINAL_PAGE}</span>
+          <button type="button" class="btn-nav-page" ${nextDisabled} ${isCloneForLeaf ? "" : `onclick="turnPage(1)"`}>Volgende ▶</button>
+        </div>
+      `;
+    }
+
+    function escapeAttr(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function escapeHTML(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function renderSpreadDOM() {
+      const bookEl = document.getElementById("open-book-3d");
+      const leftSlot = document.getElementById("left-page-slot");
+      const rightSlot = document.getElementById("right-page-slot");
+      if (!bookEl || !leftSlot || !rightSlot) return;
+
+      const pair = getSpreadPair(currentPage);
+      const isCoverClosed = currentPage === 1;
+
+      if (isCoverClosed) {
+        bookEl.classList.add("cover-closed");
+        leftSlot.classList.add("empty-cover-slot");
+        leftSlot.innerHTML = "";
+        rightSlot.innerHTML = renderPageContent(pair.right, "right", false);
+      } else {
+        bookEl.classList.remove("cover-closed");
+        leftSlot.classList.remove("empty-cover-slot");
+        leftSlot.innerHTML = renderPageContent(pair.left, "left", false);
+        rightSlot.innerHTML = renderPageContent(pair.right, "right", false);
+      }
+    }
+
+    /* =========================================================================
+       EENMALIGE RESULTAATVERZENDING BIJ KLIK OP "✅ TEST INLEVEREN"
+       ========================================================================= */
+    function hasAnyInput(q) {
+      const st = responses[q.nr];
+      if (!st) return false;
+      if (q.type === "fraction") {
+        return String(st.w).trim() !== "" || String(st.n).trim() !== "" || String(st.d).trim() !== "";
+      }
+      return String(st.val).trim() !== "";
+    }
+
+    function evaluateQuestion(q) {
+      const st = responses[q.nr];
+      const rtMs = getQuestionRtMs(q.nr);
+      const filled = hasAnyInput(q);
+
+      if (q.type === "fraction") {
+        const userVal = parseFractionInput(st.w, st.n, st.d);
+        const expVal = parseFractionInput(q.expected.whole, q.expected.num, q.expected.den);
+        const correct = userVal !== null && expVal !== null && Math.abs(userVal - expVal) < 1e-6;
+        const userStr = [
+          st.w ? `${st.w}` : "",
+          (st.n || st.d) ? `${st.n || "?"}/${st.d || "?"}` : ""
+        ].filter(Boolean).join(" ") || "—";
+        const expStr = [
+          q.expected.whole ? `${q.expected.whole}` : "",
+          q.expected.num ? `${q.expected.num}/${q.expected.den}` : ""
+        ].filter(Boolean).join(" ");
+
+        return {
+          nr: q.nr,
+          domein: q.domainLabel,
+          domainKey: q.domainKey,
+          ingevuld: filled,
+          goed: correct,
+          gegevenAntwoord: userStr,
+          juistAntwoord: expStr,
+          rtMs,
+          errorTag: q.errorTag
+        };
+      }
+
+      const userVal = parseDutchNumber(st.val);
+      const correct = userVal !== null && Math.abs(userVal - Number(q.expected)) < 1e-4;
+      return {
+        nr: q.nr,
+        domein: q.domainLabel,
+        domainKey: q.domainKey,
+        ingevuld: filled,
+        goed: correct,
+        gegevenAntwoord: String(st.val).trim() || "—",
+        juistAntwoord: String(q.expected).replace(".", ","),
+        rtMs,
+        errorTag: q.errorTag
+      };
+    }
+
+    function submitFinalTest() {
+      if (isSubmitted) return;
+      recordVisibleQuestionTimers(false);
+      isSubmitted = true;
+
+      const details = QUESTIONS.map((q) => evaluateQuestion(q));
+      const goedBeantwoordeVragen = details.filter((item) => item.goed);
+      const foutBeantwoordeVragen = details.filter((item) => !item.goed);
+
+      const domains = [
+        { key: "getallen", label: "Getallen & hoofdrekenen" },
+        { key: "breuken", label: "Breuken (1F)" },
+        { key: "verhoudingen", label: "Verhoudingen (1F)" },
+        { key: "procenten", label: "Procenten (1F)" },
+        { key: "meten", label: "Meten · Tijd · Geld · Afstand" }
+      ];
+
+      const subtestScores = {};
+      domains.forEach((d) => {
+        const items = details.filter((e) => e.domainKey === d.key);
+        const goed = items.filter((e) => e.goed).length;
+        const totaal = items.length;
+        const avgRtMs = totaal > 0
+          ? Math.round(items.reduce((acc, cur) => acc + cur.rtMs, 0) / totaal)
+          : 0;
+        subtestScores[d.key] = {
+          domein: d.label,
+          goed,
+          totaal,
+          percentage: Math.round((goed / totaal) * 100),
+          gemiddeldeRtMs: avgRtMs
+        };
+      });
+
+      const foutPatronen = foutBeantwoordeVragen.map((f) => ({
+        vraagNr: f.nr,
+        domein: f.domein,
+        patroon: f.errorTag,
+        ingevuld: f.ingevuld,
+        gegevenAntwoord: f.gegevenAntwoord,
+        juistAntwoord: f.juistAntwoord,
+        rtMs: f.rtMs
+      }));
+
+      const totaalGoed = goedBeantwoordeVragen.length;
+      const totaalVragen = QUESTIONS.length;
+      const percentage = Math.round((totaalGoed / totaalVragen) * 100);
+      const cijfer = Number((1 + (totaalGoed / totaalVragen) * 9).toFixed(1));
+
+      const zwaksteDomeinen = Object.values(subtestScores)
+        .filter((s) => s.goed <= 3)
+        .map((s) => `${s.domein} (${s.goed}/${s.totaal})`);
+
+      const kortVerslag =
+        `Rekenen test · Niveau 1F (rekenslim.nl — Auteur: Mehdi el Mourabit): ` +
+        `Score ${totaalGoed}/${totaalVragen} (${percentage}%, indicatiecijfer ${String(cijfer).replace(".", ",")}). ` +
+        (zwaksteDomeinen.length > 0
+          ? `Aandachtspunten liggen bij: ${zwaksteDomeinen.join(", ")}. `
+          : `Alle vijf 1F-onderdelen zijn op voldoende niveau beheerst. `) +
+        `Aantal fout of overgeslagen: ${foutBeantwoordeVragen.length}.`;
+
+      const payload = {
+        attemptId,
+        platform: "rekenslim.nl",
+        auteur: "Mehdi el Mourabit",
+        niveau: "1F",
+        domein: "Rekenen test · Niveau 1F",
+        status: "afgerond",
+        totaalGoed,
+        totaalVragen,
+        score: totaalGoed,
+        total: totaalVragen,
+        percentage,
+        cijfer,
+        subtestScores,
+        foutPatronen,
+        goedBeantwoordeVragen,
+        foutBeantwoordeVragen,
+        kortVerslag,
+        details,
+        tijdstip: new Date().toISOString()
+      };
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {}
+
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "domain-result", result: { ...payload, rawAnswers: QUESTIONS.map(q => ({ id: q.nr, ...responses[q.nr] })) } }, "*");
+        }
+      } catch (err) {}
+
+      renderSpreadDOM();
+    }
+
+    /* =========================================================================
+       PIJLTJESTOETSEN & SWIPE-ONDERSTEUNING
+       ========================================================================= */
+    document.addEventListener("keydown", function (e) {
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "ArrowRight") turnPage(1);
+      if (e.key === "ArrowLeft") turnPage(-1);
+    });
+
+    let touchStartX = null;
+    let touchStartY = null;
+    document.addEventListener("touchstart", function (e) {
+      if (e.touches && e.touches.length === 1) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    document.addEventListener("touchend", function (e) {
+      if (touchStartX === null || touchStartY === null || !e.changedTouches || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      touchStartX = null;
+      touchStartY = null;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+        if (dx < 0) turnPage(1);
+        else turnPage(-1);
+      }
+    }, { passive: true });
+
+    renderSpreadDOM();
+  </script>
+</body>
+</html>

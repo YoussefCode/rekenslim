@@ -1,0 +1,401 @@
+[
+  {
+    "nr": 1,
+    "domainKey": "getallen",
+    "domainLabel": "Getallen & hoofdrekenen",
+    "domClass": "dom-1",
+    "type": "number",
+    "unit": "bladeren",
+    "promptHTML": "Vraag 1: Aan een tak zitten <strong>460</strong> bladeren en aan een tweede tak zitten <strong>285</strong> bladeren. Hoeveel bladeren zijn dat samen?",
+    "expected": 745,
+    "errorTag": "optellen_honderdtallen"
+  },
+  {
+    "nr": 2,
+    "domainKey": "getallen",
+    "domainLabel": "Getallen & hoofdrekenen",
+    "domClass": "dom-1",
+    "type": "number",
+    "unit": "vissen",
+    "promptHTML": "Vraag 2: In een groot aquarium zwemmen <strong>920</strong> vissen. Er worden <strong>375</strong> vissen verplaatst. Hoeveel vissen blijven er over?",
+    "expected": 545,
+    "errorTag": "aftrekken_honderdtallen"
+  },
+  {
+    "nr": 3,
+    "domainKey": "getallen",
+    "domainLabel": "Getallen & hoofdrekenen",
+    "domClass": "dom-1",
+    "type": "number",
+    "unit": "dozen",
+    "promptHTML": "Vraag 3: Een trein heeft <strong>18</strong> wagons met elk <strong>24</strong> dozen. Hoeveel dozen vervoert de trein in totaal?",
+    "expected": 432,
+    "errorTag": "vermenigvuldigen_18_24"
+  },
+  {
+    "nr": 4,
+    "domainKey": "getallen",
+    "domainLabel": "Getallen & hoofdrekenen",
+    "domClass": "dom-1",
+    "type": "number",
+    "unit": "potjes",
+    "promptHTML": "Vraag 4: Een imker verdeelt <strong>960</strong> potjes honing eerlijk over <strong>16</strong> bijenkorven. Hoeveel potjes hoort dat bij elke korf?",
+    "expected": 60,
+    "errorTag": "delen_960_16"
+  },
+  {
+    "nr": 5,
+    "domainKey": "getallen",
+    "domainLabel": "Getallen & hoofdrekenen",
+    "domClass": "dom-1",
+    "type": "number",
+    "unit": "",
+    "promptHTML": "Vraag 5: Welk getal ligt op de getallenlijn precies midden tussen <strong>350</strong> en <strong>850</strong>?",
+    "expected": 600,
+    "errorTag": "midden_getallenlijn_350_850"
+  },
+  {
+    "nr": 6,
+    "domainKey": "getallen",
+    "domainLabel": "Getallen & hoofdrekenen",
+    "domClass": "dom-1",
+    "type": "number",
+    "unit": "",
+    "promptHTML": "Vraag 6: Een kweker heeft <strong>4.680</strong> zonnebloemen. Rond het getal <strong>4.680</strong> af op honderdtallen.",
+    "expected": 4700,
+    "errorTag": "afronden_honderdtallen_4680"
+  },
+  {
+    "nr": 7,
+    "domainKey": "breuken",
+    "domainLabel": "Breuken (1F)",
+    "domClass": "dom-2",
+    "type": "fraction",
+    "promptHTML": "Vraag 7: Van een chocoladereep van 7 stukken eet je eerst 2 boven 7 en later 3 boven 7. Hoeveel heb je samen gegeten?",
+    "expected": {
+      "whole": 0,
+      "num": 5,
+      "den": 7
+    },
+    "errorTag": "gelijknamig_zevenden"
+  },
+  {
+    "nr": 8,
+    "domainKey": "breuken",
+    "domainLabel": "Breuken (1F)",
+    "domClass": "dom-2",
+    "type": "fraction",
+    "promptHTML": "Vraag 8: Van een taart van 8 punten eet je 1 boven 4 deel en nog 3 boven 8 deel. Welk deel van de taart is op?",
+    "expected": {
+      "whole": 0,
+      "num": 5,
+      "den": 8
+    },
+    "errorTag": "ongelijknamig_kwart_achtste"
+  },
+  {
+    "nr": 9,
+    "domainKey": "breuken",
+    "domainLabel": "Breuken (1F)",
+    "domClass": "dom-2",
+    "type": "fraction",
+    "promptHTML": "Vraag 9: Je hebt twee pizza's in kwarten: 3 boven 4 + 3 boven 4. Schrijf het antwoord als gemengde breuk:",
+    "expected": {
+      "whole": 1,
+      "num": 1,
+      "den": 2
+    },
+    "errorTag": "helen_eruit_en_vereenvoudigen"
+  },
+  {
+    "nr": 10,
+    "domainKey": "breuken",
+    "domainLabel": "Breuken (1F)",
+    "domClass": "dom-2",
+    "type": "fraction",
+    "promptHTML": "Vraag 10: Van een reep met 6 blokjes ligt er nog 5 boven 6. Je geeft 1 boven 3 deel weg. Hoeveel blijft er over?",
+    "expected": {
+      "whole": 0,
+      "num": 1,
+      "den": 2
+    },
+    "errorTag": "aftrekken_zesden_derden"
+  },
+  {
+    "nr": 11,
+    "domainKey": "breuken",
+    "domainLabel": "Breuken (1F)",
+    "domClass": "dom-2",
+    "type": "fraction",
+    "promptHTML": "Vraag 11: Maak gelijknamig in vijftienden en tel op: 2 boven 3 + 1 boven 5 =",
+    "expected": {
+      "whole": 0,
+      "num": 13,
+      "den": 15
+    },
+    "errorTag": "ongelijknamig_derde_vijfde"
+  },
+  {
+    "nr": 12,
+    "domainKey": "breuken",
+    "domainLabel": "Breuken (1F)",
+    "domClass": "dom-2",
+    "type": "number",
+    "unit": "",
+    "promptHTML": "Vraag 12: Hoeveel is 3 boven 5 deel van <strong>35</strong>?",
+    "expected": 21,
+    "errorTag": "breuk_van_getal_35"
+  },
+  {
+    "nr": 13,
+    "domainKey": "verhoudingen",
+    "domainLabel": "Verhoudingen (1F)",
+    "domClass": "dom-3",
+    "type": "ratio",
+    "unit": "euro",
+    "promptHTML": "Vraag 13: <strong>3 bosjes tulpen</strong> kosten <strong>€ 6,00</strong>. Vul de verhoudingstabel in voor <strong>7 bosjes</strong>.",
+    "tableTopLabel": "Bosjes tulpen",
+    "tableBotLabel": "Prijs (€)",
+    "cols": [
+      {
+        "top": "3",
+        "bot": "6"
+      },
+      {
+        "top": "1",
+        "bot": "2"
+      },
+      {
+        "top": "7",
+        "bot": "?"
+      }
+    ],
+    "targetCol": 2,
+    "targetRow": "bot",
+    "expected": 14,
+    "errorTag": "verhoudingstabel_tulpen"
+  },
+  {
+    "nr": 14,
+    "domainKey": "verhoudingen",
+    "domainLabel": "Verhoudingen (1F)",
+    "domClass": "dom-3",
+    "type": "number",
+    "unit": "ml",
+    "promptHTML": "Vraag 14: Je mengt siroop en water in de verhouding <strong>1 : 4</strong>. Bij <strong>200 ml</strong> siroop, hoeveel ml water hoort daarbij?",
+    "expected": 800,
+    "errorTag": "mengverhouding_siroop_water"
+  },
+  {
+    "nr": 15,
+    "domainKey": "verhoudingen",
+    "domainLabel": "Verhoudingen (1F)",
+    "domClass": "dom-3",
+    "type": "number",
+    "unit": "km",
+    "promptHTML": "Vraag 15: Een zeilboot vaart gemiddeld <strong>12 km per uur</strong>. Hoeveel kilometer legt de boot af in <strong>2,5 uur</strong>?",
+    "expected": 30,
+    "errorTag": "snelheid_12kmu_2_5uur"
+  },
+  {
+    "nr": 16,
+    "domainKey": "verhoudingen",
+    "domainLabel": "Verhoudingen (1F)",
+    "domClass": "dom-3",
+    "type": "ratio",
+    "unit": "gram",
+    "promptHTML": "Vraag 16: Voor <strong>6 pannenkoeken</strong> heb je <strong>200 gram</strong> meel nodig. Vul de tabel in voor <strong>9 pannenkoeken</strong>.",
+    "tableTopLabel": "Pannenkoeken",
+    "tableBotLabel": "Meel (g)",
+    "cols": [
+      {
+        "top": "6",
+        "bot": "200"
+      },
+      {
+        "top": "3",
+        "bot": "100"
+      },
+      {
+        "top": "9",
+        "bot": "?"
+      }
+    ],
+    "targetCol": 2,
+    "targetRow": "bot",
+    "expected": 300,
+    "errorTag": "verhoudingstabel_meel"
+  },
+  {
+    "nr": 17,
+    "domainKey": "verhoudingen",
+    "domainLabel": "Verhoudingen (1F)",
+    "domClass": "dom-3",
+    "type": "ratio",
+    "unit": "euro",
+    "promptHTML": "Vraag 17: <strong>2 kisten appels</strong> kosten <strong>€ 14,00</strong>. Vul de verhoudingstabel in voor <strong>5 kisten</strong>.",
+    "tableTopLabel": "Kisten appels",
+    "tableBotLabel": "Prijs (€)",
+    "cols": [
+      {
+        "top": "2",
+        "bot": "14"
+      },
+      {
+        "top": "1",
+        "bot": "7"
+      },
+      {
+        "top": "5",
+        "bot": "?"
+      }
+    ],
+    "targetCol": 2,
+    "targetRow": "bot",
+    "expected": 35,
+    "errorTag": "verhoudingstabel_appels"
+  },
+  {
+    "nr": 18,
+    "domainKey": "verhoudingen",
+    "domainLabel": "Verhoudingen (1F)",
+    "domClass": "dom-3",
+    "type": "number",
+    "unit": "euro",
+    "promptHTML": "Vraag 18: <strong>3 potten honing</strong> kosten samen <strong>€ 15,00</strong>. Wat kosten <strong>4 potten honing</strong>?",
+    "expected": 20,
+    "errorTag": "eenheidsprijs_honing"
+  },
+  {
+    "nr": 19,
+    "domainKey": "procenten",
+    "domainLabel": "Procenten (1F)",
+    "domClass": "dom-4",
+    "type": "number",
+    "unit": "euro",
+    "promptHTML": "Vraag 19: Bereken <strong>25%</strong> van <strong>€ 160,00</strong>.",
+    "expected": 40,
+    "errorTag": "procent_25_van_160"
+  },
+  {
+    "nr": 20,
+    "domainKey": "procenten",
+    "domainLabel": "Procenten (1F)",
+    "domClass": "dom-4",
+    "type": "number",
+    "unit": "euro",
+    "promptHTML": "Vraag 20: Bereken <strong>10%</strong> van <strong>€ 820,00</strong>.",
+    "expected": 82,
+    "errorTag": "procent_10_van_820"
+  },
+  {
+    "nr": 21,
+    "domainKey": "procenten",
+    "domainLabel": "Procenten (1F)",
+    "domClass": "dom-4",
+    "type": "number",
+    "unit": "euro",
+    "promptHTML": "Vraag 21: Een rugzak kost <strong>€ 80,00</strong> en krijgt <strong>25% korting</strong>. Hoeveel euro korting krijg je?",
+    "expected": 20,
+    "errorTag": "korting_rugzak_25pct"
+  },
+  {
+    "nr": 22,
+    "domainKey": "procenten",
+    "domainLabel": "Procenten (1F)",
+    "domClass": "dom-4",
+    "type": "number",
+    "unit": "euro",
+    "promptHTML": "Vraag 22: Een trui kost <strong>€ 60,00</strong> en krijgt <strong>10% korting</strong>. Wat is de nieuwe prijs van de trui?",
+    "expected": 54,
+    "errorTag": "nieuwe_prijs_trui_10pct"
+  },
+  {
+    "nr": 23,
+    "domainKey": "procenten",
+    "domainLabel": "Procenten (1F)",
+    "domClass": "dom-4",
+    "type": "number",
+    "unit": "%",
+    "promptHTML": "Vraag 23: In een vaas staan <strong>20 tulpen</strong>, waarvan <strong>15 rode tulpen</strong>. Hoeveel <strong>procent</strong> van de tulpen is rood?",
+    "expected": 75,
+    "errorTag": "procent_15_van_20_tulpen"
+  },
+  {
+    "nr": 24,
+    "domainKey": "procenten",
+    "domainLabel": "Procenten (1F)",
+    "domClass": "dom-4",
+    "type": "number",
+    "unit": "",
+    "promptHTML": "Vraag 24: Bereken <strong>50%</strong> van <strong>340</strong>.",
+    "expected": 170,
+    "errorTag": "procent_50_van_340"
+  },
+  {
+    "nr": 25,
+    "domainKey": "meten",
+    "domainLabel": "Meten · Tijd · Geld · Afstand",
+    "domClass": "dom-5",
+    "type": "number",
+    "unit": "meter",
+    "promptHTML": "Vraag 25: Reken om: <strong>1,8 kilometer (km) = ... meter (m)</strong>.",
+    "expected": 1800,
+    "errorTag": "km_naar_meter_1_8"
+  },
+  {
+    "nr": 26,
+    "domainKey": "meten",
+    "domainLabel": "Meten · Tijd · Geld · Afstand",
+    "domClass": "dom-5",
+    "type": "number",
+    "unit": "cm",
+    "promptHTML": "Vraag 26: Reken om: <strong>4,2 meter (m) = ... centimeter (cm)</strong>.",
+    "expected": 420,
+    "errorTag": "meter_naar_cm_4_2"
+  },
+  {
+    "nr": 27,
+    "domainKey": "meten",
+    "domainLabel": "Meten · Tijd · Geld · Afstand",
+    "domClass": "dom-5",
+    "type": "number",
+    "unit": "minuten",
+    "promptHTML": "Vraag 27: Reken om: <strong>2,5 uur = ... minuten</strong>.",
+    "expected": 150,
+    "errorTag": "uren_naar_minuten_2_5"
+  },
+  {
+    "nr": 28,
+    "domainKey": "meten",
+    "domainLabel": "Meten · Tijd · Geld · Afstand",
+    "domClass": "dom-5",
+    "type": "number",
+    "unit": "minuten",
+    "promptHTML": "Vraag 28: Een les begint om <strong>09:15</strong> en eindigt om <strong>09:55</strong>. Hoeveel <strong>minuten</strong> duurt de les?",
+    "expected": 40,
+    "errorTag": "lesduur_0915_0955"
+  },
+  {
+    "nr": 29,
+    "domainKey": "meten",
+    "domainLabel": "Meten · Tijd · Geld · Afstand",
+    "domClass": "dom-5",
+    "type": "number",
+    "unit": "euro",
+    "promptHTML": "Vraag 29: Je koopt een boek van <strong>€ 13,50</strong> en betaalt met een biljet van <strong>€ 20,00</strong>. Hoeveel wisselgeld krijg je terug?",
+    "expected": 6.5,
+    "errorTag": "wisselgeld_boek_13_50"
+  },
+  {
+    "nr": 30,
+    "domainKey": "meten",
+    "domainLabel": "Meten · Tijd · Geld · Afstand",
+    "domClass": "dom-5",
+    "type": "number",
+    "unit": "gram",
+    "promptHTML": "Vraag 30: Op de weegschaal ligt een pak van <strong>1,75 kilogram (kg)</strong>. Hoeveel <strong>gram (g)</strong> is dat?",
+    "expected": 1750,
+    "errorTag": "kg_naar_gram_1_75"
+  }
+]

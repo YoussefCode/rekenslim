@@ -1,0 +1,2051 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dyscalculie onderzoek en test · 3D Boek | rekenslim.nl</title>
+  <style>
+    :root {
+      --bg-outer: #dbe6f6;
+      --bg-inner: #eef4fc;
+      --ink-main: #0f172a;
+      --ink-muted: #475569;
+      --blue-deep: #0c2f6b;
+      --blue-mid: #164ea8;
+      --blue-bright: #2563eb;
+      --blue-soft: #eff6ff;
+      --blue-border: #bfdbfe;
+      --paper: #fffdf9;
+      --paper-edge: #e2e8f0;
+      --good-bg: #f0fdf4;
+      --good-border: #22c55e;
+      --good-ink: #15803d;
+      --bad-bg: #fef2f2;
+      --bad-border: #ef4444;
+      --bad-ink: #b91c1c;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-ink: #b45309;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-book: 0 24px 60px rgba(12, 47, 107, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 20% 10%, var(--bg-inner) 0%, var(--bg-outer) 100%);
+      color: var(--ink-main);
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 10px 16px 4px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .brand-pill {
+      background: var(--blue-deep);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+    }
+
+    .topic-pill {
+      background: #ffffff;
+      color: var(--blue-deep);
+      border: 1px solid var(--blue-border);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .attempt-badge {
+      background: #e0e7ff;
+      color: #1e3a8a;
+      border: 1px solid #a5b4fc;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .attempt-badge.retry-attempt {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #f59e0b;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-top {
+      min-height: 40px;
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--ink-main);
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .btn-top:hover {
+      background: #f8fafc;
+      transform: translateY(-1px);
+    }
+
+    .btn-top.submit-top-btn {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #14532d;
+      font-weight: 800;
+    }
+
+    .btn-top.submit-top-btn:hover {
+      background: #bbf7d0;
+    }
+
+    .book-frame {
+      width: min(96vw, 1280px);
+      min-height: clamp(540px, 84dvh, 860px);
+      margin: 6px auto 16px;
+      padding: clamp(10px, 1.8vw, 20px);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-book);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .book-stage {
+      position: relative;
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: clamp(460px, 71dvh, 740px);
+      perspective: 2400px;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+    }
+
+    .book-3d {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: clamp(460px, 71dvh, 740px);
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .book-3d.is-cover {
+      width: min(100%, 540px);
+      margin: 0 auto;
+    }
+
+    .book-3d.is-spread {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      border-radius: var(--radius-md);
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.18);
+      background: var(--paper);
+      overflow: hidden;
+    }
+
+    .book-spine {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 28px;
+      transform: translateX(-50%);
+      background: linear-gradient(
+        90deg,
+        rgba(15, 23, 42, 0.02) 0%,
+        rgba(15, 23, 42, 0.16) 45%,
+        rgba(255, 255, 255, 0.35) 50%,
+        rgba(15, 23, 42, 0.16) 55%,
+        rgba(15, 23, 42, 0.02) 100%
+      );
+      pointer-events: none;
+      z-index: 25;
+      display: none;
+    }
+
+    .book-3d.is-spread .book-spine {
+      display: block;
+    }
+
+    .spread-page {
+      position: relative;
+      background: var(--paper);
+      padding: clamp(14px, 2vw, 24px);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+    }
+
+    .spread-page.left-page {
+      border-right: 1px solid var(--paper-edge);
+      box-shadow: inset -12px 0 18px -14px rgba(15, 23, 42, 0.14);
+    }
+
+    .spread-page.right-page {
+      box-shadow: inset 12px 0 18px -14px rgba(15, 23, 42, 0.14);
+    }
+
+    /* Niet-blokkerende cilindrische 3D paginarol overlay */
+    .turning-leaf {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50%;
+      right: 0;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      z-index: 40;
+      pointer-events: none;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .turning-leaf.from-cover {
+      width: 100%;
+      left: 0;
+      right: auto;
+      transform-origin: left center;
+      transform: rotateY(0deg);
+    }
+
+    .turning-leaf.from-cover.active {
+      transform: rotateY(-180deg);
+    }
+
+    .turning-leaf.flip-forward:not(.from-cover) {
+      transform: rotateY(0deg);
+    }
+
+    .turning-leaf.flip-forward:not(.from-cover).active {
+      transform: rotateY(-180deg);
+    }
+
+    .turning-leaf.flip-backward {
+      left: 0;
+      right: auto;
+      transform-origin: right center;
+      transform: rotateY(180deg);
+    }
+
+    .turning-leaf.flip-backward.active {
+      transform: rotateY(0deg);
+    }
+
+    .leaf-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.24);
+    }
+
+    .leaf-face.back {
+      transform: rotateY(180deg);
+    }
+
+    .leaf-crease {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 36px;
+      background: linear-gradient(
+        90deg,
+        rgba(15, 23, 42, 0.28) 0%,
+        rgba(255, 255, 255, 0.32) 35%,
+        rgba(15, 23, 42, 0) 100%
+      );
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .cover-card {
+      width: 100%;
+      height: 100%;
+      min-height: clamp(460px, 71dvh, 720px);
+      background: linear-gradient(155deg, #2563eb 0%, #1d4ed8 42%, #0f766e 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: clamp(22px, 3.5vw, 36px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 22px 48px rgba(12, 47, 107, 0.35);
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cover-brand {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.6px;
+    }
+
+    .cover-title {
+      margin: 8px 0 6px;
+      font-size: clamp(1.7rem, 3.5vw, 2.55rem);
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -0.4px;
+    }
+
+    .cover-subtitle {
+      margin: 0;
+      font-size: clamp(1.02rem, 1.9vw, 1.25rem);
+      font-weight: 700;
+      color: #dbeafe;
+    }
+
+    .cover-author-footer {
+      width: 100%;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 0.96rem;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .cover-open-btn {
+      min-height: 48px;
+      padding: 12px 24px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: #ffffff;
+      color: var(--blue-deep);
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      touch-action: manipulation;
+      transition: transform 0.15s ease;
+    }
+
+    .cover-open-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .back-cover-card {
+      height: 100%;
+      background: linear-gradient(155deg, #164ea8 0%, #0c2f6b 100%);
+      color: #ffffff;
+      border-radius: var(--radius-md);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+    }
+
+    .page-header-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--blue-bright);
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .page-title {
+      margin: 0 0 10px;
+      font-size: clamp(1.2rem, 2.1vw, 1.55rem);
+      font-weight: 800;
+      color: var(--ink-main);
+    }
+
+    .page-body {
+      flex: 1 1 auto;
+      font-size: 0.97rem;
+      line-height: 1.55;
+      color: var(--ink-main);
+    }
+
+    .page-footer-num {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .in-page-nav-btn {
+      min-height: 44px;
+      padding: 8px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--blue-bright);
+      background: var(--blue-bright);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+
+    .in-page-nav-btn:hover {
+      background: var(--blue-mid);
+      transform: translateY(-1px);
+    }
+
+    .in-page-nav-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toc-btn {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--blue-border);
+      background: var(--blue-soft);
+      color: var(--blue-deep);
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .toc-btn:hover {
+      background: #dbeafe;
+    }
+
+    .rule-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--blue-bright);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin: 10px 0;
+    }
+
+    .diagram-box {
+      margin: 8px 0 10px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 8px;
+      text-align: center;
+    }
+
+    .exercise-prompt {
+      font-size: clamp(1.02rem, 1.85vw, 1.2rem);
+      font-weight: 800;
+      color: var(--ink-main);
+      margin: 8px 0 10px;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+    }
+
+    .answer-input {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-main);
+      background: #ffffff;
+      border: 2px solid #94a3b8;
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .answer-input:focus,
+    .answer-input.is-active {
+      border-color: var(--blue-bright);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+    }
+
+    .answer-input.is-saved {
+      border-color: #0284c7;
+      background: #f0f9ff;
+    }
+
+    .keypad-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 10px;
+    }
+
+    .key-btn {
+      min-width: 42px;
+      min-height: 42px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: var(--ink-main);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .key-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-fill-answer {
+      min-height: 46px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #1d4ed8;
+      background: var(--blue-soft);
+      color: var(--blue-deep);
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .btn-fill-answer:hover {
+      background: #dbeafe;
+    }
+
+    .btn-submit-green {
+      min-height: 48px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: #16a34a;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.25);
+    }
+
+    .btn-submit-green:hover {
+      background: #15803d;
+    }
+
+    .btn-secondary {
+      min-height: 46px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #94a3b8;
+      background: #ffffff;
+      color: var(--ink-main);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .btn-secondary:hover {
+      background: #f8fafc;
+    }
+
+    .scratchpad-box {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+    }
+
+    .scratchpad-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+    }
+
+    .scratchpad-area {
+      width: 100%;
+      min-height: 70px;
+      padding: 8px 10px;
+      font-size: 16px;
+      font-family: inherit;
+      color: var(--ink-main);
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      resize: vertical;
+    }
+
+    .feedback-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .feedback-box.ok {
+      background: var(--good-bg);
+      border: 1px solid var(--good-border);
+      color: var(--good-ink);
+    }
+
+    .feedback-box.info {
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      color: var(--blue-deep);
+    }
+
+    .q-map {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .q-dot {
+      min-height: 32px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: var(--ink-main);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .q-dot.answered {
+      background: #dbeafe;
+      border-color: #2563eb;
+      color: #1e3a8a;
+    }
+
+    @keyframes pulse3d {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-4px) scale(1.02); }
+    }
+
+    @keyframes sway3d {
+      0%, 100% { transform: rotate(-2.5deg); }
+      50% { transform: rotate(2.5deg); }
+    }
+
+    @keyframes hop3d {
+      0%, 100% { transform: translateY(0px); }
+      45% { transform: translateY(-7px); }
+    }
+
+    .anim-float {
+      animation: pulse3d 3s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .anim-sway {
+      animation: sway3d 3.4s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .anim-hop {
+      animation: hop3d 2.4s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    @media (max-width: 900px) {
+      .book-3d.is-spread {
+        grid-template-columns: 1fr;
+      }
+      .book-3d.is-spread .book-spine {
+        display: none;
+      }
+      .spread-page.left-page {
+        border-right: none;
+        border-bottom: 1px solid var(--paper-edge);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <span class="brand-pill">rekenslim.nl</span>
+      <span class="topic-pill">Dyscalculie onderzoek en test · 3D Boek</span>
+      <span id="attempt-badge" class="attempt-badge">1e poging</span>
+    </div>
+    <div class="topbar-actions">
+      <span id="page-indicator" class="topic-pill">Pagina 1 van 34</span>
+      <select id="jump-select" class="btn-top" aria-label="Ga direct naar bladzijde" onchange="jumpToPage(this.value)">
+        <option value="1">Pagina 1 — Vooromslag</option>
+        <option value="2">Pagina 2 — Instructies deel 1</option>
+        <option value="3">Pagina 3 — Instructies deel 2</option>
+        <option value="4">Pagina 4 — Vraag 1 (Getalbegrip)</option>
+        <option value="14">Pagina 14 — Vraag 11 (Getallenlijn &amp; patronen)</option>
+        <option value="24">Pagina 24 — Vraag 21 (Ruimtelijk &amp; rekenen)</option>
+        <option value="34">Pagina 34 — Inleveren</option>
+      </select>
+      <button type="button" class="btn-top submit-top-btn" onclick="submitTest()">✅ Test inleveren</button>
+    </div>
+  </header>
+
+  <main id="book-frame" class="book-frame">
+    <section id="book-stage" class="book-stage" aria-label="3D Boek Dyscalculie onderzoek en test">
+      <div id="book-3d" class="book-3d is-cover">
+        <div class="book-spine" aria-hidden="true"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* =====================================================================
+       30 WETENSCHAPPELIJK ONDERBOUWDE DYSCALCULIE-SCREENINGSTAKEN (PAG. 4–33)
+       ===================================================================== */
+    const QUESTIONS = [
+      // Deel 1: Getalbegrip, subitiseren & hoeveelheden (Vragen 1 t/m 10 -> Pagina 4 t/m 13)
+      { id: 1, part: 1, partLabel: "Getalbegrip & hoeveelheden", prompt: "Tel de 3D-lieveheersbeestjes. Hoeveel lieveheersbeestjes zie je in totaal?", answerNum: 7, unit: "lieveheersbeestjes", figure: "ladybugs7" },
+      { id: 2, part: 1, partLabel: "Getalbegrip & hoeveelheden", prompt: "Welk getal staat op de waterlelie precies tussen 18 en 20?", answerNum: 19, unit: "", figure: "frogs18_20" },
+      { id: 3, part: 1, partLabel: "Getalbegrip & hoeveelheden", prompt: "Hoeveel zonnebloemen staan er samen op deze zonnige rij?", answerNum: 6, unit: "zonnebloemen", figure: "sunflowers6" },
+      { id: 4, part: 1, partLabel: "Getalbegrip & hoeveelheden", prompt: "Er rijden 14 treinwagons voorbij en er koppelen er 5 aan. Hoeveel wagons zijn het nu?", answerNum: 19, unit: "wagons", figure: "train14_5" },
+      { id: 5, part: 1, partLabel: "Getalbegrip & hoeveelheden", prompt: "Aan de appelboom hangen 16 appels. Je plukt er 6. Hoeveel appels blijven er hangen?", answerNum: 10, unit: "appels", figure: "appleTree16_6" },
+      { id: 6, part: 1, partLabel: "Getalbegrip & hoeveelheden", prompt: "In het aquarium zwemmen 35 vissen. Er komen 10 vissen bij. Hoeveel vissen zijn het nu?", answerNum: 45, unit: "vissen", figure: "fish35_10" },
+      { id: 7, part: 1, partLabel: "Getalbegrip & hoeveelheden", prompt: "Bij de bijenkorf vliegen 80 bijen. Er vliegen er 10 weg naar de bloemen. Hoeveel blijven er?", answerNum: 70, unit: "bijen", figure: "bees80_10" },
+      { id: 8, part: 1, partLabel: "Getalbegrip & hoeveelheden", prompt: "In het bos staan 12 paddenstoelen. Het dubbele aantal is hoeveel paddenstoelen?", answerNum: 24, unit: "paddenstoelen", figure: "mushrooms12" },
+      { id: 9, part: 1, partLabel: "Getalbegrip & hoeveelheden", prompt: "Er zijn 30 ijsbolletjes verdeeld over 2 gelijke ijsco's. Hoeveel bolletjes krijgt één ijsco?", answerNum: 15, unit: "bolletjes", figure: "icecream30" },
+      { id: 10, part: 1, partLabel: "Getalbegrip & hoeveelheden", prompt: "Welk getal komt direct na 99?", answerNum: 100, unit: "", figure: "after99" },
+
+      // Deel 2: Getallenlijn, vergelijken & rekenpatronen (Vragen 11 t/m 20 -> Pagina 14 t/m 23)
+      { id: 11, part: 2, partLabel: "Getallenlijn & rekenpatronen", prompt: "De vlinders vliegen langs bloemen met 5, 10, 15, ... Welk getal komt op de volgende bloem?", answerNum: 20, unit: "", figure: "butterflies5" },
+      { id: 12, part: 2, partLabel: "Getallenlijn & rekenpatronen", prompt: "Kijk naar de cactussen: 24, 22, 20, ... Welk getal komt op de volgende cactus?", answerNum: 18, unit: "", figure: "cactus24" },
+      { id: 13, part: 2, partLabel: "Getallenlijn & rekenpatronen", prompt: "De schildpad wandelt langs een route van 0 tot 100. Op welk getal ligt precies het midden?", answerNum: 50, unit: "", figure: "turtle100" },
+      { id: 14, part: 2, partLabel: "Getallenlijn & rekenpatronen", prompt: "De raket vliegt van planeet 25 naar planeet 40. Hoeveel stappen is het verschil?", answerNum: 15, unit: "stappen", figure: "rocket40_25" },
+      { id: 15, part: 2, partLabel: "Getallenlijn & rekenpatronen", prompt: "In de tuin liggen 25 wortels in groepjes van 5. Hoeveel groepjes van 5 zijn dat?", answerNum: 5, unit: "groepjes", figure: "carrots25" },
+      { id: 16, part: 2, partLabel: "Getallenlijn & rekenpatronen", prompt: "Er zitten 3 uilen op een tak en elke uil ziet 6 sterren. Hoeveel sterren zijn dat samen?", answerNum: 18, unit: "sterren", figure: "owls3x6" },
+      { id: 17, part: 2, partLabel: "Getallenlijn & rekenpatronen", prompt: "Het zeilbootje vaart voorbij boei 13 nog 7 meter verder. Bij welke meter is het bootje?", answerNum: 20, unit: "meter", figure: "sailboat13_7" },
+      { id: 18, part: 2, partLabel: "Getallenlijn & rekenpatronen", prompt: "In de bloemenvaas staan 50 tulpen; 8 tulpen zijn al geplukt. Hoeveel staan er nog?", answerNum: 42, unit: "tulpen", figure: "tulips50_8" },
+      { id: 19, part: 2, partLabel: "Getallenlijn & rekenpatronen", prompt: "De poesjes springen terug: 100, 90, 80, ... Welk getal komt als volgende?", answerNum: 70, unit: "", figure: "cats100" },
+      { id: 20, part: 2, partLabel: "Getallenlijn & rekenpatronen", prompt: "In de schatkist liggen 27 gouden munten en je vindt er 13 bij. Hoeveel munten heb je nu?", answerNum: 40, unit: "munten", figure: "chest27_13" },
+
+      // Deel 3: Ruimtelijk inzicht & toegepast rekenen (Vragen 21 t/m 30 -> Pagina 24 t/m 33)
+      { id: 21, part: 3, partLabel: "Ruimtelijk inzicht & toegepast rekenen", prompt: "Een 3D-robot heeft een paneel van 4 knoppen breed en 2 rijen hoog. Hoeveel knoppen zijn het?", answerNum: 8, unit: "knoppen", figure: "robot4x2" },
+      { id: 22, part: 3, partLabel: "Ruimtelijk inzicht & toegepast rekenen", prompt: "Een 3D-kubus heeft 6 vlakken. Hoeveel hoekpunten heeft een kubus?", answerNum: 8, unit: "hoekpunten", figure: "cube3d" },
+      { id: 23, part: 3, partLabel: "Ruimtelijk inzicht & toegepast rekenen", prompt: "De eekhoorn deelt een tak van 10 cm in 2 gelijke stukken. Hoe lang is één stuk in cm?", answerNum: 5, unit: "cm", figure: "squirrel10_2" },
+      { id: 24, part: 3, partLabel: "Ruimtelijk inzicht & toegepast rekenen", prompt: "Een rechthoekig feestbord met ballonnen is 5 cm lang en 3 cm breed. Wat is de omtrek in cm?", answerNum: 16, unit: "cm", figure: "balloons5x3" },
+      { id: 25, part: 3, partLabel: "Ruimtelijk inzicht & toegepast rekenen", prompt: "Een vierkant cadeaupapier is 4 cm bij 4 cm. Wat is de oppervlakte in cm²?", answerNum: 16, unit: "cm²", figure: "gift4x4" },
+      { id: 26, part: 3, partLabel: "Ruimtelijk inzicht & toegepast rekenen", prompt: "Elke dennenboom kost € 6. Je koopt 4 dennenbomen. Hoeveel euro betaal je samen?", answerNum: 24, unit: "euro", figure: "pines6x4" },
+      { id: 27, part: 3, partLabel: "Ruimtelijk inzicht & toegepast rekenen", prompt: "Je betaalt met € 20 voor een hondenmand van € 14. Hoeveel euro krijg je terug?", answerNum: 6, unit: "euro", figure: "dog20_14" },
+      { id: 28, part: 3, partLabel: "Ruimtelijk inzicht & toegepast rekenen", prompt: "Een ritje met de auto over de brug duurt 45 minuten. Hoeveel minuten is dat?", answerNum: 45, unit: "minuten", figure: "car45" },
+      { id: 29, part: 3, partLabel: "Ruimtelijk inzicht & toegepast rekenen", prompt: "Op de verjaardagstaart staan 3 rijen met elk 4 kaarsjes. Hoeveel kaarsjes staan er op de taart?", answerNum: 12, unit: "kaarsjes", figure: "cake3x4" },
+      { id: 30, part: 3, partLabel: "Ruimtelijk inzicht & toegepast rekenen", prompt: "Aan de sterrenhemel tel je 50 sterren en zie je er nog 25 bij. Hoeveel sterren zijn het samen?", answerNum: 75, unit: "sterren", figure: "stars50_25" }
+    ];
+
+    const TOTAL_PAGES = 34;
+    const STORAGE_KEY = "rekenslim_dyscalculie_3d_boek_v1";
+
+    let currentPage = 1;
+    let attemptNumber = 1;
+    let testSubmitted = false;
+    let activeQuestionId = null;
+
+    const answersState = {};
+    QUESTIONS.forEach((q) => {
+      answersState[q.id] = {
+        userAnswer: "",
+        scratchpad: "",
+        scratchpadOpen: false,
+        savedNote: "",
+        timeSec: 0,
+        openedAt: null
+      };
+    });
+
+    function parseNumberInput(raw) {
+      if (!raw || typeof raw !== "string") return { valid: false, value: null };
+      let s = raw.trim().toLowerCase();
+      if (!s) return { valid: false, value: null };
+
+      s = s
+        .replace(/€|euro|lieveheersbeestjes|wagons|appels|vissen|bijen|paddenstoelen|bolletjes|stappen|groepjes|sterren|meter|tulpen|munten|knoppen|hoekpunten|cm²|cm|minuten|kaarsjes/g, "")
+        .replace(/−/g, "-")
+        .replace(/–/g, "-")
+        .replace(/,/g, ".")
+        .trim();
+
+      if (!/^[+-]?\d+(?:\.\d+)?$/.test(s)) {
+        return { valid: false, value: null };
+      }
+      const val = parseFloat(s);
+      if (Number.isNaN(val)) return { valid: false, value: null };
+      return { valid: true, value: val };
+    }
+
+    function isQuestionCorrect(q, rawInput) {
+      const parsed = parseNumberInput(rawInput);
+      if (!parsed.valid) return false;
+      return Math.abs(parsed.value - q.answerNum) < 1e-6;
+    }
+
+    function formatExpected(q) {
+      return q.unit ? `${q.answerNum} ${q.unit}` : `${q.answerNum}`;
+    }
+
+    /* =====================================================================
+       GEZELLIGE 3D-VOOROMSLAG & 30 GEVARIEERDE 3D-ILLUSTRATIES (DIEREN/PLANTEN/OBJECTEN)
+       ===================================================================== */
+    function svgIsoCube(x, y, s, topCol, leftCol, rightCol, strokeCol = "#0f172a") {
+      const dx = Math.round(s * 0.85);
+      const dy = Math.round(s * 0.48);
+      return `
+        <polygon points="${x - dx},${y - dy} ${x},${y} ${x},${y + s} ${x - dx},${y + s - dy}" fill="${leftCol}" stroke="${strokeCol}" stroke-width="1.3" stroke-linejoin="round" />
+        <polygon points="${x},${y} ${x + dx},${y - dy} ${x + dx},${y + s - dy} ${x},${y + s}" fill="${rightCol}" stroke="${strokeCol}" stroke-width="1.3" stroke-linejoin="round" />
+        <polygon points="${x},${y - dy * 2} ${x + dx},${y - dy} ${x},${y} ${x - dx},${y - dy}" fill="${topCol}" stroke="${strokeCol}" stroke-width="1.3" stroke-linejoin="round" />
+      `;
+    }
+
+    function renderCover3dIllustration() {
+      return `
+        <svg viewBox="0 0 360 156" width="100%" style="max-width:345px;height:auto;" aria-label="Gezellige 3D Dyscalculie cover illustratie">
+          <defs>
+            <linearGradient id="warmCardBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="rgba(255,255,255,0.22)" />
+              <stop offset="100%" stop-color="rgba(254,243,199,0.16)" />
+            </linearGradient>
+            <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fde047" stop-opacity="0.65" />
+              <stop offset="100%" stop-color="#fde047" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <rect x="6" y="6" width="348" height="144" rx="18" fill="url(#warmCardBg)" stroke="rgba(255,255,255,0.38)" stroke-width="1.5" />
+          <circle cx="58" cy="44" r="38" fill="url(#sunGlow)" />
+
+          <!-- 3D Dobbelsteen met stippen -->
+          <g class="anim-float">
+            ${svgIsoCube(56, 48, 25, "#ffffff", "#fef3c7", "#fde68a", "#92400e")}
+            <circle cx="56" cy="36" r="2.5" fill="#dc2626" />
+            <circle cx="48" cy="41" r="2.1" fill="#1e3a8a" />
+            <circle cx="64" cy="41" r="2.1" fill="#1e3a8a" />
+            <circle cx="44" cy="56" r="2.1" fill="#1e3a8a" />
+            <circle cx="68" cy="56" r="2.1" fill="#16a34a" />
+          </g>
+
+          <!-- 3D Plaatswaardeblokken (100, 10, 1) -->
+          <g class="anim-float" style="animation-delay:0.35s">
+            ${svgIsoCube(262, 46, 21, "#bbf7d0", "#4ade80", "#16a34a", "#14532d")}
+            <text x="262" y="34" text-anchor="middle" fill="#dcfce7" font-size="10" font-weight="900">100</text>
+            <rect x="292" y="24" width="12" height="35" rx="3" fill="#fde047" stroke="#92400e" stroke-width="1.3" />
+            <text x="298" y="20" text-anchor="middle" fill="#fef3c7" font-size="10" font-weight="900">10</text>
+            ${svgIsoCube(324, 52, 13, "#fbcfe8", "#f472b6", "#db2777", "#831843")}
+            <text x="324" y="36" text-anchor="middle" fill="#fce7f3" font-size="10" font-weight="900">1</text>
+          </g>
+
+          <!-- 3D Balansweegschaal -->
+          <g class="anim-sway">
+            <polygon points="164,66 196,66 186,44 174,44" fill="#fde68a" stroke="#92400e" stroke-width="1.3" />
+            <line x1="126" y1="44" x2="234" y2="44" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+            <rect x="114" y="22" width="24" height="18" rx="5" fill="#fb7185" stroke="#ffffff" stroke-width="1.3" />
+            <text x="126" y="35" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="900">+ ×</text>
+            <rect x="222" y="22" width="24" height="18" rx="5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.3" />
+            <text x="234" y="35" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="900">&lt; &gt;</text>
+          </g>
+
+          <!-- 3D Getallenlijn-brug met vergrootglas -->
+          <g>
+            <polygon points="32,108 328,108 338,118 22,118" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1.4" />
+            <line x1="48" y1="113" x2="312" y2="113" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+            <circle cx="64" cy="113" r="5" fill="#fde047" />
+            <circle cx="180" cy="113" r="6" fill="#4ade80" />
+            <circle cx="296" cy="113" r="5" fill="#fde047" />
+            <text x="64" y="135" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">0</text>
+            <text x="180" y="135" text-anchor="middle" fill="#fde047" font-size="12" font-weight="900">50</text>
+            <text x="296" y="135" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">100</text>
+            <g class="anim-hop">
+              <circle cx="180" cy="92" r="13" fill="rgba(255,255,255,0.28)" stroke="#fde047" stroke-width="2.5" />
+              <line x1="189" y1="101" x2="199" y2="110" stroke="#fde047" stroke-width="3.2" stroke-linecap="round" />
+            </g>
+          </g>
+        </svg>
+      `;
+    }
+
+    function render3dDrawing(kind) {
+      // V1: 3D Lieveheersbeestjes (7 stuks)
+      if (kind === "ladybugs7") {
+        const bugs = Array.from({ length: 7 }, (_, i) => {
+          const cx = 24 + i * 38;
+          const cy = 46 + (i % 2 === 0 ? -4 : 5);
+          return `
+            <g class="anim-float" style="animation-delay:${i * 0.12}s">
+              <ellipse cx="${cx}" cy="${cy + 12}" rx="12" ry="5" fill="rgba(15,23,42,0.16)" />
+              <ellipse cx="${cx}" cy="${cy}" rx="13" ry="11" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.5" />
+              <line x1="${cx}" y1="${cy - 11}" x2="${cx}" y2="${cy + 11}" stroke="#0f172a" stroke-width="1.5" />
+              <circle cx="${cx}" cy="${cy - 12}" r="5.5" fill="#0f172a" />
+              <circle cx="${cx - 5}" cy="${cy - 2}" r="2" fill="#0f172a" />
+              <circle cx="${cx + 5}" cy="${cy - 2}" r="2" fill="#0f172a" />
+              <circle cx="${cx - 4}" cy="${cy + 5}" r="2" fill="#0f172a" />
+              <circle cx="${cx + 4}" cy="${cy + 5}" r="2" fill="#0f172a" />
+            </g>`;
+        }).join("");
+        return `<svg viewBox="0 0 290 86" width="100%" style="max-width:275px;height:auto;">${bugs}</svg>`;
+      }
+
+      // V2: 3D Kikkers op waterlelies (18 - 19 - 20)
+      if (kind === "frogs18_20") {
+        const pads = [
+          { x: 56, lbl: "18", hop: false },
+          { x: 140, lbl: "?", hop: true },
+          { x: 224, lbl: "20", hop: false }
+        ];
+        return `
+          <svg viewBox="0 0 280 88" width="100%" style="max-width:265px;height:auto;">
+            <rect x="10" y="54" width="260" height="28" rx="10" fill="#bae6fd" />
+            ${pads.map((p) => `
+              <g class="${p.hop ? "anim-hop" : ""}">
+                <ellipse cx="${p.x}" cy="60" rx="28" ry="10" fill="#22c55e" stroke="#14532d" stroke-width="1.5" />
+                <ellipse cx="${p.x}" cy="46" rx="12" ry="9" fill="#4ade80" stroke="#14532d" stroke-width="1.4" />
+                <circle cx="${p.x - 5}" cy="37" r="3.5" fill="#ffffff" stroke="#14532d" stroke-width="1.2" />
+                <circle cx="${p.x + 5}" cy="37" r="3.5" fill="#ffffff" stroke="#14532d" stroke-width="1.2" />
+                <text x="${p.x}" y="22" text-anchor="middle" font-size="13" font-weight="900" fill="${p.hop ? "#b45309" : "#0f172a"}">${p.lbl}</text>
+              </g>
+            `).join("")}
+          </svg>`;
+      }
+
+      // V3: 3D Zonnebloemen (6 stuks)
+      if (kind === "sunflowers6") {
+        const flowers = Array.from({ length: 6 }, (_, i) => {
+          const cx = 30 + i * 44;
+          return `
+            <g class="anim-sway" style="animation-delay:${i * 0.15}s">
+              <line x1="${cx}" y1="42" x2="${cx}" y2="78" stroke="#15803d" stroke-width="3.5" stroke-linecap="round" />
+              <ellipse cx="${cx - 7}" cy="62" rx="7" ry="4" fill="#22c55e" transform="rotate(-20 ${cx - 7} 62)" />
+              <circle cx="${cx}" cy="34" r="14" fill="#facc15" stroke="#ca8a04" stroke-width="1.5" />
+              <circle cx="${cx}" cy="34" r="7.5" fill="#78350f" />
+            </g>`;
+        }).join("");
+        return `<svg viewBox="0 0 280 86" width="100%" style="max-width:265px;height:auto;">${flowers}</svg>`;
+      }
+
+      // V4: 3D Treinwagons (14 + 5)
+      if (kind === "train14_5") {
+        return `
+          <svg viewBox="0 0 280 86" width="100%" style="max-width:265px;height:auto;">
+            <line x1="14" y1="72" x2="266" y2="72" stroke="#64748b" stroke-width="3" />
+            <g class="anim-float">
+              <rect x="24" y="34" width="66" height="28" rx="6" fill="#2563eb" stroke="#0f172a" stroke-width="1.6" />
+              <rect x="90" y="24" width="28" height="38" rx="5" fill="#1d4ed8" stroke="#0f172a" stroke-width="1.6" />
+              <text x="57" y="52" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="900">14</text>
+              <circle cx="42" cy="65" r="6" fill="#0f172a" /><circle cx="74" cy="65" r="6" fill="#0f172a" /><circle cx="104" cy="65" r="6" fill="#0f172a" />
+            </g>
+            <g class="anim-hop">
+              <rect x="148" y="34" width="64" height="28" rx="6" fill="#f59e0b" stroke="#78350f" stroke-width="1.6" />
+              <text x="180" y="52" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="900">+ 5</text>
+              <circle cx="164" cy="65" r="6" fill="#0f172a" /><circle cx="196" cy="65" r="6" fill="#0f172a" />
+            </g>
+          </svg>`;
+      }
+
+      // V5: 3D Appelboom met appels (16 - 6)
+      if (kind === "appleTree16_6") {
+        const apples = [[112,30],[134,24],[154,34],[122,44],[146,46],[104,44]].map(([ax, ay], idx) => `
+          <circle cx="${ax}" cy="${ay}" r="5.5" fill="${idx >= 4 ? "#fca5a5" : "#ef4444"}" stroke="#7f1d1d" stroke-width="1" />
+        `).join("");
+        return `
+          <svg viewBox="0 0 260 88" width="100%" style="max-width:245px;height:auto;">
+            <rect x="122" y="52" width="16" height="28" rx="3" fill="#92400e" />
+            <g class="anim-sway">
+              <circle cx="130" cy="36" r="28" fill="#22c55e" stroke="#14532d" stroke-width="1.8" />
+              <circle cx="106" cy="42" r="20" fill="#4ade80" stroke="#14532d" stroke-width="1.5" />
+              <circle cx="154" cy="42" r="20" fill="#4ade80" stroke="#14532d" stroke-width="1.5" />
+              ${apples}
+            </g>
+          </svg>`;
+      }
+
+      // V6: 3D Aquarium met zwemmende vissen (35 + 10)
+      if (kind === "fish35_10") {
+        const fishList = [
+          { x: 64, y: 42, col: "#f97316" },
+          { x: 132, y: 34, col: "#facc15" },
+          { x: 204, y: 46, col: "#38bdf8" }
+        ];
+        return `
+          <svg viewBox="0 0 280 86" width="100%" style="max-width:265px;height:auto;">
+            <rect x="20" y="14" width="240" height="58" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+            <rect x="22" y="34" width="236" height="36" rx="10" fill="#7dd3fc" opacity="0.55" />
+            ${fishList.map((f, i) => `
+              <g class="anim-float" style="animation-delay:${i * 0.25}s">
+                <ellipse cx="${f.x}" cy="${f.y}" rx="14" ry="8" fill="${f.col}" stroke="#0f172a" stroke-width="1.3" />
+                <polygon points="${f.x + 13},${f.y} ${f.x + 22},${f.y - 7} ${f.x + 22},${f.y + 7}" fill="${f.col}" stroke="#0f172a" stroke-width="1.3" />
+                <circle cx="${f.x - 7}" cy="${f.y - 2}" r="2" fill="#0f172a" />
+              </g>
+            `).join("")}
+          </svg>`;
+      }
+
+      // V7: 3D Bijenkorf en bijen (80 - 10)
+      if (kind === "bees80_10") {
+        return `
+          <svg viewBox="0 0 280 86" width="100%" style="max-width:265px;height:auto;">
+            <path d="M 48 68 Q 48 22 76 22 Q 104 22 104 68 Z" fill="#f59e0b" stroke="#78350f" stroke-width="1.8" />
+            <line x1="52" y1="38" x2="100" y2="38" stroke="#78350f" stroke-width="2" />
+            <line x1="49" y1="53" x2="103" y2="53" stroke="#78350f" stroke-width="2" />
+            ${[0, 1, 2].map((i) => `
+              <g class="anim-hop" style="animation-delay:${i * 0.2}s">
+                <ellipse cx="${155 + i * 38}" cy="${34 + (i % 2) * 14}" rx="11" ry="7" fill="#facc15" stroke="#0f172a" stroke-width="1.3" />
+                <line x1="${153 + i * 38}" y1="${28 + (i % 2) * 14}" x2="${153 + i * 38}" y2="${40 + (i % 2) * 14}" stroke="#0f172a" stroke-width="2" />
+                <ellipse cx="${155 + i * 38}" cy="${24 + (i % 2) * 14}" rx="5" ry="4" fill="#ffffff" opacity="0.85" />
+              </g>
+            `).join("")}
+          </svg>`;
+      }
+
+      // V8: 3D Paddenstoelen in het bos (dubbele van 12 = 24)
+      if (kind === "mushrooms12") {
+        const caps = [
+          { x: 66, y: 46, r: 16 },
+          { x: 136, y: 38, r: 21 },
+          { x: 208, y: 48, r: 15 }
+        ];
+        return `
+          <svg viewBox="0 0 280 86" width="100%" style="max-width:265px;height:auto;">
+            <ellipse cx="140" cy="72" rx="124" ry="8" fill="#dcfce7" />
+            ${caps.map((m, i) => `
+              <g class="anim-float" style="animation-delay:${i * 0.18}s">
+                <rect x="${m.x - 6}" y="${m.y}" width="12" height="22" rx="4" fill="#fef3c7" stroke="#78350f" stroke-width="1.3" />
+                <path d="M ${m.x - m.r} ${m.y + 2} A ${m.r} ${m.r} 0 0 1 ${m.x + m.r} ${m.y + 2} Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.5" />
+                <circle cx="${m.x - 5}" cy="${m.y - 7}" r="2.5" fill="#ffffff" />
+                <circle cx="${m.x + 6}" cy="${m.y - 5}" r="2" fill="#ffffff" />
+              </g>
+            `).join("")}
+          </svg>`;
+      }
+
+      // V9: 3D IJsco's met bolletjes (helft van 30 = 15)
+      if (kind === "icecream30") {
+        return `
+          <svg viewBox="0 0 260 88" width="100%" style="max-width:245px;height:auto;">
+            ${[88, 172].map((cx, idx) => `
+              <g class="anim-float" style="animation-delay:${idx * 0.25}s">
+                <polygon points="${cx - 16},44 ${cx + 16},44 ${cx},80" fill="#f59e0b" stroke="#78350f" stroke-width="1.5" />
+                <circle cx="${cx}" cy="38" r="14" fill="#f472b6" stroke="#831843" stroke-width="1.4" />
+                <circle cx="${cx - 6}" cy="24" r="11" fill="#fde047" stroke="#92400e" stroke-width="1.4" />
+                <circle cx="${cx + 7}" cy="25" r="11" fill="#4ade80" stroke="#14532d" stroke-width="1.4" />
+              </g>
+            `).join("")}
+          </svg>`;
+      }
+
+      // V10: 3D Kilometerteller / getallenbord 99 -> ?
+      if (kind === "after99") {
+        return `
+          <svg viewBox="0 0 280 86" width="100%" style="max-width:265px;height:auto;">
+            <rect x="28" y="20" width="96" height="46" rx="10" fill="#0f172a" />
+            <rect x="36" y="26" width="24" height="34" rx="4" fill="#ffffff" /><text x="48" y="49" text-anchor="middle" font-size="18" font-weight="900" fill="#0f172a">0</text>
+            <rect x="64" y="26" width="24" height="34" rx="4" fill="#ffffff" /><text x="76" y="49" text-anchor="middle" font-size="18" font-weight="900" fill="#0f172a">9</text>
+            <rect x="92" y="26" width="24" height="34" rx="4" fill="#ffffff" /><text x="104" y="49" text-anchor="middle" font-size="18" font-weight="900" fill="#0f172a">9</text>
+            <text x="144" y="48" text-anchor="middle" font-size="16" font-weight="900" fill="#16a34a">+1 ▶</text>
+            <rect x="164" y="20" width="96" height="46" rx="10" fill="#1e3a8a" class="anim-float" />
+            <text x="212" y="50" text-anchor="middle" font-size="20" font-weight="900" fill="#fde047">? ? ?</text>
+          </svg>`;
+      }
+
+      // V11: 3D Vlinders langs bloemen (5, 10, 15, ?)
+      if (kind === "butterflies5") {
+        const items = ["5", "10", "15", "?"];
+        return `
+          <svg viewBox="0 0 280 86" width="100%" style="max-width:265px;height:auto;">
+            ${items.map((lbl, i) => {
+              const cx = 42 + i * 64;
+              return `
+                <g class="${lbl === "?" ? "anim-hop" : "anim-float"}" style="animation-delay:${i * 0.15}s">
+                  <ellipse cx="${cx - 9}" cy="34" rx="8" ry="6" fill="#c084fc" stroke="#581c87" stroke-width="1.3" />
+                  <ellipse cx="${cx + 9}" cy="34" rx="8" ry="6" fill="#c084fc" stroke="#581c87" stroke-width="1.3" />
+                  <rect x="${cx - 2}" y="26" width="4" height="16" rx="2" fill="#1e1b4b" />
+                  <circle cx="${cx}" cy="62" r="13" fill="${lbl === "?" ? "#fef08a" : "#fbcfe8"}" stroke="#db2777" stroke-width="1.5" />
+                  <text x="${cx}" y="66" text-anchor="middle" font-size="12" font-weight="900" fill="#0f172a">${lbl}</text>
+                </g>`;
+            }).join("")}
+          </svg>`;
+      }
+
+      // V12: 3D Cactussen in potjes (24, 22, 20, ?)
+      if (kind === "cactus24") {
+        const vals = ["24", "22", "20", "?"];
+        return `
+          <svg viewBox="0 0 280 86" width="100%" style="max-width:265px;height:auto;">
+            ${vals.map((lbl, i) => {
+              const cx = 42 + i * 64;
+              return `
+                <g class="${lbl === "?" ? "anim-hop" : "anim-float"}" style="animation-delay:${i * 0.14}s">
+                  <rect x="${cx - 9}" y="22" width="18" height="28" rx="8" fill="#16a34a" stroke="#14532d" stroke-width="1.4" />
+                  <polygon points="${cx - 12},50 ${cx + 12},50 ${cx + 9},68 ${cx - 9},68" fill="#ea580c" stroke="#7c2d12" stroke-width="1.3" />
+                  <text x="${cx}" y="81" text-anchor="middle" font-size="12" font-weight="900" fill="${lbl === "?" ? "#b45309" : "#0f172a"}">${lbl}</text>
+                </g>`;
+            }).join("")}
+          </svg>`;
+      }
+
+      // V13: 3D Schildpad op route van 0 tot 100
+      if (kind === "turtle100") {
+        return `
+          <svg viewBox="0 0 280 86" width="100%" style="max-width:265px;height:auto;">
+            <line x1="34" y1="66" x2="246" y2="66" stroke="#15803d" stroke-width="3" stroke-linecap="round" />
+            <text x="34" y="80" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">0</text>
+            <text x="140" y="80" text-anchor="middle" font-size="12" font-weight="900" fill="#b45309">?</text>
+            <text x="246" y="80" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">100</text>
+            <g class="anim-hop">
+              <ellipse cx="140" cy="46" rx="22" ry="13" fill="#22c55e" stroke="#14532d" stroke-width="1.6" />
+              <circle cx="166" cy="48" r="7" fill="#86efac" stroke="#14532d" stroke-width="1.4" />
+              <circle cx="118" cy="57" r="4" fill="#4ade80" /><circle cx="158" cy="57" r="4" fill="#4ade80" />
+            </g>
+          </svg>`;
+      }
+
+      // V14: 3D Raket langs planeten (25 -> 40)
+      if (kind === "rocket40_25") {
+        return `
+          <svg viewBox="0 0 280 86" width="100%" style="max-width:265px;height:auto;">
+            <circle cx="52" cy="46" r="18" fill="#60a5fa" stroke="#1e3a8a" stroke-width="1.5" />
+            <text x="52" y="50" text-anchor="middle" font-size="12" font-weight="900" fill="#ffffff">25</text>
+            <g class="anim-hop">
+              <polygon points="140,18 154,48 126,48" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.5" />
+              <rect x="130" y="48" width="20" height="14" rx="3" fill="#f8fafc" stroke="#0f172a" stroke-width="1.4" />
+              <polygon points="133,62 147,62 140,76" fill="#f97316" />
+            </g>
+            <circle cx="228" cy="46" r="18" fill="#fbbf24" stroke="#92400e" stroke-width="1.5" />
+            <text x="228" y="50" text-anchor="middle" font-size="12" font-weight="900" fill="#0f172a">40</text>
+          </svg>`;
+      }
+
+      // V15: 3D Wortels in de tuin (25 wortels in groepjes van 5)
+      if (kind === "carrots25") {
+        const roots = Array.from({ length: 5 }, (_, i) => {
+          const cx = 44 + i * 48;
+          return `
+            <g class="anim-float" style="animation-delay:${i * 0.14}s">
+              <path d="M ${cx - 8} 38 L ${cx + 8} 38 L ${cx} 72 Z" fill="#f97316" stroke="#9a3412" stroke-width="1.4" />
+              <path d="M ${cx} 38 Q ${cx - 8} 20 ${cx - 12} 16 M ${cx} 38 Q ${cx + 8} 20 ${cx + 12} 16" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" />
+            </g>`;
+        }).join("");
+        return `<svg viewBox="0 0 280 86" width="100%" style="max-width:265px;height:auto;">${roots}</svg>`;
+      }
+
+      // V16: 3D Uilen op een tak (3 uilen × 6 sterren)
+      if (kind === "owls3x6") {
+        return `
+          <svg viewBox="0 0 280 86" width="100%" style="max-width:265px;height:auto;">
+            <line x1="30" y1="64" x2="250" y2="64" stroke="#78350f" stroke-width="5" stroke-linecap="round" />
+            ${[76, 140, 204].map((cx, i) => `
+              <g class="anim-float" style="animation-delay:${i * 0.2}s">
+                <ellipse cx="${cx}" cy="46" rx="14" ry="17" fill="#a16207" stroke="#451a03" stroke-width="1.5" />
+                <circle cx="${cx - 5}" cy="41" r="4.5" fill="#fef08a" /><circle cx="${cx + 5}" cy="41" r="4.5" fill="#fef08a" />
+                <polygon points="${cx - 3},45 ${cx + 3},45 ${cx},50" fill="#f97316" />
+              </g>
+            `).join("")}
+          </svg>`;
+      }
+
+      // V17: 3D Zeilbootjes op golven (13 + 7)
+      if (kind === "sailboat13_7") {
+        return `
+          <svg viewBox="0 0 280 86" width="100%" style="max-width:265px;height:auto;">
+            <path d="M 16 66 Q 52 58 88 66 T 160 66 T 232 66 T 264 66" fill="none" stroke="#0284c7" stroke-width="3" />
+            <g class="anim-sway">
+              <polygon points="86,58 144,58 134,68 96,68" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.4" />
+              <line x1="115" y1="18" x2="115" y2="58" stroke="#0f172a" stroke-width="2.2" />
+              <polygon points="115,20 142,52 115,52" fill="#ffffff" stroke="#0284c7" stroke-width="1.4" />
+            </g>
+          </svg>`;
+      }
+
+      // V18: 3D Tulpen in vaas (50 - 8)
+      if (kind === "tulips50_8") {
+        return `
+          <svg viewBox="0 0 260 88" width="100%" style="max-width:245px;height:auto;">
+            <g class="anim-sway">
+              <path d="M 112 52 L 148 52 L 142 78 L 118 78 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="1.5" />
+              <line x1="118" y1="52" x2="104" y2="28" stroke="#16a34a" stroke-width="2.5" />
+              <line x1="130" y1="52" x2="130" y2="22" stroke="#16a34a" stroke-width="2.5" />
+              <line x1="142" y1="52" x2="156" y2="28" stroke="#16a34a" stroke-width="2.5" />
+              <path d="M 96 28 Q 104 14 112 28 Z" fill="#ec4899" />
+              <path d="M 122 22 Q 130 8 138 22 Z" fill="#f43f5e" />
+              <path d="M 148 28 Q 156 14 164 28 Z" fill="#a855f7" />
+            </g>
+          </svg>`;
+      }
+
+      // V19: 3D Poesjes (100, 90, 80, ?)
+      if (kind === "cats100") {
+        const vals = ["100", "90", "80", "?"];
+        return `
+          <svg viewBox="0 0 280 86" width="100%" style="max-width:265px;height:auto;">
+            ${vals.map((lbl, i) => {
+              const cx = 42 + i * 64;
+              return `
+                <g class="${lbl === "?" ? "anim-hop" : "anim-float"}" style="animation-delay:${i * 0.14}s">
+                  <polygon points="${cx - 11},34 ${cx - 5},22 ${cx - 1},34" fill="#fb923c" stroke="#7c2d12" stroke-width="1.2" />
+                  <polygon points="${cx + 11},34 ${cx + 5},22 ${cx + 1},34" fill="#fb923c" stroke="#7c2d12" stroke-width="1.2" />
+                  <circle cx="${cx}" cy="42" r="13" fill="#fdba74" stroke="#7c2d12" stroke-width="1.4" />
+                  <circle cx="${cx - 4}" cy="40" r="1.8" fill="#0f172a" /><circle cx="${cx + 4}" cy="40" r="1.8" fill="#0f172a" />
+                  <text x="${cx}" y="72" text-anchor="middle" font-size="12" font-weight="900" fill="${lbl === "?" ? "#b45309" : "#0f172a"}">${lbl}</text>
+                </g>`;
+            }).join("")}
+          </svg>`;
+      }
+
+      // V20: 3D Schatkist met munten (27 + 13)
+      if (kind === "chest27_13") {
+        return `
+          <svg viewBox="0 0 260 88" width="100%" style="max-width:245px;height:auto;">
+            <g class="anim-float">
+              <rect x="84" y="40" width="92" height="36" rx="6" fill="#92400e" stroke="#451a03" stroke-width="1.8" />
+              <path d="M 84 40 Q 130 16 176 40 Z" fill="#b45309" stroke="#451a03" stroke-width="1.8" />
+              <circle cx="110" cy="36" r="6" fill="#fde047" /><circle cx="130" cy="32" r="6" fill="#fde047" /><circle cx="150" cy="36" r="6" fill="#fde047" />
+              <rect x="124" y="48" width="12" height="14" rx="2" fill="#facc15" stroke="#451a03" stroke-width="1.2" />
+            </g>
+          </svg>`;
+      }
+
+      // V21: 3D Robot met knoppenrooster (4 × 2)
+      if (kind === "robot4x2") {
+        return `
+          <svg viewBox="0 0 260 92" width="100%" style="max-width:245px;height:auto;">
+            <g class="anim-float">
+              <line x1="130" y1="8" x2="130" y2="20" stroke="#475569" stroke-width="2.5" /><circle cx="130" cy="7" r="4" fill="#ef4444" />
+              <rect x="92" y="20" width="76" height="58" rx="10" fill="#cbd5e1" stroke="#1e293b" stroke-width="2" />
+              ${[0, 1].map((r) => [0, 1, 2, 3].map((c) => `
+                <rect x="${102 + c * 14}" y="${30 + r * 18}" width="10" height="12" rx="2" fill="${(r + c) % 2 === 0 ? "#2563eb" : "#16a34a"}" />
+              `).join("")).join("")}
+            </g>
+          </svg>`;
+      }
+
+      // V22: 3D Kubus met hoekpunten (8 hoekpunten)
+      if (kind === "cube3d") {
+        return `
+          <svg viewBox="0 0 260 94" width="100%" style="max-width:245px;height:auto;">
+            <g class="anim-float">
+              ${svgIsoCube(130, 44, 36, "#dbeafe", "#60a5fa", "#1d4ed8", "#0f172a")}
+              <circle cx="130" cy="10" r="4.5" fill="#f59e0b" />
+              <circle cx="161" cy="27" r="4.5" fill="#f59e0b" />
+              <circle cx="130" cy="44" r="4.5" fill="#f59e0b" />
+              <circle cx="99" cy="27" r="4.5" fill="#f59e0b" />
+              <circle cx="161" cy="63" r="4.5" fill="#f59e0b" />
+              <circle cx="130" cy="80" r="4.5" fill="#f59e0b" />
+              <circle cx="99" cy="63" r="4.5" fill="#f59e0b" />
+            </g>
+          </svg>`;
+      }
+
+      // V23: 3D Eekhoorn bij tak van 10 cm (10 : 2 = 5 cm)
+      if (kind === "squirrel10_2") {
+        return `
+          <svg viewBox="0 0 280 86" width="100%" style="max-width:265px;height:auto;">
+            <rect x="44" y="48" width="96" height="14" rx="4" fill="#60a5fa" stroke="#1e3a8a" stroke-width="1.5" />
+            <rect x="140" y="48" width="96" height="14" rx="4" fill="#4ade80" stroke="#14532d" stroke-width="1.5" />
+            <g class="anim-hop">
+              <ellipse cx="140" cy="34" rx="10" ry="8" fill="#d97706" stroke="#78350f" stroke-width="1.4" />
+              <path d="M 130 34 Q 114 20 124 12" fill="none" stroke="#b45309" stroke-width="5" stroke-linecap="round" />
+            </g>
+            <text x="140" y="78" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">10 cm → 2 gelijke delen</text>
+          </svg>`;
+      }
+
+      // V24: 3D Feestbord met ballonnen (5 cm × 3 cm)
+      if (kind === "balloons5x3") {
+        return `
+          <svg viewBox="0 0 260 92" width="100%" style="max-width:245px;height:auto;">
+            <g class="anim-float">
+              <rect x="64" y="34" width="132" height="44" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="2.2" />
+              <text x="130" y="60" text-anchor="middle" font-size="13" font-weight="900" fill="#1e3a8a">5 cm × 3 cm</text>
+              <circle cx="96" cy="20" r="9" fill="#ef4444" /><circle cx="130" cy="16" r="9" fill="#facc15" /><circle cx="164" cy="20" r="9" fill="#22c55e" />
+            </g>
+          </svg>`;
+      }
+
+      // V25: 3D Vierkant cadeaupakket (4 cm × 4 cm)
+      if (kind === "gift4x4") {
+        return `
+          <svg viewBox="0 0 260 92" width="100%" style="max-width:245px;height:auto;">
+            <g class="anim-float">
+              <rect x="94" y="24" width="72" height="54" rx="8" fill="#fde68a" stroke="#b45309" stroke-width="2" />
+              <line x1="130" y1="24" x2="130" y2="78" stroke="#ef4444" stroke-width="5" />
+              <line x1="94" y1="51" x2="166" y2="51" stroke="#ef4444" stroke-width="5" />
+              <text x="130" y="16" text-anchor="middle" font-size="11" font-weight="900" fill="#92400e">4 cm × 4 cm</text>
+            </g>
+          </svg>`;
+      }
+
+      // V26: 3D Dennenbomen (€ 6 × 4)
+      if (kind === "pines6x4") {
+        return `
+          <svg viewBox="0 0 280 86" width="100%" style="max-width:265px;height:auto;">
+            ${[0, 1, 2, 3].map((i) => {
+              const cx = 46 + i * 62;
+              return `
+                <g class="anim-float" style="animation-delay:${i * 0.15}s">
+                  <rect x="${cx - 4}" y="62" width="8" height="12" fill="#78350f" />
+                  <polygon points="${cx},18 ${cx - 18},44 ${cx + 18},44" fill="#16a34a" stroke="#14532d" stroke-width="1.3" />
+                  <polygon points="${cx},34 ${cx - 21},62 ${cx + 21},62" fill="#22c55e" stroke="#14532d" stroke-width="1.3" />
+                </g>`;
+            }).join("")}
+          </svg>`;
+      }
+
+      // V27: 3D Hondje bij hondenmand (€ 20 − € 14)
+      if (kind === "dog20_14") {
+        return `
+          <svg viewBox="0 0 260 88" width="100%" style="max-width:245px;height:auto;">
+            <g class="anim-hop">
+              <ellipse cx="130" cy="64" rx="34" ry="12" fill="#93c5fd" stroke="#1e3a8a" stroke-width="1.6" />
+              <circle cx="130" cy="44" r="14" fill="#d6b48c" stroke="#5c4033" stroke-width="1.5" />
+              <ellipse cx="115" cy="44" rx="5" ry="9" fill="#8b5a2b" /><ellipse cx="145" cy="44" rx="5" ry="9" fill="#8b5a2b" />
+              <circle cx="125" cy="42" r="2" fill="#0f172a" /><circle cx="135" cy="42" r="2" fill="#0f172a" />
+            </g>
+          </svg>`;
+      }
+
+      // V28: 3D Auto op brug (45 minuten)
+      if (kind === "car45") {
+        return `
+          <svg viewBox="0 0 280 86" width="100%" style="max-width:265px;height:auto;">
+            <rect x="20" y="62" width="240" height="8" rx="4" fill="#64748b" />
+            <g class="anim-float">
+              <rect x="86" y="42" width="108" height="18" rx="6" fill="#2563eb" stroke="#0f172a" stroke-width="1.5" />
+              <polygon points="104,42 118,28 162,28 176,42" fill="#93c5fd" stroke="#0f172a" stroke-width="1.5" />
+              <circle cx="110" cy="62" r="8" fill="#0f172a" /><circle cx="170" cy="62" r="8" fill="#0f172a" />
+            </g>
+          </svg>`;
+      }
+
+      // V29: 3D Verjaardagstaart met kaarsjes (3 × 4 = 12)
+      if (kind === "cake3x4") {
+        const candles = Array.from({ length: 6 }, (_, i) => {
+          const cx = 86 + i * 18;
+          return `
+            <rect x="${cx - 2.5}" y="28" width="5" height="16" rx="1.5" fill="#f472b6" />
+            <circle cx="${cx}" cy="24" r="3.5" fill="#fde047" class="anim-hop" />
+          `;
+        }).join("");
+        return `
+          <svg viewBox="0 0 260 92" width="100%" style="max-width:245px;height:auto;">
+            <g class="anim-float">
+              <rect x="70" y="44" width="120" height="32" rx="10" fill="#fbcfe8" stroke="#9d174d" stroke-width="1.8" />
+              <path d="M 70 50 Q 90 60 110 50 T 150 50 T 190 50" fill="none" stroke="#ffffff" stroke-width="3" />
+              ${candles}
+            </g>
+          </svg>`;
+      }
+
+      // V30: 3D Sterrenhemel & maan (50 + 25 = 75)
+      return `
+        <svg viewBox="0 0 280 86" width="100%" style="max-width:265px;height:auto;">
+          <circle cx="64" cy="42" r="20" fill="#fde047" stroke="#ca8a04" stroke-width="1.5" class="anim-float" />
+          <circle cx="72" cy="36" r="17" fill="#ffffff" />
+          ${[128, 174, 222].map((sx, i) => `
+            <g class="anim-hop" style="animation-delay:${i * 0.22}s">
+              <polygon points="${sx},22 ${sx + 5},34 ${sx + 18},34 ${sx + 8},42 ${sx + 12},54 ${sx},47 ${sx - 12},54 ${sx - 8},42 ${sx - 18},34 ${sx - 5},34" fill="#facc15" stroke="#ca8a04" stroke-width="1.2" />
+            </g>
+          `).join("")}
+        </svg>`;
+    }
+
+    /* =====================================================================
+       PAGINA-INHOUD (PAG. 1 VOOROMSLAG, PAG. 2-3 INSTRUCTIES, PAG. 4-33 VRAGEN, PAG. 34 INLEVEREN)
+       ===================================================================== */
+    function renderInPageFooter(pageNum) {
+      const isLeft = pageNum % 2 === 0;
+      if (isLeft) {
+        return `
+          <div class="page-footer-num">
+            <button type="button" class="in-page-nav-btn" onclick="turnPrev()">◀ Vorige</button>
+            <span>rekenslim.nl · Pagina ${pageNum}</span>
+          </div>
+        `;
+      }
+      const isLast = pageNum >= TOTAL_PAGES;
+      return `
+        <div class="page-footer-num">
+          <span>Pagina ${pageNum}</span>
+          <button type="button" class="in-page-nav-btn" ${isLast ? "disabled" : ""} onclick="turnNext()">Volgende ▶</button>
+        </div>
+      `;
+    }
+
+    function renderPageContent(pageNum) {
+      if (pageNum === 2) {
+        return `
+          <div>
+            <span class="page-header-tag">Instructies · Blad 1</span>
+            <h2 class="page-title">Zo werk je met dit 3D-boek</h2>
+            <div class="page-body">
+              <div class="rule-box">
+                <p style="margin:0 0 6px;"><strong>1. Bladeren:</strong> Gebruik <strong>◀ Vorige</strong> en <strong>Volgende ▶</strong> onderin de bladzijde, druk op ◀ / ▶ of veeg op je scherm.</p>
+                <p style="margin:0 0 6px;"><strong>2. Antwoord invullen:</strong> Typ je antwoord in het invulvak of gebruik het cijfertoetsenbord, en klik daarna op <strong>Antwoord invullen</strong>.</p>
+                <p style="margin:0;"><strong>3. Inleveren:</strong> Ben je klaar? Klik dan op <strong>✅ Test inleveren</strong>.</p>
+              </div>
+              <div class="diagram-box">${render3dDrawing("ladybugs7")}</div>
+              <div class="toc-list">
+                <button type="button" class="toc-btn" onclick="jumpToPage(4)"><span>Start opdracht 1 ▶ (Getalbegrip)</span><span>Pag. 4</span></button>
+                <button type="button" class="toc-btn" onclick="jumpToPage(14)"><span>Naar Vraag 11: Getallenlijn &amp; patronen</span><span>Pag. 14</span></button>
+                <button type="button" class="toc-btn" onclick="jumpToPage(24)"><span>Naar Vraag 21: Ruimtelijk &amp; rekenen</span><span>Pag. 24</span></button>
+              </div>
+            </div>
+          </div>
+          ${renderInPageFooter(2)}
+        `;
+      }
+
+      if (pageNum === 3) {
+        return `
+          <div>
+            <span class="page-header-tag">Instructies · Blad 2</span>
+            <h2 class="page-title">Handige tips tijdens het maken</h2>
+            <div class="page-body">
+              <div class="rule-box">
+                <p style="margin:0 0 6px;">• Neem rustig de tijd en bekijk eerst de 3D-tekening bij elke opdracht.</p>
+                <p style="margin:0 0 6px;">• Gebruik het <strong>Kladblaadje</strong> als je even wilt opschrijven hoe je rekent.</p>
+                <p style="margin:0;">• Tijdens het maken en na het inleveren zie je geen cijfers of uitslagen; alles wordt rustig opgeslagen.</p>
+              </div>
+              <div class="diagram-box">${render3dDrawing("turtle100")}</div>
+              <div class="action-row" style="margin-top:12px;">
+                <button type="button" class="btn-submit-green" onclick="jumpToPage(4)">Start opdracht 1 ▶</button>
+              </div>
+            </div>
+          </div>
+          ${renderInPageFooter(3)}
+        `;
+      }
+
+      if (pageNum >= 4 && pageNum <= 33) {
+        const q = QUESTIONS[pageNum - 4];
+        const st = answersState[q.id];
+        if (!st.openedAt) {
+          st.openedAt = Date.now();
+        }
+
+        const isActive = activeQuestionId === q.id;
+        const hasValue = Boolean(st.userAnswer && st.userAnswer.trim() !== "");
+        const inputClasses = [
+          "answer-input",
+          isActive ? "is-active" : "",
+          hasValue ? "is-saved" : ""
+        ].filter(Boolean).join(" ");
+
+        const unitSuffix = q.unit ? ` (${q.unit})` : "";
+        const keys = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "-", "⌫"];
+
+        const isLastQuestion = q.id === 30;
+        const submitAfterLastHtml = isLastQuestion
+          ? `<button type="button" class="btn-submit-green" onclick="submitTest()">✅ Test inleveren</button>`
+          : "";
+
+        return `
+          <div>
+            <span class="page-header-tag">Vraag ${q.id} van 30 · ${q.partLabel}</span>
+            <h2 class="page-title">Onderzoeksvraag ${q.id}</h2>
+            <div class="page-body">
+              <div class="diagram-box">${render3dDrawing(q.figure)}</div>
+              <div class="exercise-prompt">${escapeHtml(q.prompt)}</div>
+
+              <label for="ans-input-${q.id}" style="display:block;font-size:0.84rem;font-weight:700;color:var(--ink-muted);margin-bottom:4px;">Antwoord${escapeHtml(unitSuffix)}</label>
+              <input
+                type="text"
+                id="ans-input-${q.id}"
+                class="${inputClasses}"
+                value="${escapeAttr(st.userAnswer)}"
+                placeholder=""
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                onfocus="setActiveQuestion(${q.id})"
+                oninput="onAnswerInput(${q.id}, this.value)"
+              />
+
+              <div class="keypad-row" role="group" aria-label="Cijfertoetsenbord vraag ${q.id}">
+                ${keys.map((k) => `<button type="button" class="key-btn" onclick="insertKey(${q.id}, '${k}')">${k}</button>`).join("")}
+              </div>
+
+              <div class="action-row">
+                <button type="button" class="btn-fill-answer" onclick="fillAnswerAction(${q.id})">Antwoord invullen</button>
+                <button type="button" class="btn-secondary" onclick="toggleScratchpad(${q.id})">Kladblaadje</button>
+                ${submitAfterLastHtml}
+              </div>
+
+              <div id="scratchpad-wrap-${q.id}" class="scratchpad-box" style="display:${st.scratchpadOpen ? "block" : "none"};">
+                <label for="scratch-${q.id}" class="scratchpad-label">Kladblaadje</label>
+                <textarea
+                  id="scratch-${q.id}"
+                  class="scratchpad-area"
+                  placeholder=""
+                  oninput="onScratchpadInput(${q.id}, this.value)"
+                >${escapeHtml(st.scratchpad)}</textarea>
+              </div>
+
+              ${st.savedNote ? `<div id="note-${q.id}" class="feedback-box info">${escapeHtml(st.savedNote)}</div>` : `<div id="note-${q.id}" style="display:none;"></div>`}
+            </div>
+          </div>
+          ${renderInPageFooter(pageNum)}
+        `;
+      }
+
+      return renderBackCoverWithSubmit();
+    }
+
+    function renderBackCoverWithSubmit() {
+      const answeredCount = QUESTIONS.filter((q) => answersState[q.id].userAnswer.trim() !== "").length;
+      const dotsHtml = QUESTIONS.map((q) => {
+        const done = answersState[q.id].userAnswer.trim() !== "";
+        const targetPage = q.id + 3;
+        return `<button type="button" class="q-dot ${done ? "answered" : ""}" onclick="jumpToPage(${targetPage})" title="Ga naar vraag ${q.id}">${q.id}</button>`;
+      }).join("");
+
+      const statusBanner = testSubmitted
+        ? `<div class="feedback-box ok" style="text-align:left;margin-bottom:10px;">
+             ✔ Dankjewel! Je test is netjes ingeleverd en verzonden.
+           </div>`
+        : `<div class="feedback-box info" style="text-align:left;margin-bottom:10px;">
+             Ingevulde vragen: <strong>${answeredCount} / 30</strong>. Klik hieronder op <strong>✅ Test inleveren</strong> om je werk af te ronden.
+           </div>`;
+
+      return `
+        <div class="back-cover-card" style="background:#ffffff;color:var(--ink-main);text-align:left;justify-content:space-between;">
+          <div>
+            <span class="page-header-tag">Afronden &amp; Inleveren</span>
+            <h2 class="page-title" style="margin-bottom:6px;">Test afronden</h2>
+            <p style="margin:0 0 10px;font-size:0.9rem;color:var(--ink-muted);">Klik op een vraagnummer om terug te kijken of lever direct in.</p>
+            ${statusBanner}
+            <div class="q-map">${dotsHtml}</div>
+          </div>
+
+          <div>
+            <div class="action-row" style="margin-top:12px;">
+              <button type="button" class="btn-submit-green" onclick="submitTest()">✅ Test inleveren</button>
+              <button type="button" class="btn-secondary" onclick="startNewAttempt()">Nieuwe poging</button>
+            </div>
+            ${renderInPageFooter(34)}
+          </div>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       DIRECTE, NIET-BLOKKERENDE 3D-PAGINAROL & NAVIGATIE
+       ===================================================================== */
+    function getSpreadPair(page) {
+      if (page <= 1) return { mode: "cover", left: 1, right: null };
+      if (page >= TOTAL_PAGES) return { mode: "spread", left: 33, right: 34 };
+      const left = page % 2 === 0 ? page : page - 1;
+      const right = Math.min(TOTAL_PAGES, left + 1);
+      return { mode: "spread", left, right };
+    }
+
+    function renderBook() {
+      const bookEl = document.getElementById("book-3d");
+      const indicatorEl = document.getElementById("page-indicator");
+      const jumpSelect = document.getElementById("jump-select");
+
+      const spineHtml = `<div class="book-spine" aria-hidden="true"></div>`;
+
+      if (currentPage === 1) {
+        bookEl.className = "book-3d is-cover";
+        bookEl.innerHTML = spineHtml + `
+          <div class="cover-card" onclick="handleSurfaceClick(event, 'cover')">
+            <span class="cover-brand">rekenslim.nl</span>
+            <div>
+              <h1 class="cover-title">Dyscalculie onderzoek en test</h1>
+              <p class="cover-subtitle">3D Boek · 30 onderzoeksvragen</p>
+            </div>
+            <div style="width:100%;">${renderCover3dIllustration()}</div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;">
+              <button type="button" class="cover-open-btn" onclick="event.stopPropagation(); turnNext();">Open het 3D-boek ▶</button>
+              <div class="cover-author-footer">Auteur: Mehdi el Mourabit</div>
+            </div>
+          </div>
+        `;
+        if (indicatorEl) indicatorEl.textContent = "Pagina 1 van 34 (Vooromslag)";
+      } else {
+        const pair = getSpreadPair(currentPage);
+        bookEl.className = "book-3d is-spread";
+
+        const leftHtml = renderPageContent(pair.left);
+        const rightHtml = renderPageContent(pair.right);
+
+        bookEl.innerHTML = spineHtml + `
+          <div class="spread-page left-page" onclick="handleSurfaceClick(event, 'left')">
+            ${leftHtml}
+          </div>
+          <div class="spread-page right-page" onclick="handleSurfaceClick(event, 'right')">
+            ${rightHtml}
+          </div>
+        `;
+
+        if (indicatorEl) indicatorEl.textContent = `Pagina ${pair.left}–${pair.right} van ${TOTAL_PAGES}`;
+      }
+
+      if (jumpSelect) {
+        const opts = Array.from(jumpSelect.options).map((o) => parseInt(o.value, 10));
+        let best = 1;
+        for (const v of opts) {
+          if (v <= currentPage) best = v;
+        }
+        jumpSelect.value = String(best);
+      }
+
+      updateAttemptBadge();
+    }
+
+    function playNonBlockingLeafRoll(direction, fromCover) {
+      const bookEl = document.getElementById("book-3d");
+      if (!bookEl) return;
+
+      const oldLeaf = bookEl.querySelector(".turning-leaf");
+      if (oldLeaf) oldLeaf.remove();
+
+      const leaf = document.createElement("div");
+      leaf.className = "turning-leaf " + (
+        fromCover
+          ? "flip-forward from-cover"
+          : (direction === "next" ? "flip-forward" : "flip-backward")
+      );
+
+      leaf.innerHTML = `
+        <div class="leaf-face front" style="background:linear-gradient(155deg,#1d4ed8 0%,#0c2f6b 100%);">
+          <div class="leaf-crease"></div>
+        </div>
+        <div class="leaf-face back" style="background:var(--paper);">
+          <div class="leaf-crease"></div>
+        </div>
+      `;
+
+      bookEl.appendChild(leaf);
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          leaf.classList.add("active");
+        });
+      });
+
+      setTimeout(() => {
+        if (leaf.parentNode) leaf.remove();
+      }, 460);
+    }
+
+    function turnNext() {
+      flushCurrentPageTime();
+      if (currentPage === 1) {
+        currentPage = 2;
+        renderBook();
+        playNonBlockingLeafRoll("next", true);
+        return;
+      }
+      const pair = getSpreadPair(currentPage);
+      if (pair.right >= TOTAL_PAGES) return;
+      currentPage = Math.min(TOTAL_PAGES, pair.right + 1);
+      renderBook();
+      playNonBlockingLeafRoll("next", false);
+    }
+
+    function turnPrev() {
+      flushCurrentPageTime();
+      if (currentPage <= 1) return;
+      if (currentPage <= 3) {
+        currentPage = 1;
+        renderBook();
+        playNonBlockingLeafRoll("prev", false);
+        return;
+      }
+      const pair = getSpreadPair(currentPage);
+      currentPage = Math.max(2, pair.left - 2);
+      renderBook();
+      playNonBlockingLeafRoll("prev", false);
+    }
+
+    function jumpToPage(val) {
+      const num = parseInt(val, 10);
+      if (Number.isNaN(num)) return;
+      flushCurrentPageTime();
+      currentPage = Math.min(TOTAL_PAGES, Math.max(1, num));
+      renderBook();
+    }
+
+    function isInteractiveTarget(el) {
+      if (!el) return false;
+      return Boolean(
+        el.closest("button, input, textarea, select, label, a, .scratchpad-box, .keypad-row, .action-row, .q-map")
+      );
+    }
+
+    function handleSurfaceClick(event, side) {
+      if (isInteractiveTarget(event.target)) return;
+      const sel = window.getSelection ? window.getSelection().toString() : "";
+      if (sel && sel.length > 0) return;
+
+      if (side === "cover" || side === "right") {
+        turnNext();
+      } else if (side === "left") {
+        turnPrev();
+      }
+    }
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchOnInteractive = false;
+
+    document.addEventListener("touchstart", (e) => {
+      if (!e.touches || e.touches.length === 0) return;
+      touchOnInteractive = isInteractiveTarget(e.target);
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    document.addEventListener("touchend", (e) => {
+      if (touchOnInteractive || !e.changedTouches || e.changedTouches.length === 0) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+        if (dx < 0) turnNext();
+        else turnPrev();
+      }
+    }, { passive: true });
+
+    document.addEventListener("keydown", (e) => {
+      const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : "";
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      if (e.key === "ArrowRight") turnNext();
+      if (e.key === "ArrowLeft") turnPrev();
+    });
+
+    /* =====================================================================
+       ANTWOORD INVULLEN & INVOER
+       ===================================================================== */
+    function setActiveQuestion(id) {
+      activeQuestionId = id;
+      const input = document.getElementById(`ans-input-${id}`);
+      if (input) input.classList.add("is-active");
+    }
+
+    function onAnswerInput(id, val) {
+      answersState[id].userAnswer = val;
+      const input = document.getElementById(`ans-input-${id}`);
+      if (input) {
+        if (val.trim() !== "") input.classList.add("is-saved");
+        else input.classList.remove("is-saved");
+      }
+    }
+
+    function fillAnswerAction(id) {
+      setActiveQuestion(id);
+      const input = document.getElementById(`ans-input-${id}`);
+      const noteEl = document.getElementById(`note-${id}`);
+      if (input) {
+        input.focus();
+        const val = input.value.trim();
+        answersState[id].userAnswer = input.value;
+        if (val !== "") {
+          answersState[id].savedNote = `Antwoord "${val}" staat klaar voor de inlevering.`;
+          input.classList.add("is-saved");
+        } else {
+          answersState[id].savedNote = "Typ nu een getal in het vak of gebruik het toetsenbord hieronder.";
+        }
+        if (noteEl) {
+          noteEl.className = "feedback-box info";
+          noteEl.style.display = "block";
+          noteEl.textContent = answersState[id].savedNote;
+        }
+      }
+    }
+
+    function insertKey(id, key) {
+      setActiveQuestion(id);
+      const input = document.getElementById(`ans-input-${id}`);
+      if (!input) return;
+
+      if (key === "⌫") {
+        input.value = input.value.slice(0, -1);
+      } else {
+        const start = input.selectionStart ?? input.value.length;
+        const end = input.selectionEnd ?? input.value.length;
+        input.value = input.value.slice(0, start) + key + input.value.slice(end);
+        const nextPos = start + key.length;
+        input.focus();
+        input.setSelectionRange(nextPos, nextPos);
+      }
+
+      answersState[id].userAnswer = input.value;
+      if (input.value.trim() !== "") input.classList.add("is-saved");
+      else input.classList.remove("is-saved");
+    }
+
+    function onScratchpadInput(id, val) {
+      answersState[id].scratchpad = val;
+    }
+
+    function toggleScratchpad(id) {
+      answersState[id].scratchpadOpen = !answersState[id].scratchpadOpen;
+      const wrap = document.getElementById(`scratchpad-wrap-${id}`);
+      if (wrap) {
+        wrap.style.display = answersState[id].scratchpadOpen ? "block" : "none";
+      }
+    }
+
+    function flushCurrentPageTime() {
+      if (currentPage >= 4 && currentPage <= 33) {
+        const q = QUESTIONS[currentPage - 4];
+        const st = answersState[q.id];
+        if (st.openedAt) {
+          st.timeSec += Math.max(0, Math.round((Date.now() - st.openedAt) / 1000));
+          st.openedAt = Date.now();
+        }
+      }
+    }
+
+    /* =====================================================================
+       EENMALIGE OPSLAG & VERZENDING BIJ KLIK OP '✅ Test inleveren'
+       ===================================================================== */
+    function buildEvaluationSummary() {
+      flushCurrentPageTime();
+
+      const goodItems = [];
+      const badItems = [];
+
+      const details = QUESTIONS.map((q) => {
+        const st = answersState[q.id];
+        const raw = (st.userAnswer || "").trim();
+        const isCorrect = isQuestionCorrect(q, raw);
+        const rtMs = (st.timeSec || 0) * 1000;
+        const item = {
+          vraag: q.id,
+          onderdeel: q.partLabel,
+          opdracht: q.prompt,
+          ingevuldAntwoord: raw !== "" ? raw : "(geen antwoord ingevuld)",
+          juistAntwoord: formatExpected(q),
+          isCorrect: isCorrect,
+          statusLabel: isCorrect ? "GOED" : "FOUT",
+          tijdSec: st.timeSec || 0,
+          rtMs: rtMs
+        };
+        if (isCorrect) goodItems.push(item);
+        else badItems.push(item);
+        return item;
+      });
+
+      const score = goodItems.length;
+      const total = QUESTIONS.length;
+      const percentage = Math.round((score / total) * 100);
+      const grade = Math.round(Math.min(10, Math.max(1, 1 + (score / total) * 9)) * 10) / 10;
+
+      return {
+        score,
+        total,
+        percentage,
+        grade,
+        goodItems,
+        badItems,
+        details
+      };
+    }
+
+    function submitTest() {
+      if (!testSubmitted) {
+        testSubmitted = true;
+        const evalData = buildEvaluationSummary();
+
+        const part1Correct = evalData.details.filter((d) => d.vraag <= 10 && d.isCorrect).length;
+        const part2Correct = evalData.details.filter((d) => d.vraag >= 11 && d.vraag <= 20 && d.isCorrect).length;
+        const part3Correct = evalData.details.filter((d) => d.vraag >= 21 && d.isCorrect).length;
+
+        const foutPatronen = [];
+        if (part1Correct < 7) foutPatronen.push("Signaal op getalbegrip, subitiseren en hoeveelheidsinschatting (deel 1)");
+        if (part2Correct < 7) foutPatronen.push("Signaal op getallenlijnpositie, ordenen en rekenpatronen (deel 2)");
+        if (part3Correct < 7) foutPatronen.push("Signaal op ruimtelijk inzicht en toegepast rekenen (deel 3)");
+
+        const payload = {
+          boek: "Dyscalculie onderzoek en test · 3D Boek",
+          bron: "rekenslim.nl",
+          auteur: "Mehdi el Mourabit",
+          poging: attemptNumber,
+          pogingLabel: attemptNumber === 1 ? "1e poging" : `${attemptNumber}e poging`,
+          isHerhaling: attemptNumber >= 2,
+          status: "ingeleverd",
+          score: evalData.score,
+          totaal: evalData.total,
+          percentage: evalData.percentage,
+          cijfer: evalData.grade,
+          subtestScores: {
+            getalbegrip: { goed: part1Correct, totaal: 10 },
+            getallenlijnPatronen: { goed: part2Correct, totaal: 10 },
+            ruimtelijkToegepast: { goed: part3Correct, totaal: 10 }
+          },
+          foutPatronen: foutPatronen,
+          kortVerslag: foutPatronen.length === 0
+            ? "Geen opvallende uitvalpatronen zichtbaar op de 30 screeningstaken."
+            : `Aandachtspunten gesignaleerd: ${foutPatronen.join("; ")}.`,
+          goedAantal: evalData.goodItems.length,
+          foutAantal: evalData.badItems.length,
+          goedVragen: evalData.goodItems,
+          foutVragen: evalData.badItems,
+          details: evalData.details,
+          ingeleverdOp: new Date().toISOString()
+        };
+
+        try {
+          const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+          existing.unshift(payload);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+        } catch (e) {
+          // Negeer storage-fouten
+        }
+
+        try {
+          if (window.parent) {
+            window.parent.postMessage({ type: "domain-result", result: { ...payload, rawAnswers: QUESTIONS.map(q => ({ id: q.id, ...answersState[q.id] })) } }, "*");
+          }
+        } catch (e) {
+          // Negeer postMessage-fouten
+        }
+      }
+
+      currentPage = 34;
+      renderBook();
+    }
+
+    function startNewAttempt() {
+      attemptNumber += 1;
+      testSubmitted = false;
+      activeQuestionId = null;
+
+      QUESTIONS.forEach((q) => {
+        answersState[q.id] = {
+          userAnswer: "",
+          scratchpad: "",
+          scratchpadOpen: false,
+          savedNote: "",
+          timeSec: 0,
+          openedAt: null
+        };
+      });
+
+      currentPage = 1;
+      renderBook();
+    }
+
+    function updateAttemptBadge() {
+      const badge = document.getElementById("attempt-badge");
+      if (!badge) return;
+      if (attemptNumber >= 2) {
+        badge.textContent = `${attemptNumber}e poging`;
+        badge.classList.add("retry-attempt");
+      } else {
+        badge.textContent = "1e poging";
+        badge.classList.remove("retry-attempt");
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    renderBook();
+  </script>
+</body>
+</html>

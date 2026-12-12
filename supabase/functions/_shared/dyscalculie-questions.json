@@ -1,0 +1,272 @@
+[
+  {
+    "id": 1,
+    "part": 1,
+    "partLabel": "Getalbegrip & hoeveelheden",
+    "prompt": "Tel de 3D-lieveheersbeestjes. Hoeveel lieveheersbeestjes zie je in totaal?",
+    "answerNum": 7,
+    "unit": "lieveheersbeestjes",
+    "figure": "ladybugs7"
+  },
+  {
+    "id": 2,
+    "part": 1,
+    "partLabel": "Getalbegrip & hoeveelheden",
+    "prompt": "Welk getal staat op de waterlelie precies tussen 18 en 20?",
+    "answerNum": 19,
+    "unit": "",
+    "figure": "frogs18_20"
+  },
+  {
+    "id": 3,
+    "part": 1,
+    "partLabel": "Getalbegrip & hoeveelheden",
+    "prompt": "Hoeveel zonnebloemen staan er samen op deze zonnige rij?",
+    "answerNum": 6,
+    "unit": "zonnebloemen",
+    "figure": "sunflowers6"
+  },
+  {
+    "id": 4,
+    "part": 1,
+    "partLabel": "Getalbegrip & hoeveelheden",
+    "prompt": "Er rijden 14 treinwagons voorbij en er koppelen er 5 aan. Hoeveel wagons zijn het nu?",
+    "answerNum": 19,
+    "unit": "wagons",
+    "figure": "train14_5"
+  },
+  {
+    "id": 5,
+    "part": 1,
+    "partLabel": "Getalbegrip & hoeveelheden",
+    "prompt": "Aan de appelboom hangen 16 appels. Je plukt er 6. Hoeveel appels blijven er hangen?",
+    "answerNum": 10,
+    "unit": "appels",
+    "figure": "appleTree16_6"
+  },
+  {
+    "id": 6,
+    "part": 1,
+    "partLabel": "Getalbegrip & hoeveelheden",
+    "prompt": "In het aquarium zwemmen 35 vissen. Er komen 10 vissen bij. Hoeveel vissen zijn het nu?",
+    "answerNum": 45,
+    "unit": "vissen",
+    "figure": "fish35_10"
+  },
+  {
+    "id": 7,
+    "part": 1,
+    "partLabel": "Getalbegrip & hoeveelheden",
+    "prompt": "Bij de bijenkorf vliegen 80 bijen. Er vliegen er 10 weg naar de bloemen. Hoeveel blijven er?",
+    "answerNum": 70,
+    "unit": "bijen",
+    "figure": "bees80_10"
+  },
+  {
+    "id": 8,
+    "part": 1,
+    "partLabel": "Getalbegrip & hoeveelheden",
+    "prompt": "In het bos staan 12 paddenstoelen. Het dubbele aantal is hoeveel paddenstoelen?",
+    "answerNum": 24,
+    "unit": "paddenstoelen",
+    "figure": "mushrooms12"
+  },
+  {
+    "id": 9,
+    "part": 1,
+    "partLabel": "Getalbegrip & hoeveelheden",
+    "prompt": "Er zijn 30 ijsbolletjes verdeeld over 2 gelijke ijsco's. Hoeveel bolletjes krijgt één ijsco?",
+    "answerNum": 15,
+    "unit": "bolletjes",
+    "figure": "icecream30"
+  },
+  {
+    "id": 10,
+    "part": 1,
+    "partLabel": "Getalbegrip & hoeveelheden",
+    "prompt": "Welk getal komt direct na 99?",
+    "answerNum": 100,
+    "unit": "",
+    "figure": "after99"
+  },
+  {
+    "id": 11,
+    "part": 2,
+    "partLabel": "Getallenlijn & rekenpatronen",
+    "prompt": "De vlinders vliegen langs bloemen met 5, 10, 15, ... Welk getal komt op de volgende bloem?",
+    "answerNum": 20,
+    "unit": "",
+    "figure": "butterflies5"
+  },
+  {
+    "id": 12,
+    "part": 2,
+    "partLabel": "Getallenlijn & rekenpatronen",
+    "prompt": "Kijk naar de cactussen: 24, 22, 20, ... Welk getal komt op de volgende cactus?",
+    "answerNum": 18,
+    "unit": "",
+    "figure": "cactus24"
+  },
+  {
+    "id": 13,
+    "part": 2,
+    "partLabel": "Getallenlijn & rekenpatronen",
+    "prompt": "De schildpad wandelt langs een route van 0 tot 100. Op welk getal ligt precies het midden?",
+    "answerNum": 50,
+    "unit": "",
+    "figure": "turtle100"
+  },
+  {
+    "id": 14,
+    "part": 2,
+    "partLabel": "Getallenlijn & rekenpatronen",
+    "prompt": "De raket vliegt van planeet 25 naar planeet 40. Hoeveel stappen is het verschil?",
+    "answerNum": 15,
+    "unit": "stappen",
+    "figure": "rocket40_25"
+  },
+  {
+    "id": 15,
+    "part": 2,
+    "partLabel": "Getallenlijn & rekenpatronen",
+    "prompt": "In de tuin liggen 25 wortels in groepjes van 5. Hoeveel groepjes van 5 zijn dat?",
+    "answerNum": 5,
+    "unit": "groepjes",
+    "figure": "carrots25"
+  },
+  {
+    "id": 16,
+    "part": 2,
+    "partLabel": "Getallenlijn & rekenpatronen",
+    "prompt": "Er zitten 3 uilen op een tak en elke uil ziet 6 sterren. Hoeveel sterren zijn dat samen?",
+    "answerNum": 18,
+    "unit": "sterren",
+    "figure": "owls3x6"
+  },
+  {
+    "id": 17,
+    "part": 2,
+    "partLabel": "Getallenlijn & rekenpatronen",
+    "prompt": "Het zeilbootje vaart voorbij boei 13 nog 7 meter verder. Bij welke meter is het bootje?",
+    "answerNum": 20,
+    "unit": "meter",
+    "figure": "sailboat13_7"
+  },
+  {
+    "id": 18,
+    "part": 2,
+    "partLabel": "Getallenlijn & rekenpatronen",
+    "prompt": "In de bloemenvaas staan 50 tulpen; 8 tulpen zijn al geplukt. Hoeveel staan er nog?",
+    "answerNum": 42,
+    "unit": "tulpen",
+    "figure": "tulips50_8"
+  },
+  {
+    "id": 19,
+    "part": 2,
+    "partLabel": "Getallenlijn & rekenpatronen",
+    "prompt": "De poesjes springen terug: 100, 90, 80, ... Welk getal komt als volgende?",
+    "answerNum": 70,
+    "unit": "",
+    "figure": "cats100"
+  },
+  {
+    "id": 20,
+    "part": 2,
+    "partLabel": "Getallenlijn & rekenpatronen",
+    "prompt": "In de schatkist liggen 27 gouden munten en je vindt er 13 bij. Hoeveel munten heb je nu?",
+    "answerNum": 40,
+    "unit": "munten",
+    "figure": "chest27_13"
+  },
+  {
+    "id": 21,
+    "part": 3,
+    "partLabel": "Ruimtelijk inzicht & toegepast rekenen",
+    "prompt": "Een 3D-robot heeft een paneel van 4 knoppen breed en 2 rijen hoog. Hoeveel knoppen zijn het?",
+    "answerNum": 8,
+    "unit": "knoppen",
+    "figure": "robot4x2"
+  },
+  {
+    "id": 22,
+    "part": 3,
+    "partLabel": "Ruimtelijk inzicht & toegepast rekenen",
+    "prompt": "Een 3D-kubus heeft 6 vlakken. Hoeveel hoekpunten heeft een kubus?",
+    "answerNum": 8,
+    "unit": "hoekpunten",
+    "figure": "cube3d"
+  },
+  {
+    "id": 23,
+    "part": 3,
+    "partLabel": "Ruimtelijk inzicht & toegepast rekenen",
+    "prompt": "De eekhoorn deelt een tak van 10 cm in 2 gelijke stukken. Hoe lang is één stuk in cm?",
+    "answerNum": 5,
+    "unit": "cm",
+    "figure": "squirrel10_2"
+  },
+  {
+    "id": 24,
+    "part": 3,
+    "partLabel": "Ruimtelijk inzicht & toegepast rekenen",
+    "prompt": "Een rechthoekig feestbord met ballonnen is 5 cm lang en 3 cm breed. Wat is de omtrek in cm?",
+    "answerNum": 16,
+    "unit": "cm",
+    "figure": "balloons5x3"
+  },
+  {
+    "id": 25,
+    "part": 3,
+    "partLabel": "Ruimtelijk inzicht & toegepast rekenen",
+    "prompt": "Een vierkant cadeaupapier is 4 cm bij 4 cm. Wat is de oppervlakte in cm²?",
+    "answerNum": 16,
+    "unit": "cm²",
+    "figure": "gift4x4"
+  },
+  {
+    "id": 26,
+    "part": 3,
+    "partLabel": "Ruimtelijk inzicht & toegepast rekenen",
+    "prompt": "Elke dennenboom kost € 6. Je koopt 4 dennenbomen. Hoeveel euro betaal je samen?",
+    "answerNum": 24,
+    "unit": "euro",
+    "figure": "pines6x4"
+  },
+  {
+    "id": 27,
+    "part": 3,
+    "partLabel": "Ruimtelijk inzicht & toegepast rekenen",
+    "prompt": "Je betaalt met € 20 voor een hondenmand van € 14. Hoeveel euro krijg je terug?",
+    "answerNum": 6,
+    "unit": "euro",
+    "figure": "dog20_14"
+  },
+  {
+    "id": 28,
+    "part": 3,
+    "partLabel": "Ruimtelijk inzicht & toegepast rekenen",
+    "prompt": "Een ritje met de auto over de brug duurt 45 minuten. Hoeveel minuten is dat?",
+    "answerNum": 45,
+    "unit": "minuten",
+    "figure": "car45"
+  },
+  {
+    "id": 29,
+    "part": 3,
+    "partLabel": "Ruimtelijk inzicht & toegepast rekenen",
+    "prompt": "Op de verjaardagstaart staan 3 rijen met elk 4 kaarsjes. Hoeveel kaarsjes staan er op de taart?",
+    "answerNum": 12,
+    "unit": "kaarsjes",
+    "figure": "cake3x4"
+  },
+  {
+    "id": 30,
+    "part": 3,
+    "partLabel": "Ruimtelijk inzicht & toegepast rekenen",
+    "prompt": "Aan de sterrenhemel tel je 50 sterren en zie je er nog 25 bij. Hoeveel sterren zijn het samen?",
+    "answerNum": 75,
+    "unit": "sterren",
+    "figure": "stars50_25"
+  }
+]

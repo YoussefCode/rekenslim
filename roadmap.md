@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Vervang 1F, 2F en dyscalculie door aangeleverde HTML-testen met bestaande resultaatdeling
+- [x] Controleer alle drie de testen, inzendingen en terugknoppen; proefuitslagen opgeslagen en e-mails geaccepteerd
+
 - [x] Homepagina compacter: blauwe banner kleiner, blok "Les- en oefenmateriaal" boven de vouw
 - [x] Zeven logo-concepten gemaakt en gecontroleerd (badge, 1-2-3, telraam, getallendreeks, hersenen, puzzel, gloeilamp)
 - [x] Hersenen + plus verwerkt: pictogram in de header + favicon (64px), ongekozen concepten opgeruimd
