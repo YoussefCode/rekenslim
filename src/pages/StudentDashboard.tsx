@@ -187,7 +187,7 @@ const StudentDashboard = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <div className="container mx-auto px-4 py-8 max-w-3xl">
+      <div className="container mx-auto px-4 py-8 max-w-6xl">
         <Button variant="ghost" size="sm" onClick={() => navigate("/")} className="mb-4">
           <ArrowLeft className="h-4 w-4 mr-1" />{renderContent("site.studentdashboard.5", "Terug naar home")}</Button>
 
@@ -203,29 +203,29 @@ const StudentDashboard = () => {
             </CardContent>
           </Card>
         ) : (
-          <div className="grid gap-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
             {domains.map((d) => (
               <Card
                 key={d.id}
-                className="cursor-pointer hover:shadow-md transition-shadow"
+                className="min-w-0 cursor-pointer hover:shadow-md transition-shadow"
                 onClick={() => handleSelectDomain(d)}
               >
-                <CardContent className="py-4 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="bg-primary/10 p-2 rounded-full">
+                <CardContent className="h-full p-4 flex flex-col gap-4">
+                  <div className="flex items-center justify-between">
+                    <div className="bg-primary/10 p-2 rounded-full shrink-0">
                       <BookOpen className="h-5 w-5 text-primary" />
                     </div>
-                    <div>
-                      <p className="font-semibold">{d.domain_name}</p>
+                    <ChevronRight className="h-5 w-5 text-muted-foreground shrink-0" />
+                  </div>
+                    <div className="flex flex-1 flex-col gap-2 min-w-0">
+                      <p className="font-semibold break-words">{d.domain_name}</p>
                       {d.description && (
-                        <p className="text-sm text-muted-foreground">{d.description}</p>
+                        <p className="text-sm text-muted-foreground break-words">{d.description}</p>
                       )}
-                      <p className="text-xs text-muted-foreground mt-1">
+                      <p className="text-xs text-muted-foreground mt-auto pt-2">
                         {renderContent("site.studentdashboard.14", "Toegevoegd op:")} {formatAddedAt(d.created_at)}
                       </p>
                     </div>
-                  </div>
-                  <ChevronRight className="h-5 w-5 text-muted-foreground" />
                 </CardContent>
               </Card>
             ))}
