@@ -1,3 +1,4 @@
+import WebsiteTextEditor from "@/components/WebsiteTextEditor";
 import React, { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -301,9 +302,10 @@ const Admin = () => {
         </div>
 
         <Tabs defaultValue="questions" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="questions">Quiz Vragen</TabsTrigger>
             <TabsTrigger value="results">Quiz Resultaten</TabsTrigger>
+            <TabsTrigger value="content">Website Tekst</TabsTrigger>
           </TabsList>
           
           <TabsContent value="questions" className="space-y-4">
@@ -565,25 +567,7 @@ const Admin = () => {
           </TabsContent>
 
           <TabsContent value="content" className="space-y-4">
-            <h2 className="text-2xl font-semibold">Website Tekst</h2>
-            <div className="grid gap-4">
-              {content.map(contentItem => <Card key={contentItem.id}>
-                  <CardHeader>
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <CardTitle className="text-lg capitalize">{contentItem.key.replace('_', ' ')}</CardTitle>
-                        <CardDescription>{contentItem.description}</CardDescription>
-                      </div>
-                      <Button variant="outline" size="sm" onClick={() => editContent(contentItem)}>
-                        <Edit className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-sm bg-muted p-3 rounded">{contentItem.value}</p>
-                  </CardContent>
-                </Card>)}
-            </div>
+            <WebsiteTextEditor />
           </TabsContent>
         </Tabs>
 

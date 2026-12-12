@@ -13,3 +13,8 @@
 - [x] Nieuwe ontvanger info@rekenslim.nl toegevoegd aan alle resultaatmails, gecontroleerd met een testinzending
 - [x] Nieuw Resend-account gekoppeld: sleutel werkt, vangnet naar info@rekenslim.nl via de Resend-testafzender
 - [ ] Domein rekenslim.nl verifiëren bij Resend, dan gaan de mails rechtstreeks naar info@rekenslim.nl
+
+- [x] Standaard oefensets voor iedereen verwijderd uit Oefenen en de voorpagina; oude links leiden naar geüpload oefenmateriaal.
+- [x] Website Tekst-tabblad met zoeken, paginafilter, opslaan en standaardtekst terugzetten; geüploade HTML-inhoud blijft ongewijzigd.
+- [x] Oefenen getest met echte uploads; tekstbeheer getest met gesimuleerde service en 14 logische tests geslaagd.
+- [ ] Tekst opslaan met de echte beheersessie controleren; automatische aanmelding is niet beschikbaar voor dit externe Supabase-project.

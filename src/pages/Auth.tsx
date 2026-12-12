@@ -1,3 +1,4 @@
+import { useContent } from "@/hooks/useContent";
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -10,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ArrowLeft } from 'lucide-react';
 
 const Auth = () => {
+  const { getContent } = useContent();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [firstName, setFirstName] = useState('');
@@ -39,8 +41,8 @@ const Auth = () => {
       if (error) {
         console.error('Inloggen mislukt:', error);
         toast({
-          title: "Inloggen mislukt",
-          description: "Controleer je gegevens en probeer opnieuw.",
+          title: getContent("site.auth.14", "Inloggen mislukt"),
+          description: getContent("site.auth.15", "Controleer je gegevens en probeer opnieuw."),
           variant: "destructive",
         });
       } else {
@@ -58,16 +60,16 @@ const Auth = () => {
         }
 
         toast({
-          title: "Succesvol ingelogd",
-          description: "Je wordt doorgestuurd...",
+          title: getContent("site.auth.16", "Succesvol ingelogd"),
+          description: getContent("site.auth.17", "Je wordt doorgestuurd..."),
         });
         navigate('/');
       }
     } catch (error) {
       console.error('Onbekende fout bij inloggen:', error);
       toast({
-        title: "Fout",
-        description: "Er is iets misgegaan. Probeer het opnieuw.",
+        title: getContent("site.auth.18", "Fout"),
+        description: getContent("site.auth.19", "Er is iets misgegaan. Probeer het opnieuw."),
         variant: "destructive",
       });
     } finally {
@@ -97,28 +99,28 @@ const Auth = () => {
       if (error) {
         console.error('Registratie mislukt:', error);
         toast({
-          title: "Registratie mislukt",
-          description: "Er is iets misgegaan. Probeer het opnieuw.",
+          title: getContent("site.auth.20", "Registratie mislukt"),
+          description: getContent("site.auth.19", "Er is iets misgegaan. Probeer het opnieuw."),
           variant: "destructive",
         });
       } else if (data?.user?.identities?.length === 0) {
         toast({
-          title: "Account bestaat al",
-          description: "Er bestaat al een account met dit e-mailadres. Ga naar Inloggen.",
+          title: getContent("site.auth.21", "Account bestaat al"),
+          description: getContent("site.auth.22", "Er bestaat al een account met dit e-mailadres. Ga naar Inloggen."),
           variant: "destructive",
         });
       } else {
         toast({
-          title: "Registratie succesvol",
-          description: "Je account is actief.Je wordt doorgestuurd naar de startpagina.",
+          title: getContent("site.auth.23", "Registratie succesvol"),
+          description: getContent("site.auth.24", "Je account is actief.Je wordt doorgestuurd naar de startpagina."),
         });
         navigate('/');
       }
     } catch (error) {
       console.error('Onbekende fout bij registreren:', error);
       toast({
-        title: "Fout",
-        description: "Er is iets misgegaan. Probeer het opnieuw.",
+        title: getContent("site.auth.18", "Fout"),
+        description: getContent("site.auth.19", "Er is iets misgegaan. Probeer het opnieuw."),
         variant: "destructive",
       });
     } finally {
@@ -129,8 +131,8 @@ const Auth = () => {
   const handleResetLink = async () => {
     if (!forgotEmail.trim()) {
       toast({
-        title: 'Email ontbreekt',
-        description: 'Vul je e-mailadres in om een resetlink te ontvangen.',
+        title: getContent("site.auth.26", "Email ontbreekt"),
+        description: getContent("site.auth.27", "Vul je e-mailadres in om een resetlink te ontvangen."),
         variant: 'destructive',
       });
       return;
@@ -150,20 +152,20 @@ const Auth = () => {
           errorDescription = 'Om veiligheidsredenen kun je slechts af en toe een resetlink aanvragen. Probeer het zo dadelijk opnieuw.';
         }
         toast({
-          title: 'Resetlink versturen mislukt',
+          title: getContent("site.auth.28", "Resetlink versturen mislukt"),
           description: errorDescription,
           variant: 'destructive',
         });
       } else {
         toast({
-          title: 'Resetlink verstuurd',
-          description: 'Check je e-mail en klik de link binnen enkele minuten.',
+          title: getContent("site.auth.29", "Resetlink verstuurd"),
+          description: getContent("site.auth.30", "Check je e-mail en klik de link binnen enkele minuten."),
         });
       }
     } catch (error) {
       toast({
-        title: 'Fout',
-        description: 'Er is iets misgegaan bij het versturen van de resetlink.',
+        title: getContent("site.auth.18", "Fout"),
+        description: getContent("site.auth.31", "Er is iets misgegaan bij het versturen van de resetlink."),
         variant: 'destructive',
       });
     } finally {
@@ -176,51 +178,47 @@ const Auth = () => {
     <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-primary/5 to-secondary/5 p-4 gap-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold">Rekenslim.nl</CardTitle>
-          <CardDescription>
-            Log in als leerling of beheerder
-          </CardDescription>
+          <CardTitle className="text-2xl font-bold">{getContent("site.auth.1", "Rekenslim.nl")}</CardTitle>
+          <CardDescription>{getContent("site.auth.2", "Log in als leerling of beheerder")}</CardDescription>
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="login" className="space-y-4">
             <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="login">Inloggen</TabsTrigger>
-              <TabsTrigger value="signup">Registreren</TabsTrigger>
+              <TabsTrigger value="login">{getContent("site.auth.3", "Inloggen")}</TabsTrigger>
+              <TabsTrigger value="signup">{getContent("site.auth.4", "Registreren")}</TabsTrigger>
             </TabsList>
             
             <TabsContent value="login">
               {forgotOpen ? (
                 <form onSubmit={handleResetSubmit} className="space-y-4">
                   <div className="space-y-2 text-sm text-muted-foreground">
-                    <p>Vul je e-mailadres in en we sturen direct een resetlink.</p>
+                    <p>{getContent("site.auth.5", "Vul je e-mailadres in en we sturen direct een resetlink.")}</p>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="forgot-email">E-mailadres</Label>
+                    <Label htmlFor="forgot-email">{getContent("site.auth.6", "E-mailadres")}</Label>
                     <Input
                       id="forgot-email"
                       type="email"
                       value={forgotEmail}
                       onChange={(e) => setForgotEmail(e.target.value)}
-                      placeholder="naam@voorbeeld.nl"
+                      placeholder={getContent("site.auth.25", "naam@voorbeeld.nl")}
                       required
                     />
                   </div>
                   <Button type="submit" className="w-full" disabled={resetLoading}>
-                    {resetLoading ? 'Versturen...' : 'Stuur resetlink'}
+                    {resetLoading ? getContent("site.auth.32", "Versturen...") : getContent("site.auth.33", "Stuur resetlink")}
                   </Button>
                   <Button
                     type="button"
                     variant="ghost"
                     className="w-full"
                     onClick={() => setForgotOpen(false)}
-                  >
-                    Terug naar inloggen
-                  </Button>
+                  >{getContent("site.auth.7", "Terug naar inloggen")}</Button>
                 </form>
               ) : (
                 <form onSubmit={handleLogin} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="email">Email</Label>
+                    <Label htmlFor="email">{getContent("site.auth.8", "Email")}</Label>
                     <Input
                       id="email"
                       type="email"
@@ -230,7 +228,7 @@ const Auth = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="password">Wachtwoord</Label>
+                    <Label htmlFor="password">{getContent("site.auth.9", "Wachtwoord")}</Label>
                     <Input
                       id="password" 
                       type="password"
@@ -240,7 +238,7 @@ const Auth = () => {
                     />
                   </div>
                   <Button type="submit" className="w-full" disabled={loading}>
-                    {loading ? 'Bezig met inloggen...' : 'Inloggen'}
+                    {loading ? getContent("site.auth.34", "Bezig met inloggen...") : getContent("site.auth.3", "Inloggen")}
                   </Button>
                   <div className="text-sm text-muted-foreground text-center space-y-2">
                     <Button
@@ -253,9 +251,7 @@ const Auth = () => {
                         }
                         setForgotOpen(true);
                       }}
-                    >
-                      Wachtwoord resetten?
-                    </Button>
+                    >{getContent("site.auth.10", "Wachtwoord resetten?")}</Button>
                   </div>
                 </form>
               )}
@@ -265,7 +261,7 @@ const Auth = () => {
               <form onSubmit={handleSignUp} className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="signup-firstname">Voornaam</Label>
+                    <Label htmlFor="signup-firstname">{getContent("site.auth.11", "Voornaam")}</Label>
                     <Input
                       id="signup-firstname"
                       value={firstName}
@@ -274,7 +270,7 @@ const Auth = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="signup-lastname">Achternaam</Label>
+                    <Label htmlFor="signup-lastname">{getContent("site.auth.12", "Achternaam")}</Label>
                     <Input
                       id="signup-lastname"
                       value={lastName}
@@ -284,7 +280,7 @@ const Auth = () => {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="signup-email">Email</Label>
+                  <Label htmlFor="signup-email">{getContent("site.auth.8", "Email")}</Label>
                   <Input
                     id="signup-email"
                     type="email"
@@ -294,7 +290,7 @@ const Auth = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="signup-password">Wachtwoord</Label>
+                  <Label htmlFor="signup-password">{getContent("site.auth.9", "Wachtwoord")}</Label>
                   <Input
                     id="signup-password"
                     type="password"
@@ -304,7 +300,7 @@ const Auth = () => {
                   />
                 </div>
                 <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? 'Bezig met registreren...' : 'Registreren'}
+                  {loading ? getContent("site.auth.35", "Bezig met registreren...") : getContent("site.auth.4", "Registreren")}
                 </Button>
               </form>
             </TabsContent>
@@ -313,8 +309,7 @@ const Auth = () => {
       </Card>
       <div className="text-center">
         <Button variant="ghost" onClick={() => navigate('/')}>
-          <ArrowLeft className="mr-2 h-4 w-4" /> Terug naar home
-        </Button>
+          <ArrowLeft className="mr-2 h-4 w-4" />{getContent("site.auth.13", "Terug naar home")}</Button>
       </div>
     </div>
   );

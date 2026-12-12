@@ -1,45 +1,16 @@
-import { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-
-interface Content {
-  id: string;
-  key: string;
-  value: string;
-  description?: string;
-}
+import { resolveSiteText } from '@/lib/site-texts';
 
 export const useContent = () => {
-  const [content, setContent] = useState<Record<string, string>>({});
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetchContent();
-  }, []);
-
-  const fetchContent = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('content')
-        .select('*');
-
+  const { data: content = {}, isLoading: loading, refetch } = useQuery({
+    queryKey: ['website-content'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('content').select('key, value');
       if (error) throw error;
-
-      const contentMap = (data || []).reduce((acc, item) => {
-        acc[item.key] = item.value;
-        return acc;
-      }, {} as Record<string, string>);
-
-      setContent(contentMap);
-    } catch (error) {
-      console.error('Error fetching content:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const getContent = (key: string, defaultValue = '') => {
-    return content[key] || defaultValue;
-  };
-
-  return { content, loading, getContent, refetch: fetchContent };
+      return Object.fromEntries((data || []).map(item => [item.key, item.value])) as Record<string, string>;
+    },
+  });
+  const getContent = (key: string, defaultValue = '') => resolveSiteText(content, key, defaultValue);
+  return { content, loading, getContent, refetch };
 };

@@ -1,3 +1,4 @@
+import { useContent } from "@/hooks/useContent";
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -9,6 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import { ArrowLeft } from 'lucide-react';
 
 const AuthReset = () => {
+  const { getContent } = useContent();
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [loading, setLoading] = useState(false);
@@ -36,8 +38,8 @@ const AuthReset = () => {
     e.preventDefault();
     if (password !== confirm) {
       toast({
-        title: 'Wachtwoorden komen niet overeen',
-        description: 'Voer hetzelfde wachtwoord twee keer in.',
+        title: getContent("site.authreset.7", "Wachtwoorden komen niet overeen"),
+        description: getContent("site.authreset.8", "Voer hetzelfde wachtwoord twee keer in."),
         variant: 'destructive',
       });
       return;
@@ -49,22 +51,22 @@ const AuthReset = () => {
       if (error) {
         console.error('Wachtwoord bijwerken mislukt:', error);
         toast({
-          title: 'Bijwerken mislukt',
-          description: 'Probeer het opnieuw.',
+          title: getContent("site.authreset.9", "Bijwerken mislukt"),
+          description: getContent("site.authreset.10", "Probeer het opnieuw."),
           variant: 'destructive',
         });
       } else {
         toast({
-          title: 'Wachtwoord bijgewerkt',
-          description: 'Je kunt nu inloggen met je nieuwe wachtwoord.',
+          title: getContent("site.authreset.11", "Wachtwoord bijgewerkt"),
+          description: getContent("site.authreset.12", "Je kunt nu inloggen met je nieuwe wachtwoord."),
         });
         navigate('/auth');
       }
     } catch (error) {
       console.error('Onbekende fout bij resetten:', error);
       toast({
-        title: 'Fout',
-        description: 'Er ging iets mis. Probeer het opnieuw.',
+        title: getContent("site.authreset.13", "Fout"),
+        description: getContent("site.authreset.14", "Er ging iets mis. Probeer het opnieuw."),
         variant: 'destructive',
       });
     } finally {
@@ -76,16 +78,16 @@ const AuthReset = () => {
     <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-primary/5 to-secondary/5 p-4 gap-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center space-y-2">
-          <CardTitle className="text-2xl font-bold">Reset wachtwoord</CardTitle>
+          <CardTitle className="text-2xl font-bold">{getContent("site.authreset.1", "Reset wachtwoord")}</CardTitle>
           <CardDescription>
-            {ready ? 'Stel je nieuwe wachtwoord in.' : 'Open deze pagina via de link uit je e-mail.'}
+            {ready ? getContent("site.authreset.15", "Stel je nieuwe wachtwoord in.") : getContent("site.authreset.16", "Open deze pagina via de link uit je e-mail.")}
           </CardDescription>
         </CardHeader>
         <CardContent>
           {ready ? (
             <form onSubmit={handleUpdate} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="password">Nieuw wachtwoord</Label>
+                <Label htmlFor="password">{getContent("site.authreset.2", "Nieuw wachtwoord")}</Label>
                 <Input
                   id="password"
                   type="password"
@@ -95,7 +97,7 @@ const AuthReset = () => {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="confirm-password">Bevestig wachtwoord</Label>
+                <Label htmlFor="confirm-password">{getContent("site.authreset.3", "Bevestig wachtwoord")}</Label>
                 <Input
                   id="confirm-password"
                   type="password"
@@ -105,23 +107,20 @@ const AuthReset = () => {
                 />
               </div>
               <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? 'Bezig met opslaan...' : 'Wachtwoord opslaan'}
+                {loading ? getContent("site.authreset.17", "Bezig met opslaan...") : getContent("site.authreset.18", "Wachtwoord opslaan")}
               </Button>
             </form>
           ) : (
             <div className="space-y-3 text-sm text-muted-foreground text-center">
-              <p>Geen geldige resetlink gevonden. Vraag een nieuwe resetlink aan en klik die direct aan.</p>
-              <Button variant="outline" className="w-full" onClick={() => navigate('/auth')}>
-                Terug naar inloggen
-              </Button>
+              <p>{getContent("site.authreset.4", "Geen geldige resetlink gevonden. Vraag een nieuwe resetlink aan en klik die direct aan.")}</p>
+              <Button variant="outline" className="w-full" onClick={() => navigate('/auth')}>{getContent("site.authreset.5", "Terug naar inloggen")}</Button>
             </div>
           )}
         </CardContent>
       </Card>
       <div className="text-center">
         <Button variant="ghost" onClick={() => navigate('/')}> 
-          <ArrowLeft className="mr-2 h-4 w-4" /> Terug naar home
-        </Button>
+          <ArrowLeft className="mr-2 h-4 w-4" />{getContent("site.authreset.6", "Terug naar home")}</Button>
       </div>
     </div>
   );

@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { HashRouter, Routes, Route } from "react-router-dom";
+import { HashRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./contexts/AuthContext";
 import Index from "./pages/Index";
 import Quiz from "./pages/Quiz";
@@ -10,8 +10,6 @@ import QuizSelection from "./pages/QuizSelection";
 import Auth from "./pages/Auth";
 import Admin from "./pages/Admin";
 import Practice from "./pages/Practice";
-import PracticeDomain from "./pages/PracticeDomain";
-import PracticeQuestions from "./pages/PracticeQuestions";
 import DyscalculieTest from "./pages/DyscalculieTest";
 import AdminStudents from "./pages/AdminStudents";
 import AdminStudentsDayOverview from "./pages/AdminStudentsDayOverview";
@@ -44,8 +42,8 @@ const App = () => (
             <Route path="/admin" element={<Admin />} />
             <Route path="/oefenen" element={<Practice />} />
             <Route path="/oefenen/materiaal/:id" element={<PracticeMaterial />} />
-            <Route path="/oefenen/:domain" element={<PracticeDomain />} />
-            <Route path="/oefenen/:domain/vragen" element={<PracticeQuestions />} />
+            <Route path="/oefenen/:domain" element={<Navigate to="/oefenen" replace />} />
+            <Route path="/oefenen/:domain/vragen" element={<Navigate to="/oefenen" replace />} />
             <Route path="/dyscalculie-test" element={<DyscalculieTest />} />
             <Route path="/admin/leerlingen" element={<AdminStudents />} />
             <Route path="/admin/leerlingen/dagoverzicht" element={<AdminStudentsDayOverview />} />
