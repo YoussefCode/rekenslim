@@ -18,3 +18,4 @@
 - Website text formatting uses a shared plain-text parser and React phrasing elements (never raw HTML) so paragraphs, emphasis and lists work safely inside existing labels; both admin editors share the formatting toolbar and preview.
 - Scope independent rich text panels and soft orange hover to site-rich-copy on homepage descriptions and editor previews, without site-hover-card on the enclosing column, so hovering one panel never recolors the whole column.
 - Keep homepage summaries on separate editable keys and preserve original descriptions inside native details; expand details in editing mode so existing texts stay directly selectable.
+- Multi-block website copy renders as one calm panel: small uppercase subheadings, check-marked list items with an optional 'Label:' title, a muted final note, and unpaired ** markers stripped, so admin text never shows stray markup or random emphasis.

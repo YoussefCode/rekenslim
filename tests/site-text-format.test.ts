@@ -21,3 +21,13 @@ describe('website text formatting', () => {
     expect(parseTextBlocks('Kies je niveau.')).toEqual([{ kind: 'paragraph', lines: ['Kies je niveau.'] }]);
   });
 });
+
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createElement } from 'react';
+import FormattedSiteText from '../src/components/FormattedSiteText';
+
+test('unpaired bold markers never appear as literal asterisks', () => {
+  const html = renderToStaticMarkup(createElement(FormattedSiteText, { value: '**Na het vooronderzoek volgt een plan.\nHierin leggen we **dit** vast.' }));
+  expect(html).not.toContain('**');
+  expect(html).toContain('<strong>dit</strong>');
+});
