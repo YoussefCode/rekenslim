@@ -1,11 +1,12 @@
 import { useContent } from "@/hooks/useContent";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import logoBrain from "@/assets/logo-brain.png";
 type HeaderProps = { compact?: boolean };
 
 const Header = ({ compact = false }: HeaderProps) => {
+  const { pathname } = useLocation();
   const { getContent, renderContent } = useContent();
   const {
     user,
@@ -38,7 +39,9 @@ const Header = ({ compact = false }: HeaderProps) => {
           </Link>
           
           <nav className="hidden md:flex items-center space-x-6">
-            <Link to="/" className="hover:opacity-80 transition-opacity">{renderContent("site.header.3", "Home")}</Link>
+            {pathname !== "/" && (
+              <Link to="/" className="hover:opacity-80 transition-opacity">{renderContent("site.header.3", "Home")}</Link>
+            )}
             
             {profile?.role === 'admin' && (
               <Link to="/admin" className="hover:opacity-80 transition-opacity">{renderContent("site.header.4", "Admin")}</Link>
