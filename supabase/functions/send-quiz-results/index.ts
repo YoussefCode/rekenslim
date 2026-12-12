@@ -159,7 +159,7 @@ const handler = async (req: Request): Promise<Response> => {
       // If we're on a Resend testing plan, only the owner's email is allowed.
       // Fallback to the owner email so you still receive results while the domain is unverified.
       const errText = `${emailError.error ?? ''} ${emailError.message ?? ''} ${JSON.stringify(emailError)}`;
-      if (errText.includes('only send testing emails') || errText.includes('verify a domain')) {
+      if (['only send testing emails', 'verify a domain', 'verify your domain', 'is not verified'].some(p => errText.includes(p))) {
         const fallbackRecipient = "yelmourabit@outlook.com";
         const fallbackHtml = `
           <p><strong>LET OP:</strong> Fallback geactiveerd wegens Resend testlimiet. Bedoelde ontvanger: ${primaryRecipients.join(", ")}.</p>

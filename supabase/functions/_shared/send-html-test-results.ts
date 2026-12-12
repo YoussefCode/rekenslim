@@ -4,8 +4,12 @@ const headers = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Head
 const escape = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] ?? c));
 async function sendEmail(body: Record<string, unknown>, idempotencyKey: string) {
   const response = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${Deno.env.get('RESEND_API_KEY')}`, 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey }, body: JSON.stringify(body) });
-  const data = await response.json();
-  return { error: response.ok ? null : data };
+  const text = await response.text();
+  if (!response.ok) {
+    console.error(`Resend send failed [${response.status}]: ${text}`);
+    return { error: new Error(`${response.status}: ${text}`) };
+  }
+  return { error: null };
 }
 export async function sendHtmlTestResults(payload: any, allowedKinds: TestKind[]): Promise<Response> {
   let submissionId: string | undefined;
@@ -31,8 +35,9 @@ export async function sendHtmlTestResults(payload: any, allowedKinds: TestKind[]
     const subject = `${label} - ${userInfo.firstName} ${userInfo.lastName} - ${graded.percentage}%`;
     const { error } = await sendEmail({ from: 'Rekenslim <info@rekenslim.nl>', to: primaryRecipients, subject, html }, `${attemptId}-primary`);
     if (error) {
-      const text = JSON.stringify(error);
-      if (!text.includes('only send testing emails') && !text.includes('verify a domain')) throw new Error('E-mail verzenden mislukt');
+      const text = error.message ?? String(error);
+      const testingLimit = ['only send testing emails', 'verify a domain', 'verify your domain', 'is not verified'].some(p => text.includes(p));
+      if (!testingLimit) throw new Error('E-mail verzenden mislukt');
       const { error: fallbackError } = await sendEmail({ from: 'Rekenslim <info@rekenslim.nl>', to: ['yelmourabit@outlook.com'], subject: `[FALLBACK] ${subject}`, html: `<p>Bedoelde ontvanger: ${primaryRecipients.join(', ')}</p>${html}` }, `${attemptId}-fallback`);
       if (fallbackError) throw new Error('E-mail verzenden mislukt');
     }

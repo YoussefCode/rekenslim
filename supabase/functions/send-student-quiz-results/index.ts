@@ -61,7 +61,7 @@ const handler = async (req: Request): Promise<Response> => {
     if (emailError) {
       console.error("Resend send failed:", JSON.stringify(emailError));
       const errText = `${emailError.error ?? ''} ${emailError.message ?? ''} ${JSON.stringify(emailError)}`;
-      if (errText.includes("only send testing emails") || errText.includes("verify a domain")) {
+      if (["only send testing emails", "verify a domain", "verify your domain", "is not verified"].some(p => errText.includes(p))) {
         const fallbackRecipient = "yelmourabit@outlook.com";
         const { error: fallbackError }: any = await resend.emails.send({
           from: "Rekenslim <info@rekenslim.nl>",
