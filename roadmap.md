@@ -34,3 +34,4 @@
 - [x] Website Tekst-tabblad met zoeken, paginafilter, opslaan en standaardtekst terugzetten; geüploade HTML-inhoud blijft ongewijzigd.
 - [x] Oefenen getest met echte uploads; tekstbeheer getest met gesimuleerde service en 14 logische tests geslaagd.
 - [ ] Tekst opslaan met de echte beheersessie controleren; automatische aanmelding is niet beschikbaar voor dit externe Supabase-project.
+- [x] Uitsplitsing per vraag bij elk resultaat in het leerlingenbeheer (antwoord, juiste antwoord, goed/fout/niet gemaakt, tijd)

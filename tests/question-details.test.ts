@@ -1,0 +1,36 @@
+import { describe, expect, test } from 'bun:test';
+import { getQuestionDetails } from '../src/lib/question-details';
+
+describe('per-question breakdown of module results', () => {
+  test('answered question shows given and expected answer, section and time', () => {
+    const [row] = getQuestionDetails({ details: [{ nr: 10, onderdeel: 'Geheel getal × breuk', goed: true, ingevuld: '12', juistAntwoord: '12', rtMs: 121451 }] });
+    expect(row).toEqual({ number: '10', section: 'Geheel getal × breuk', question: null, given: '12', expected: '12', status: 'correct', seconds: 121.451, tries: null });
+  });
+  test('a question the pupil did not make is open, not wrong', () => {
+    const [row] = getQuestionDetails({ details: [{ nr: 21, gemaakt: false, goed: false, ingevoerd: '', juistAntwoord: 3500, pogingenOpVraag: 0 }] });
+    expect(row.status).toBe('open');
+    expect(row.given).toBeNull();
+    expect(row.expected).toBe('3500');
+    expect(row.tries).toBeNull();
+  });
+  test('status OPEN with "leeg" and a correct answer in "juist"', () => {
+    const [row] = getQuestionDetails({ details: [{ vraag: 29, status: 'OPEN', gegeven: 'leeg', juist: 2, tijdSec: 0, opdracht: 'Hoe vaak past deze breuk?' }] });
+    expect(row).toMatchObject({ number: '29', status: 'open', given: null, expected: '2', seconds: null, question: 'Hoe vaak past deze breuk?' });
+  });
+  test('status FOUT without a boolean flag counts as wrong', () => {
+    const [row] = getQuestionDetails({ details: [{ vraag: 12, status: 'FOUT', gegeven: '70', juist: 66, tekst: 'Bereken de hoek.' }] });
+    expect(row).toMatchObject({ status: 'incorrect', given: '70', expected: '66', question: 'Bereken de hoek.' });
+  });
+  test('fraction parts are written out without a slash', () => {
+    const [row] = getQuestionDetails({ details: [{ nr: 2, gemaakt: true, goed: true, ingevoerd: { heel: '2', teller: '3', noemer: '4' } }] });
+    expect(row.given).toBe('2 heel en 3 boven 4');
+  });
+  test('question text in "vraag" is the question and the position is the number', () => {
+    const [row] = getQuestionDetails({ details: [{ correct: true, vraag: 'Wat is de spreidingsbreedte?', gegevenAntwoord: '16', domain: 'Statistiek' }] });
+    expect(row).toMatchObject({ number: '1', question: 'Wat is de spreidingsbreedte?', given: '16', section: 'Statistiek', status: 'correct' });
+  });
+  test('plain true/false lists and missing details', () => {
+    expect(getQuestionDetails({ details: [true, false] }).map((row) => row.status)).toEqual(['correct', 'incorrect']);
+    expect(getQuestionDetails({ score: 3 })).toEqual([]);
+  });
+});

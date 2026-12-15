@@ -1,6 +1,7 @@
 import React from "react";
 import { CheckCircle, XCircle, Clock, Trophy, Target } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
+import QuestionBreakdown from '@/components/QuestionBreakdown';
 import { formatModuleDuration, getModuleDuration, MODULE_DURATION_SOURCE_LABELS } from '@/lib/module-duration';
 
 interface DomainResultCardProps {
@@ -175,6 +176,8 @@ const DomainResultCard: React.FC<DomainResultCardProps> = ({ resultData, submitt
           {JSON.stringify(resultData, null, 2)}
         </pre>
       )}
+
+      <QuestionBreakdown resultData={raw} />
     </div>
   );
 };
