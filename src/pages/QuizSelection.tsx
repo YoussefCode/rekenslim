@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { Calculator, TrendingUp } from "lucide-react";
+import PageBar from "@/components/PageBar";
 
 const QuizSelection = () => {
   const { getContent, renderContent } = useContent();
@@ -31,9 +32,10 @@ const QuizSelection = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary/5 to-secondary/5 p-4">
-      <div className="max-w-4xl mx-auto">
-        <div className="text-center mb-8">
+    <div className="min-h-screen bg-gradient-to-br from-primary/5 to-secondary/5">
+      <PageBar title={renderContent("site.quizselection.9", "Rekentest")} />
+      <div className="max-w-4xl mx-auto p-4">
+        <div className="text-center mb-8 mt-6">
           <h1 className="text-4xl font-bold text-foreground mb-4">{renderContent("site.quizselection.1", "Kies je rekentest niveau")}</h1>
           <p className="text-lg text-muted-foreground">{renderContent("site.quizselection.2", "Selecteer het niveau dat bij jou past")}</p>
         </div>
@@ -71,14 +73,6 @@ const QuizSelection = () => {
               </Card>
             );
           })}
-        </div>
-
-        <div className="text-center mt-8">
-          <Button 
-            variant="outline" 
-            onClick={() => navigate('/')}
-            size="lg"
-          >{renderContent("site.quizselection.3", "Terug naar home")}</Button>
         </div>
       </div>
     </div>

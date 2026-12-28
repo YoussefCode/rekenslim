@@ -1,8 +1,8 @@
 import { useContent } from "@/hooks/useContent";
 import { useQuery } from "@tanstack/react-query";
-import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, FileText } from "lucide-react";
+import { FileText } from "lucide-react";
+import PageBar from "@/components/PageBar";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -30,8 +30,9 @@ const Practice = () => {
   });
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary/5 to-secondary/5 p-6">
-      <div className="max-w-2xl mx-auto">
+    <div className="min-h-screen bg-gradient-to-br from-primary/5 to-secondary/5">
+      <PageBar title={renderContent("site.practice.9", "Oefenen")} />
+      <div className="max-w-2xl mx-auto p-6">
         <div className="text-center mb-10 mt-8">
           <h1 className="text-3xl font-bold text-foreground">{renderContent("site.practice.1", "Oefenen")}</h1>
           <p className="text-muted-foreground mt-2">{renderContent("site.practice.2", "Kies een oefenset om te starten")}</p>
@@ -71,11 +72,6 @@ const Practice = () => {
             </div>
           </div>
         )}
-
-        <div className="mt-8">
-          <Button variant="outline" onClick={() => navigate("/")}>
-            <ArrowLeft className="mr-2 h-4 w-4" />{renderContent("site.practice.8", "Terug naar home")}</Button>
-        </div>
       </div>
     </div>
   );

@@ -1002,6 +1002,18 @@ export const siteTexts: SiteText[] = [
     "group": "Testscherm",
     "label": "Rekentest 2F",
     "defaultValue": "Rekentest 2F"
+  },
+  {
+    "key": "site.quizselection.9",
+    "group": "Niveaukeuze",
+    "label": "Rekentest",
+    "defaultValue": "Rekentest"
+  },
+  {
+    "key": "site.practice.9",
+    "group": "Oefenen",
+    "label": "Oefenen",
+    "defaultValue": "Oefenen"
   }
 ];
 
