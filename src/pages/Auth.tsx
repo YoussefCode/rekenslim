@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeft } from 'lucide-react';
+import PageBar from '@/components/PageBar';
 
 const Auth = () => {
   const { getContent, renderContent } = useContent();
@@ -175,7 +175,9 @@ const Auth = () => {
 
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-primary/5 to-secondary/5 p-4 gap-4">
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-primary/5 to-secondary/5">
+      <PageBar title={renderContent("site.auth.3", "Inloggen")} />
+      <div className="flex flex-1 items-center justify-center p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl font-bold">{renderContent("site.auth.1", "Rekenslim.nl")}</CardTitle>
@@ -307,9 +309,6 @@ const Auth = () => {
           </Tabs>
         </CardContent>
       </Card>
-      <div className="text-center">
-        <Button variant="ghost" onClick={() => navigate('/')}>
-          <ArrowLeft className="mr-2 h-4 w-4" />{renderContent("site.auth.13", "Terug naar home")}</Button>
       </div>
     </div>
   );
