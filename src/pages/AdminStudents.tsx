@@ -33,6 +33,7 @@ import ModuleDurationChart from "@/components/ModuleDurationChart";
 import CombinedQuestionChart from "@/components/CombinedQuestionChart";
 import { formatModuleDuration, getModuleDuration } from "@/lib/module-duration";
 import { splitNewStudents } from "@/lib/new-students";
+import { sortByNewestCreated } from "@/lib/domain-order";
 
 interface Student {
   user_id: string;
@@ -177,8 +178,10 @@ const AdminStudents = () => {
     return "Resultaat beschikbaar";
   };
 
+  const newestFirstDomains = useMemo(() => sortByNewestCreated(domains), [domains]);
+
   const studentDomainOverview = useMemo(() => {
-    return domains
+    return newestFirstDomains
       .map((domain) => {
         const attempts = (domainResults[domain.id] || []).map((entry) => ({
           ...entry,
@@ -211,7 +214,7 @@ const AdminStudents = () => {
         };
       })
       .filter((item): item is NonNullable<typeof item> => Boolean(item));
-  }, [domains, domainResults]);
+  }, [newestFirstDomains, domainResults]);
 
   const domainOverviewChartData = useMemo(
     () =>
@@ -1582,7 +1585,7 @@ const AdminStudents = () => {
                         </Card>
                       )}
 
-                      {domains.filter((d) => (domainResults[d.id] || []).length > 0).length === 0 && domainOverviewChartData.length === 0 && (
+                      {newestFirstDomains.filter((d) => (domainResults[d.id] || []).length > 0).length === 0 && domainOverviewChartData.length === 0 && (
                         <Card>
                           <CardContent className="py-8 text-center text-muted-foreground">
                             <BarChart3 className="h-10 w-10 mx-auto mb-3 opacity-50" />
@@ -1591,7 +1594,7 @@ const AdminStudents = () => {
                         </Card>
                       )}
 
-                      {domains.map((d) => {
+                      {newestFirstDomains.map((d) => {
                         const results = domainResults[d.id] || [];
                         if (results.length === 0) return null;
                         return (
