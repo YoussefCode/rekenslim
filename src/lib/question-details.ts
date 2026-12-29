@@ -14,6 +14,13 @@ export interface QuestionDetail {
 
 type Raw = Record<string, unknown>;
 
+/** Count only the supplied question verdicts; unknown is never counted as wrong. */
+export const summarizeQuestionDetails = (rows: QuestionDetail[]) => {
+  const counts = { correct: 0, incorrect: 0, open: 0, unknown: 0, total: rows.length };
+  for (const row of rows) counts[row.status ?? 'unknown'] += 1;
+  return counts;
+};
+
 const EMPTY_ANSWERS = new Set(['', 'leeg', '(leeg)', '-', '—']);
 
 /** Fraction parts in the modules' own wording, so no slash is ever introduced. */

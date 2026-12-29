@@ -1,7 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { getQuestionDetails } from '../src/lib/question-details';
+import { getQuestionDetails, summarizeQuestionDetails } from '../src/lib/question-details';
 
 describe('per-question breakdown of module results', () => {
+  test('summary counts good, wrong and unmade questions separately', () => {
+    const rows = getQuestionDetails({ details: [true, true, false, { status: 'open' }, { vraag: 'Onbekende beoordeling' }] });
+    expect(summarizeQuestionDetails(rows)).toEqual({ correct: 2, incorrect: 1, open: 1, unknown: 1, total: 5 });
+    expect(summarizeQuestionDetails([])).toEqual({ correct: 0, incorrect: 0, open: 0, unknown: 0, total: 0 });
+  });
   test('answered question shows given and expected answer, section and time', () => {
     const [row] = getQuestionDetails({ details: [{ nr: 10, onderdeel: 'Geheel getal × breuk', goed: true, ingevuld: '12', juistAntwoord: '12', rtMs: 121451 }] });
     expect(row).toEqual({ number: '10', section: 'Geheel getal × breuk', question: null, given: '12', expected: '12', status: 'correct', seconds: 121.451, tries: null });

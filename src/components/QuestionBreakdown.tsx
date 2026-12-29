@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { CheckCircle, ChevronDown, ChevronUp, ListChecks, MinusCircle, XCircle } from "lucide-react";
 import { formatModuleDuration } from "@/lib/module-duration";
-import { getQuestionDetails, QUESTION_STATUS_LABELS, type QuestionStatus } from "@/lib/question-details";
+import { getQuestionDetails, summarizeQuestionDetails, QUESTION_STATUS_LABELS, type QuestionStatus } from "@/lib/question-details";
 
 /** Shows "3/4" from a module as a stacked fraction, built from React elements only. */
 const AnswerText: React.FC<{ text: string | null }> = ({ text }) => {
@@ -48,10 +48,36 @@ const QuestionBreakdown: React.FC<{ resultData: Record<string, unknown> }> = ({ 
   const hasTries = rows.some((row) => row.tries !== null);
   const active = selected === null ? null : rows[selected];
   const colors = { correct: 'bg-success', incorrect: 'bg-destructive', open: 'bg-muted-foreground/40' };
+  const summary = summarizeQuestionDetails(rows);
+  const summaryItems = [
+    { label: 'Goed', count: summary.correct, color: colors.correct },
+    { label: 'Fout', count: summary.incorrect, color: colors.incorrect },
+    { label: 'Niet gemaakt', count: summary.open, color: colors.open },
+    ...(summary.unknown ? [{ label: 'Niet bekend', count: summary.unknown, color: 'bg-muted-foreground/20' }] : []),
+  ];
 
   return (
     <div className="space-y-2">
       <section aria-label="Resultaat per vraag" className="rounded-lg border bg-background/50 p-3 space-y-3">
+        <div aria-label="Samenvatting van de vragen" className="rounded-md border bg-card p-3 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold">Samenvatting</h3>
+            <span className="text-xs text-muted-foreground">{summary.total} vragen</span>
+          </div>
+          <div className="flex h-3 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+            {summaryItems.filter(item => item.count > 0).map(item => (
+              <span key={item.label} className={item.color} style={{ width: `${item.count / summary.total * 100}%` }} />
+            ))}
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {summaryItems.map(item => (
+              <div key={item.label} className="flex items-center gap-2 text-xs">
+                <span className={`h-2.5 w-2.5 shrink-0 rounded-sm ${item.color}`} aria-hidden="true" />
+                <span><strong className="text-base tabular-nums">{item.count}</strong> {item.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
         <div>
           <h3 className="text-sm font-semibold">Resultaat per vraag</h3>
           <p className="text-xs text-muted-foreground">Klik op een staaf om het antwoord te bekijken.</p>
