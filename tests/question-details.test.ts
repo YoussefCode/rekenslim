@@ -1,7 +1,24 @@
 import { describe, expect, test } from 'bun:test';
-import { getQuestionDetails, summarizeQuestionDetails } from '../src/lib/question-details';
+import { getQuestionDetails, summarizeQuestionDetails, combineQuestionResults } from '../src/lib/question-details';
 
 describe('per-question breakdown of module results', () => {
+  test('combined bars count verdicts for the same question across all attempts', () => {
+    const attempts = [
+      { details: [{ nr: 1, status: 'goed' }, { nr: 2, status: 'fout' }] },
+      { details: [{ nr: 1, status: 'fout' }, { nr: 2, status: 'goed' }] },
+      { details: [{ nr: 1, status: 'open' }, { nr: 2, status: 'goed' }] },
+    ];
+    expect(combineQuestionResults(attempts)).toEqual([
+      { number: '1', correct: 1, incorrect: 1, open: 1, unknown: 0, total: 3 },
+      { number: '2', correct: 2, incorrect: 1, open: 0, unknown: 0, total: 3 },
+    ]);
+  });
+  test('missing details stay unknown and duplicate question numbers count once per attempt', () => {
+    expect(combineQuestionResults([{ details: [{ nr: 1, status: 'goed' }, { nr: 1, status: 'goed' }] }, { score: 2 }])).toEqual([
+      { number: '1', correct: 1, incorrect: 0, open: 0, unknown: 1, total: 2 },
+    ]);
+    expect(combineQuestionResults([{ score: 2 }])).toEqual([]);
+  });
   test('summary counts good, wrong and unmade questions separately', () => {
     const rows = getQuestionDetails({ details: [true, true, false, { status: 'open' }, { vraag: 'Onbekende beoordeling' }] });
     expect(summarizeQuestionDetails(rows)).toEqual({ correct: 2, incorrect: 1, open: 1, unknown: 1, total: 5 });

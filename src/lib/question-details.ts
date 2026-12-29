@@ -21,6 +21,24 @@ export const summarizeQuestionDetails = (rows: QuestionDetail[]) => {
   return counts;
 };
 
+/** One verdict per question per attempt; absent details are unknown, not unmade. */
+export const combineQuestionResults = (attempts: Record<string, unknown>[]) => {
+  const attemptsByNumber = attempts.map(data => {
+    const questions = new Map<string, QuestionDetail>();
+    for (const row of getQuestionDetails(data)) {
+      if (!questions.has(row.number)) questions.set(row.number, row);
+    }
+    return questions;
+  });
+  const numbers = [...new Set(attemptsByNumber.flatMap(rows => [...rows.keys()]))];
+  return numbers.sort((a, b) => a.localeCompare(b, 'nl', { numeric: true })).map(number => ({
+    number,
+    ...summarizeQuestionDetails(attemptsByNumber.map(rows => rows.get(number) ?? {
+      number, status: null, section: null, question: null, given: null, expected: null, seconds: null, tries: null,
+    })),
+  }));
+};
+
 const EMPTY_ANSWERS = new Set(['', 'leeg', '(leeg)', '-', '—']);
 
 /** Fraction parts in the modules' own wording, so no slash is ever introduced. */

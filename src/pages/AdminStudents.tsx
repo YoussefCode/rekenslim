@@ -30,6 +30,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import DomainResultCard from "@/components/DomainResultCard";
 import ModuleDurationChart from "@/components/ModuleDurationChart";
+import CombinedQuestionChart from "@/components/CombinedQuestionChart";
 import { formatModuleDuration, getModuleDuration } from "@/lib/module-duration";
 import { splitNewStudents } from "@/lib/new-students";
 
@@ -1599,6 +1600,7 @@ const AdminStudents = () => {
                               <CardTitle className="text-base">{d.domain_name}</CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-3">
+                              <CombinedQuestionChart results={results} />
                               <div className="rounded-md border bg-muted/20 p-3">
                                 <p className="text-xs font-medium text-muted-foreground mb-2">Trend per poging</p>
                                 <div className="w-full" role="region" aria-label="Trend per poging: score en tijd">
