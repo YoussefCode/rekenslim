@@ -1,4 +1,5 @@
 import { getModuleScore } from "@/lib/module-score";
+import ClassMessageForm from "@/components/ClassMessageForm";
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -604,11 +605,12 @@ const AdminClasses = () => {
                 </CardContent>
               </Card>
             ) : (
-              <Tabs defaultValue="leerlingen" className="w-full">
-                <TabsList className="w-full justify-start">
+              <Tabs key={selectedClass.id} defaultValue="leerlingen" className="w-full">
+                <TabsList className="w-full h-auto flex-wrap justify-start">
                   <TabsTrigger value="leerlingen">Leerlingen ({classStudents.length})</TabsTrigger>
                   <TabsTrigger value="lesmateriaal">Lesmateriaal ({classDomains.length})</TabsTrigger>
                   <TabsTrigger value="resultaten">Resultaten</TabsTrigger>
+                  <TabsTrigger value="berichten">Berichten</TabsTrigger>
                 </TabsList>
 
                 {/* Tab: Leerlingen */}
@@ -936,6 +938,9 @@ const AdminClasses = () => {
                       </>
                     )}
                   </div>
+                </TabsContent>
+                <TabsContent value="berichten">
+                  <ClassMessageForm key={selectedClass.id} classId={selectedClass.id} className={selectedClass.name} />
                 </TabsContent>
               </Tabs>
             )}
