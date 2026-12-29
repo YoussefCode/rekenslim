@@ -14,29 +14,27 @@ export interface QuestionDetail {
 
 type Raw = Record<string, unknown>;
 
-/** Count only the supplied question verdicts; unknown is never counted as wrong. */
-export const summarizeQuestionDetails = (rows: QuestionDetail[]) => {
-  const counts = { correct: 0, incorrect: 0, open: 0, unknown: 0, total: rows.length };
-  for (const row of rows) counts[row.status ?? 'unknown'] += 1;
-  return counts;
-};
-
-/** One verdict per question per attempt; absent details are unknown, not unmade. */
-export const combineQuestionResults = (attempts: Record<string, unknown>[]) => {
-  const attemptsByNumber = attempts.map(data => {
+/** Keep attempts separate and chronological; only explicit correct/wrong verdicts are plotted. */
+export const getQuestionAttemptSeries = (results: { result_data: Record<string, unknown>; submitted_at: string }[]) => {
+  const attempts = results.slice().sort((a, b) => new Date(a.submitted_at).getTime() - new Date(b.submitted_at).getTime());
+  const attemptsByNumber = attempts.map(result => {
     const questions = new Map<string, QuestionDetail>();
-    for (const row of getQuestionDetails(data)) {
+    for (const row of getQuestionDetails(result.result_data)) {
       if (!questions.has(row.number)) questions.set(row.number, row);
     }
     return questions;
   });
   const numbers = [...new Set(attemptsByNumber.flatMap(rows => [...rows.keys()]))];
-  return numbers.sort((a, b) => a.localeCompare(b, 'nl', { numeric: true })).map(number => ({
-    number,
-    ...summarizeQuestionDetails(attemptsByNumber.map(rows => rows.get(number) ?? {
-      number, status: null, section: null, question: null, given: null, expected: null, seconds: null, tries: null,
-    })),
-  }));
+  const data = numbers.sort((a, b) => a.localeCompare(b, 'nl', { numeric: true })).map(number => {
+    const values: Record<string, number | null> = {};
+    const statuses = attemptsByNumber.map((rows, index) => {
+      const status = rows.get(number)?.status ?? null;
+      values[`attempt${index}`] = status === 'correct' ? 1 : status === 'incorrect' ? 0 : null;
+      return status;
+    });
+    return { number, statuses, ...values };
+  });
+  return { attempts, data };
 };
 
 const EMPTY_ANSWERS = new Set(['', 'leeg', '(leeg)', '-', '—']);

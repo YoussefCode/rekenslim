@@ -1,28 +1,31 @@
 import { describe, expect, test } from 'bun:test';
-import { getQuestionDetails, summarizeQuestionDetails, combineQuestionResults } from '../src/lib/question-details';
+import { getQuestionDetails, getQuestionAttemptSeries } from '../src/lib/question-details';
 
 describe('per-question breakdown of module results', () => {
-  test('combined bars count verdicts for the same question across all attempts', () => {
-    const attempts = [
-      { details: [{ nr: 1, status: 'goed' }, { nr: 2, status: 'fout' }] },
-      { details: [{ nr: 1, status: 'fout' }, { nr: 2, status: 'goed' }] },
-      { details: [{ nr: 1, status: 'open' }, { nr: 2, status: 'goed' }] },
+  test('lines keep each attempt separate, chronological, with correct=1 and wrong=0', () => {
+    const results = [
+      { submitted_at: '2026-12-29T19:00:00Z', result_data: { details: [{ nr: 2, status: 'goed' }, { nr: 1, status: 'fout' }] } },
+      { submitted_at: '2026-12-29T18:00:00Z', result_data: { details: [{ nr: 1, status: 'goed' }, { nr: 2, status: 'fout' }] } },
     ];
-    expect(combineQuestionResults(attempts)).toEqual([
-      { number: '1', correct: 1, incorrect: 1, open: 1, unknown: 0, total: 3 },
-      { number: '2', correct: 2, incorrect: 1, open: 0, unknown: 0, total: 3 },
+    const chart = getQuestionAttemptSeries(results);
+    expect(chart.attempts[0].submitted_at).toBe('2026-12-29T18:00:00Z');
+    expect(results[0].submitted_at).toBe('2026-12-29T19:00:00Z');
+    expect(chart.data).toEqual([
+      { number: '1', attempt0: 1, attempt1: 0, statuses: ['correct', 'incorrect'] },
+      { number: '2', attempt0: 0, attempt1: 1, statuses: ['incorrect', 'correct'] },
     ]);
   });
-  test('missing details stay unknown and duplicate question numbers count once per attempt', () => {
-    expect(combineQuestionResults([{ details: [{ nr: 1, status: 'goed' }, { nr: 1, status: 'goed' }] }, { score: 2 }])).toEqual([
-      { number: '1', correct: 1, incorrect: 0, open: 0, unknown: 1, total: 2 },
+  test('unmade and unknown are gaps, not wrong; all question numbers fit the same series', () => {
+    const chart = getQuestionAttemptSeries([
+      { submitted_at: '2026-12-29T18:00:00Z', result_data: { details: [{ nr: 10, status: 'open' }, { nr: 2, vraag: 'Onbekend' }, { nr: 1, status: 'goed' }, { nr: 1, status: 'goed' }] } },
+      { submitted_at: '2026-12-29T19:00:00Z', result_data: { score: 2 } },
     ]);
-    expect(combineQuestionResults([{ score: 2 }])).toEqual([]);
-  });
-  test('summary counts good, wrong and unmade questions separately', () => {
-    const rows = getQuestionDetails({ details: [true, true, false, { status: 'open' }, { vraag: 'Onbekende beoordeling' }] });
-    expect(summarizeQuestionDetails(rows)).toEqual({ correct: 2, incorrect: 1, open: 1, unknown: 1, total: 5 });
-    expect(summarizeQuestionDetails([])).toEqual({ correct: 0, incorrect: 0, open: 0, unknown: 0, total: 0 });
+    expect(chart.data).toEqual([
+      { number: '1', attempt0: 1, attempt1: null, statuses: ['correct', null] },
+      { number: '2', attempt0: null, attempt1: null, statuses: [null, null] },
+      { number: '10', attempt0: null, attempt1: null, statuses: ['open', null] },
+    ]);
+    expect(getQuestionAttemptSeries([]).data).toEqual([]);
   });
   test('answered question shows given and expected answer, section and time', () => {
     const [row] = getQuestionDetails({ details: [{ nr: 10, onderdeel: 'Geheel getal × breuk', goed: true, ingevuld: '12', juistAntwoord: '12', rtMs: 121451 }] });
