@@ -33,4 +33,17 @@ describe('per-question breakdown of module results', () => {
     expect(getQuestionDetails({ details: [true, false] }).map((row) => row.status)).toEqual(['correct', 'incorrect']);
     expect(getQuestionDetails({ score: 3 })).toEqual([]);
   });
+  test('separate good and wrong lists retain verdicts and sort by question number', () => {
+    const rows = getQuestionDetails({ totaalGoed: 1, totaalVragen: 3, goedBeantwoordeVragen: [{ vraagId: 3, domein: 'Breuken', ingevuldAntwoord: '5', juistAntwoord: '5', rtMs: 2000 }], foutBeantwoordeVragen: [{ vraagId: 1, ingevuldAntwoord: '4', juistAntwoord: '7' }, { vraagId: 2, ingevuldAntwoord: '(leeg)', juistAntwoord: '3' }] });
+    expect(rows.map(row => [row.number, row.status])).toEqual([['1', 'incorrect'], ['2', 'open'], ['3', 'correct']]);
+    expect(rows[2]).toMatchObject({ section: 'Breuken', given: '5', expected: '5', seconds: 2 });
+    expect(rows[1].given).toBeNull();
+  });
+  test('unfilled ratio-table cells are unmade but a partially filled answer is wrong', () => {
+    const rows = getQuestionDetails({ foutBeantwoordeVragen: [{ vraagId: 1, ingevuldAntwoord: 'cel1: -, cel2: -, eind: -' }, { vraagId: 2, ingevuldAntwoord: 'cel1: 5, cel2: -, eind: -' }] });
+    expect(rows.map(row => row.status)).toEqual(['open', 'incorrect']);
+  });
+  test('existing details take precedence over supplementary answer lists', () => {
+    expect(getQuestionDetails({ details: [true], goedBeantwoordeVragen: [{ vraagId: 1, ingevuldAntwoord: '5' }] })).toHaveLength(1);
+  });
 });

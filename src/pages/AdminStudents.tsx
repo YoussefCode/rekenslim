@@ -89,8 +89,8 @@ const getResultPercentage = (resultData: Record<string, any>) => {
     return Math.max(0, Math.min(100, Math.round(percentage)));
   }
 
-  const score = resultData?.score;
-  const total = resultData?.total ?? resultData?.totalQuestions ?? resultData?.total_questions;
+  const score = resultData?.score ?? resultData?.totaal ?? resultData?.totaalGoed;
+  const total = resultData?.total ?? resultData?.totalQuestions ?? resultData?.total_questions ?? resultData?.vragen ?? resultData?.totaalVragen;
   if (typeof score === "number" && typeof total === "number" && total > 0) {
     return Math.max(0, Math.min(100, Math.round((score / total) * 100)));
   }
@@ -113,7 +113,6 @@ const AdminStudents = () => {
   const [studentLastName, setStudentLastName] = useState("");
   const [domainResults, setDomainResults] = useState<Record<string, DomainResult[]>>({});
   const [expandedResults, setExpandedResults] = useState<Record<string, boolean>>({});
-  const [showResultRaw, setShowResultRaw] = useState<Record<string, boolean>>({});
 
   // Dialog states
   const [domainDialogOpen, setDomainDialogOpen] = useState(false);
@@ -188,8 +187,8 @@ const AdminStudents = () => {
       return `${Math.round(percentage)}%`;
     }
 
-    const score = resultData?.score;
-    const totalQuestions = resultData?.totalQuestions ?? resultData?.total_questions;
+    const score = resultData?.score ?? resultData?.totaal ?? resultData?.totaalGoed;
+    const totalQuestions = resultData?.total ?? resultData?.totalQuestions ?? resultData?.total_questions ?? resultData?.vragen ?? resultData?.totaalVragen;
     if (typeof score === "number" && typeof totalQuestions === "number" && totalQuestions > 0) {
       const pct = Math.round((score / totalQuestions) * 100);
       return `${score}/${totalQuestions} (${pct}%)`;
@@ -1682,17 +1681,6 @@ const AdminStudents = () => {
                                         resultData={r.result_data}
                                         submittedAt={r.submitted_at}
                                       />
-                                      <div className="flex items-center gap-2">
-                                        <button
-                                          onClick={() => setShowResultRaw((prev) => ({ ...prev, [r.id]: !prev[r.id] }))}
-                                          className="text-xs text-muted-foreground hover:text-foreground"
-                                        >
-                                          {showResultRaw[r.id] ? "Verberg raw" : "Bekijk raw JSON"}
-                                        </button>
-                                      </div>
-                                      {showResultRaw[r.id] && (
-                                        <pre className="text-xs bg-gray-50 rounded p-2 overflow-x-auto">{JSON.stringify(r.result_data, null, 2)}</pre>
-                                      )}
                                     </div>
                                   ))}
                                 </div>

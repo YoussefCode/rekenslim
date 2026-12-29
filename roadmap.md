@@ -38,3 +38,5 @@
 - [x] Oefenen getest met echte uploads; tekstbeheer getest met gesimuleerde service en 14 logische tests geslaagd.
 - [ ] Tekst opslaan met de echte beheersessie controleren; automatische aanmelding is niet beschikbaar voor dit externe Supabase-project.
 - [x] Uitsplitsing per vraag bij elk resultaat in het leerlingenbeheer (antwoord, juiste antwoord, goed/fout/niet gemaakt, tijd)
+
+- [x] Verschillende resultaatvormen herkend zonder ruwe JSON; klikbaar vraagdiagram en uitsplitsing getest op breed en smal scherm met proefgegevens; 50 tests geslaagd.

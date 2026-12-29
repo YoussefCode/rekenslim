@@ -6,11 +6,11 @@ import { getQuestionDetails, QUESTION_STATUS_LABELS, type QuestionStatus } from 
 /** Shows "3/4" from a module as a stacked fraction, built from React elements only. */
 const AnswerText: React.FC<{ text: string | null }> = ({ text }) => {
   if (!text) return <span className="text-muted-foreground">–</span>;
-  const parts = text.split(/(\d+\/\d+)/g);
+  const parts = text.split(/(\d+(?:\/|\s+boven\s+)\d+)/g);
   return (
     <span className="fraction-container break-words">
       {parts.map((part, index) => {
-        const match = /^(\d+)\/(\d+)$/.exec(part);
+        const match = /^(\d+)(?:\/|\s+boven\s+)(\d+)$/.exec(part);
         if (!match) return <React.Fragment key={index}>{part}</React.Fragment>;
         return (
           <span key={index} className="fraction">
@@ -37,6 +37,7 @@ const StatusBadge: React.FC<{ status: QuestionStatus | null }> = ({ status }) =>
 
 const QuestionBreakdown: React.FC<{ resultData: Record<string, unknown> }> = ({ resultData }) => {
   const [open, setOpen] = useState(false);
+  const [selected, setSelected] = useState<number | null>(null);
   const rows = useMemo(() => getQuestionDetails(resultData), [resultData]);
   if (rows.length === 0) return null;
 
@@ -45,9 +46,47 @@ const QuestionBreakdown: React.FC<{ resultData: Record<string, unknown> }> = ({ 
   const hasExpected = rows.some((row) => row.expected);
   const hasTime = rows.some((row) => row.seconds !== null);
   const hasTries = rows.some((row) => row.tries !== null);
+  const active = selected === null ? null : rows[selected];
+  const colors = { correct: 'bg-success', incorrect: 'bg-destructive', open: 'bg-muted-foreground/40' };
 
   return (
     <div className="space-y-2">
+      <section aria-label="Resultaat per vraag" className="rounded-lg border bg-background/50 p-3 space-y-3">
+        <div>
+          <h3 className="text-sm font-semibold">Resultaat per vraag</h3>
+          <p className="text-xs text-muted-foreground">Klik op een staaf om het antwoord te bekijken.</p>
+        </div>
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+          {(['correct', 'incorrect', 'open'] as const).map(status => <span key={status} className="flex items-center gap-1.5"><span className={`h-2.5 w-2.5 rounded-sm ${colors[status]}`} />{QUESTION_STATUS_LABELS[status]}</span>)}
+          {rows.some(row => row.status === null) && <span className="text-muted-foreground">? = niet bekend</span>}
+        </div>
+        <div className="grid gap-1.5" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(34px, 1fr))' }}>
+          {rows.map((row, index) => <button
+            key={index}
+            type="button"
+            aria-label={`Vraag ${row.number}: ${row.status ? QUESTION_STATUS_LABELS[row.status] : 'Niet bekend'}`}
+            aria-pressed={selected === index}
+            onClick={() => setSelected(index)}
+            className={`site-no-hover flex flex-col items-center gap-1 rounded-md p-1 text-xs transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${selected === index ? 'ring-2 ring-primary bg-primary/5' : 'hover:ring-2 hover:ring-primary/40'}`}
+          >
+            <span className={`flex h-12 w-full items-center justify-center rounded-sm text-white ${row.status ? colors[row.status] : 'bg-muted-foreground/40'}`}>
+              {row.status === 'correct' ? <CheckCircle className="h-3.5 w-3.5" /> : row.status === 'incorrect' ? <XCircle className="h-3.5 w-3.5" /> : row.status === 'open' ? <MinusCircle className="h-3.5 w-3.5" /> : '?'}
+            </span>
+            <span className="font-medium">{row.number}</span>
+          </button>)}
+        </div>
+        {active && <div className="rounded-md border bg-card p-3 space-y-2 text-xs" aria-live="polite">
+          <div className="flex flex-wrap items-center justify-between gap-2"><strong>Vraag {active.number}</strong><StatusBadge status={active.status} /></div>
+          {active.section && <p className="text-muted-foreground">{active.section}</p>}
+          {active.question && <p><AnswerText text={active.question} /></p>}
+          <dl className="grid grid-cols-2 gap-3">
+            <div><dt className="text-muted-foreground mb-1">Antwoord leerling</dt><dd><AnswerText text={active.given} /></dd></div>
+            <div><dt className="text-muted-foreground mb-1">Juiste antwoord</dt><dd><AnswerText text={active.expected} /></dd></div>
+            {active.seconds !== null && <div><dt className="text-muted-foreground">Tijd</dt><dd>{formatModuleDuration(active.seconds)}</dd></div>}
+            {active.tries !== null && <div><dt className="text-muted-foreground">Pogingen</dt><dd>{active.tries}</dd></div>}
+          </dl>
+        </div>}
+      </section>
       <button
         type="button"
         aria-expanded={open}

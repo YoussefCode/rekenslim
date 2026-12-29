@@ -14,7 +14,7 @@ export interface QuestionDetail {
 
 type Raw = Record<string, unknown>;
 
-const EMPTY_ANSWERS = new Set(['', 'leeg', '-', '—']);
+const EMPTY_ANSWERS = new Set(['', 'leeg', '(leeg)', '-', '—']);
 
 /** Fraction parts in the modules' own wording, so no slash is ever introduced. */
 const fractionParts = (value: Raw): string | null => {
@@ -88,7 +88,17 @@ function getSeconds(raw: Raw): number | null {
 }
 
 export function getQuestionDetails(result: Record<string, unknown> | null | undefined): QuestionDetail[] {
-  const details = result?.details;
+  // Some modules send two lists instead of details. Preserve their verdicts;
+  // only explicit blanks are unmade, never infer correctness from answer text.
+  const separate = ['goedBeantwoordeVragen', 'foutBeantwoordeVragen'].flatMap((key) => {
+    const entries = result?.[key];
+    return Array.isArray(entries) ? entries.filter((entry) => entry && typeof entry === 'object').map((entry) => {
+      const given = toText(entry.ingevuldAntwoord);
+      const blankCells = typeof given === 'string' && /^\s*(?:[^:,]+:\s*[-—]\s*,?\s*)+$/.test(given);
+      return { ...entry, correct: key === 'goedBeantwoordeVragen', gemaakt: key === 'goedBeantwoordeVragen' || (given !== null && !blankCells) };
+    }) : [];
+  });
+  const details = Array.isArray(result?.details) && result.details.length ? result.details : separate;
   if (!Array.isArray(details)) return [];
   return details.flatMap((entry, index): QuestionDetail[] => {
     const fallbackNumber = String(index + 1);
@@ -98,19 +108,19 @@ export function getQuestionDetails(result: Record<string, unknown> | null | unde
     if (!entry || typeof entry !== 'object') return [];
     const raw = entry as Raw;
     const status = getStatus(raw);
-    const numberKey = ['nr', 'vraagNr', 'vraag'].find((key) => isQuestionNumber(raw[key]));
+    const numberKey = ['nr', 'vraagNr', 'vraagId', 'vraag'].find((key) => isQuestionNumber(raw[key]));
     const seconds = status === 'open' ? null : getSeconds(raw);
     return [{
       number: numberKey ? String(raw[numberKey]).trim() : fallbackNumber,
       section: firstText(raw, ['onderdeel', 'hoofdstuk', 'thema', 'domein', 'domain']),
       question: firstText(raw, ['opdracht', 'opgave', ...(isQuestionNumber(raw.vraag) ? [] : ['vraag']), 'tekst', 'titel', 'formule']),
-      given: status === 'open' ? null : firstText(raw, ['ingevoerd', 'ingevuld', 'leerlingAntwoord', 'gegevenAntwoord', 'gegeven', 'leerlingActie']),
+      given: status === 'open' ? null : firstText(raw, ['ingevoerd', 'ingevuld', 'ingevuldAntwoord', 'leerlingAntwoord', 'gegevenAntwoord', 'gegeven', 'leerlingActie']),
       expected: firstText(raw, ['juistAntwoord', 'correctAnswer', ...(typeof raw.juist === 'boolean' ? [] : ['juist'])]),
       status,
       seconds: seconds !== null && seconds > 0 ? seconds : null,
       tries: status === 'open' ? null : firstNumber(raw, ['pogingenOpVraag', 'poging']),
     }];
-  });
+  }).sort((a, b) => a.number.localeCompare(b.number, 'nl', { numeric: true }));
 }
 
 export const QUESTION_STATUS_LABELS: Record<QuestionStatus, string> = {

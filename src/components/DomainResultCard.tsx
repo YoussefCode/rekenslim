@@ -1,6 +1,6 @@
 import React from "react";
-import { CheckCircle, XCircle, Clock, Trophy, Target } from "lucide-react";
-import { Progress } from "@/components/ui/progress";
+import { CheckCircle, XCircle, Clock, Target } from "lucide-react";
+import { getQuestionDetails } from "@/lib/question-details";
 import QuestionBreakdown from '@/components/QuestionBreakdown';
 import { formatModuleDuration, getModuleDuration, MODULE_DURATION_SOURCE_LABELS } from '@/lib/module-duration';
 
@@ -13,71 +13,17 @@ const DomainResultCard: React.FC<DomainResultCardProps> = ({ resultData, submitt
   const raw: any = resultData || {};
   const duration = getModuleDuration(raw);
 
-  // Normalize older/new result shapes:
-  // - new shape: { score, total, percentage, details: [...] }
-  // - older raport shape: { totaal, vragen, percentage, details: [...] }
-  const score = raw.score ?? raw.totaal ?? null;
-  const total = raw.total ?? raw.vragen ?? null;
-  const percentage = raw.percentage ?? (score !== null && total ? Math.round((Number(score) / Number(total)) * 100) : null);
-
-  const details = Array.isArray(raw.details)
-    ? raw.details.map((d: any) => {
-        if (!d || typeof d !== "object") return d;
-        const isOpen = typeof d.status === "string" && d.status.toUpperCase() === "OPEN";
-        const rawTime = d.time ?? d.tijdSec ?? d.tijd_sec;
-        const parsedTime =
-          typeof rawTime === "number"
-            ? rawTime
-            : rawTime !== undefined && rawTime !== null && rawTime !== "" && !isNaN(Number(rawTime))
-              ? Number(rawTime)
-              : null;
-        return {
-          ...d,
-          // per-question correctness flag normalization
-          correct: isOpen
-            ? undefined
-            : d.correct ?? d.isCorrect ?? (typeof d.status === "string" ? d.status.toLowerCase().startsWith("g") : undefined),
-          // preserve numeric time when provided (exclude unanswered OPEN entries)
-          time: isOpen ? null : parsedTime,
-        };
-      })
-    : [];
-
-  const answeredCount = details.filter((d: any) => {
-    if (d === null || d === undefined) return false;
-    if (typeof d === "object" && typeof d.status === "string" && d.status.toUpperCase() === "OPEN") return false;
-    return true;
-  }).length;
-  const correctCount = details.filter((d: any) => d && d.correct === true).length;
-  const incorrectCount = details.filter((d: any) => d && d.correct === false).length;
-  const skippedCount = total ? Math.max(0, Number(total) - answeredCount) : 0;
-
+  const details = getQuestionDetails(raw);
+  const score = raw.score ?? raw.totaal ?? raw.totaalGoed ?? null;
+  const total = raw.total ?? raw.totalQuestions ?? raw.total_questions ?? raw.vragen ?? raw.totaalVragen ?? null;
+  const percentage = raw.percentage ?? (score !== null && Number(total) > 0 ? Math.round(Number(score) / Number(total) * 100) : null);
   const hasScoreData = score !== null && total !== null;
-
-  // If details don't carry per-question correctness (e.g. details are booleans or absent)
-  // but we do have explicit `score` and `total`, derive counts from those values.
-  let derivedCorrect = correctCount;
-  let derivedIncorrect = incorrectCount;
-  if (hasScoreData) {
-    const totalNum = Number(total) || 0;
-    const scoreNum = Number(score) || 0;
-
-    const detailsContainCorrectFlag = details.some((d: any) => d && typeof d === "object" && d.correct !== undefined);
-
-    if (!detailsContainCorrectFlag) {
-      // Prefer to use `score` as number of correct answers when details lack flags.
-      derivedCorrect = Math.max(0, Math.min(totalNum, Math.round(scoreNum)));
-      // If skippedCount is available, exclude skipped from incorrect, otherwise compute as total - correct
-      const skipped = totalNum - answeredCount > 0 ? totalNum - answeredCount : 0;
-      derivedIncorrect = Math.max(0, totalNum - derivedCorrect - skipped);
-    }
-  }
-
-  // Compute average time per question (in seconds) when available in details
-  const timeValues = details
-    .map((d: any) => (d && typeof d === "object" && typeof d.time === "number" && !isNaN(d.time) ? d.time : null))
-    .filter((t: number | null) => t !== null) as number[];
-  const avgTimeSeconds = timeValues.length > 0 ? Math.round(timeValues.reduce((s, v) => s + v, 0) / timeValues.length) : null;
+  const hasQuestionVerdicts = details.some(d => d.status !== null);
+  const derivedCorrect = hasQuestionVerdicts ? details.filter(d => d.status === 'correct').length : hasScoreData ? Number(score) : null;
+  const derivedIncorrect = hasQuestionVerdicts ? details.filter(d => d.status === 'incorrect').length : null;
+  const skippedCount = details.filter(d => d.status === 'open').length;
+  const timeValues = details.flatMap(d => d.seconds === null ? [] : [d.seconds]);
+  const avgTimeSeconds = timeValues.length ? Math.round(timeValues.reduce((s, v) => s + v, 0) / timeValues.length) : null;
 
   const getScoreColor = (pct: number) => {
     if (pct >= 70) return "text-green-600";
@@ -105,7 +51,7 @@ const DomainResultCard: React.FC<DomainResultCardProps> = ({ resultData, submitt
             minute: "2-digit",
           })}
         </div>
-        {hasScoreData && percentage !== null && (
+        {percentage !== null && (
           <span className={`text-lg font-bold ${getScoreColor(percentage)}`}>
             {percentage}%
           </span>
@@ -119,7 +65,7 @@ const DomainResultCard: React.FC<DomainResultCardProps> = ({ resultData, submitt
         {duration?.source && duration.source !== 'module' && <span className="w-full text-xs text-muted-foreground">{MODULE_DURATION_SOURCE_LABELS[duration.source]}.</span>}
       </div>
 
-      {hasScoreData ? (
+      {hasScoreData || hasQuestionVerdicts ? (
         <>
           {/* Progress bar */}
           <div className="space-y-1">
@@ -136,21 +82,21 @@ const DomainResultCard: React.FC<DomainResultCardProps> = ({ resultData, submitt
             <div className="bg-green-50 dark:bg-green-950/30 rounded-md p-2">
               <div className="flex items-center justify-center gap-1">
                 <CheckCircle className="h-3.5 w-3.5 text-green-600" />
-                <span className="text-sm font-semibold text-green-700 dark:text-green-400">{derivedCorrect}</span>
+                <span className="text-sm font-semibold text-green-700 dark:text-green-400">{derivedCorrect ?? "–"}</span>
               </div>
               <p className="text-[10px] text-muted-foreground mt-0.5">Goed</p>
             </div>
             <div className="bg-red-50 dark:bg-red-950/30 rounded-md p-2">
               <div className="flex items-center justify-center gap-1">
                 <XCircle className="h-3.5 w-3.5 text-red-600" />
-                <span className="text-sm font-semibold text-red-700 dark:text-red-400">{derivedIncorrect}</span>
+                <span className="text-sm font-semibold text-red-700 dark:text-red-400">{derivedIncorrect ?? "–"}</span>
               </div>
               <p className="text-[10px] text-muted-foreground mt-0.5">Fout</p>
             </div>
             <div className="bg-muted/50 rounded-md p-2">
               <div className="flex items-center justify-center gap-1">
                 <Target className="h-3.5 w-3.5 text-muted-foreground" />
-                <span className="text-sm font-semibold text-foreground">{score}/{total}</span>
+                <span className="text-sm font-semibold text-foreground">{hasScoreData ? `${score}/${total}` : "–"}</span>
               </div>
               <p className="text-[10px] text-muted-foreground mt-0.5">Score</p>
             </div>
@@ -171,12 +117,13 @@ const DomainResultCard: React.FC<DomainResultCardProps> = ({ resultData, submitt
           )}
         </>
       ) : (
-        /* Fallback for unknown data format */
-        <pre className="whitespace-pre-wrap break-words text-xs text-foreground bg-muted rounded-md p-2">
-          {JSON.stringify(resultData, null, 2)}
-        </pre>
+        <p className="rounded-md bg-muted/40 p-3 text-sm text-muted-foreground">
+          {percentage !== null ? `Score: ${percentage}%. ` : ""}
+          Deze module heeft geen uitsplitsing per vraag meegestuurd.
+        </p>
       )}
 
+      {typeof raw.kortVerslag === 'string' && <p className="text-xs leading-relaxed text-muted-foreground">{raw.kortVerslag}</p>}
       <QuestionBreakdown resultData={raw} />
     </div>
   );
