@@ -1,3 +1,4 @@
+import { getModuleScore } from "@/lib/module-score";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -83,20 +84,7 @@ interface ClassDomainStudentResult {
   result_data: Record<string, any>;
 }
 
-const getResultPercentage = (resultData: Record<string, any>) => {
-  const percentage = resultData?.percentage;
-  if (typeof percentage === "number") {
-    return Math.max(0, Math.min(100, Math.round(percentage)));
-  }
-
-  const score = resultData?.score ?? resultData?.totaal ?? resultData?.totaalGoed;
-  const total = resultData?.total ?? resultData?.totalQuestions ?? resultData?.total_questions ?? resultData?.vragen ?? resultData?.totaalVragen;
-  if (typeof score === "number" && typeof total === "number" && total > 0) {
-    return Math.max(0, Math.min(100, Math.round((score / total) * 100)));
-  }
-
-  return null;
-};
+const getResultPercentage = (resultData: Record<string, any>) => getModuleScore(resultData).percentage;
 
 const AdminStudents = () => {
   const navigate = useNavigate();
@@ -182,18 +170,9 @@ const AdminStudents = () => {
   };
 
   const formatResultSummary = (resultData: Record<string, any>) => {
-    const percentage = resultData?.percentage;
-    if (typeof percentage === "number") {
-      return `${Math.round(percentage)}%`;
-    }
-
-    const score = resultData?.score ?? resultData?.totaal ?? resultData?.totaalGoed;
-    const totalQuestions = resultData?.total ?? resultData?.totalQuestions ?? resultData?.total_questions ?? resultData?.vragen ?? resultData?.totaalVragen;
-    if (typeof score === "number" && typeof totalQuestions === "number" && totalQuestions > 0) {
-      const pct = Math.round((score / totalQuestions) * 100);
-      return `${score}/${totalQuestions} (${pct}%)`;
-    }
-
+    const { score, total, percentage } = getModuleScore(resultData);
+    if (percentage !== null) return `${percentage}%`;
+    if (score !== null && total !== null) return `${score}/${total}`;
     return "Resultaat beschikbaar";
   };
 

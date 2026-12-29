@@ -98,7 +98,8 @@ export function getQuestionDetails(result: Record<string, unknown> | null | unde
       return { ...entry, correct: key === 'goedBeantwoordeVragen', gemaakt: key === 'goedBeantwoordeVragen' || (given !== null && !blankCells) };
     }) : [];
   });
-  const details = Array.isArray(result?.details) && result.details.length ? result.details : separate;
+  const details = Array.isArray(result?.details) && result.details.length ? result.details
+    : Array.isArray(result?.vragen) && result.vragen.length ? result.vragen : separate;
   if (!Array.isArray(details)) return [];
   return details.flatMap((entry, index): QuestionDetail[] => {
     const fallbackNumber = String(index + 1);
@@ -118,7 +119,7 @@ export function getQuestionDetails(result: Record<string, unknown> | null | unde
       expected: firstText(raw, ['juistAntwoord', 'correctAnswer', ...(typeof raw.juist === 'boolean' ? [] : ['juist'])]),
       status,
       seconds: seconds !== null && seconds > 0 ? seconds : null,
-      tries: status === 'open' ? null : firstNumber(raw, ['pogingenOpVraag', 'poging']),
+      tries: status === 'open' ? null : firstNumber(raw, ['pogingenOpVraag', 'poging', 'pogingenFout']),
     }];
   }).sort((a, b) => a.number.localeCompare(b.number, 'nl', { numeric: true }));
 }

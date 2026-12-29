@@ -1,6 +1,7 @@
 import React from "react";
 import { CheckCircle, XCircle, Clock, Target } from "lucide-react";
 import { getQuestionDetails } from "@/lib/question-details";
+import { getModuleScore } from "@/lib/module-score";
 import QuestionBreakdown from '@/components/QuestionBreakdown';
 import { formatModuleDuration, getModuleDuration, MODULE_DURATION_SOURCE_LABELS } from '@/lib/module-duration';
 
@@ -14,9 +15,7 @@ const DomainResultCard: React.FC<DomainResultCardProps> = ({ resultData, submitt
   const duration = getModuleDuration(raw);
 
   const details = getQuestionDetails(raw);
-  const score = raw.score ?? raw.totaal ?? raw.totaalGoed ?? null;
-  const total = raw.total ?? raw.totalQuestions ?? raw.total_questions ?? raw.vragen ?? raw.totaalVragen ?? null;
-  const percentage = raw.percentage ?? (score !== null && Number(total) > 0 ? Math.round(Number(score) / Number(total) * 100) : null);
+  const { score, total, percentage } = getModuleScore(raw);
   const hasScoreData = score !== null && total !== null;
   const hasQuestionVerdicts = details.some(d => d.status !== null);
   const derivedCorrect = hasQuestionVerdicts ? details.filter(d => d.status === 'correct').length : hasScoreData ? Number(score) : null;
@@ -129,4 +128,19 @@ const DomainResultCard: React.FC<DomainResultCardProps> = ({ resultData, submitt
   );
 };
 
-export default DomainResultCard;
+// Keep an unexpected uploaded result from taking down the entire pupil page.
+class ResultBoundary extends React.Component<React.PropsWithChildren, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    if (this.state.failed) return <div role="alert" className="rounded-lg border p-4 text-sm space-y-2">
+      <p>Deze poging kon niet worden weergegeven. De opgeslagen resultaten zijn behouden.</p>
+      <button type="button" className="text-primary underline" onClick={() => this.setState({ failed: false })}>Probeer deze poging opnieuw</button>
+    </div>;
+    return this.props.children;
+  }
+}
+
+export default function SafeDomainResultCard(props: DomainResultCardProps) {
+  return <ResultBoundary key={props.submittedAt}><DomainResultCard {...props} /></ResultBoundary>;
+}

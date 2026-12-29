@@ -40,3 +40,6 @@
 - [x] Uitsplitsing per vraag bij elk resultaat in het leerlingenbeheer (antwoord, juiste antwoord, goed/fout/niet gemaakt, tijd)
 
 - [x] Verschillende resultaatvormen herkend zonder ruwe JSON; klikbaar vraagdiagram en uitsplitsing getest op breed en smal scherm met proefgegevens; 50 tests geslaagd.
+
+- [x] Afwijkende vragenlijsten en scores veilig tonen; fout per poging afgevangen met opnieuw proberen; eerste 27/30-resultaatvorm en breukenmodules op breed/smal scherm nagebootst.
+- [ ] De oorspronkelijke witte pagina in de echte ingelogde sessie op rekenslim.nl bevestigen; niet reproduceerbaar in de nagebootste beheerweergave en geen foutlog beschikbaar.

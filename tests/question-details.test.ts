@@ -46,4 +46,10 @@ describe('per-question breakdown of module results', () => {
   test('existing details take precedence over supplementary answer lists', () => {
     expect(getQuestionDetails({ details: [true], goedBeantwoordeVragen: [{ vraagId: 1, ingevuldAntwoord: '5' }] })).toHaveLength(1);
   });
+  test('Abeds fraction modules send their question details in vragen, not details', () => {
+    const rows = getQuestionDetails({ score: 0, totaal: 30, vragen: [{ vraag: 1, status: 'open', gegevenAntwoord: '—', juistAntwoord: '6/7', rtMs: 0 }, { vraag: 2, status: 'fout', gegevenAntwoord: '4', juistAntwoord: '2', rtMs: 1500 }] });
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toMatchObject({ number: '1', status: 'open', given: null, expected: '6/7' });
+    expect(rows[1]).toMatchObject({ number: '2', status: 'incorrect', given: '4', seconds: 1.5 });
+  });
 });
