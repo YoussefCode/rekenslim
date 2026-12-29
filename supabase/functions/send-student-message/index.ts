@@ -1,105 +1,74 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { z } from "npm:zod@3";
 
-const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
-const FROM_EMAIL =
-  Deno.env.get("MESSAGE_FROM_EMAIL") ?? "Rekenslim <webmaster@rekenslim.nl>";
+const FROM_EMAIL = Deno.env.get("MESSAGE_FROM_EMAIL") ?? "Rekenslim <info@rekenslim.nl>";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-};
+const BodySchema = z.object({
+  to: z.string().trim().email().max(250),
+  subject: z.string().trim().min(1).max(200),
+  message: z.string().trim().min(1).max(10000),
+});
 
-serve(async (req: Request): Promise<Response> => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
-  }
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
-  if (!RESEND_API_KEY) {
-    return new Response(
-      JSON.stringify({ error: "Missing RESEND_API_KEY" }),
-      {
-        status: 500,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      }
-    );
-  }
+const escape = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] ?? c));
+
+Deno.serve(async (req: Request): Promise<Response> => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const resendKey = Deno.env.get("RESEND_API_KEY");
+  if (!supabaseUrl || !serviceRoleKey || !resendKey) return json({ error: "Server configuratie ontbreekt." }, 500);
 
   try {
-    const { to, subject, message } = await req.json();
+    // Alleen een ingelogde beheerder mag namens Rekenslim mailen.
+    const jwt = (req.headers.get("Authorization") ?? "").replace("Bearer ", "").trim();
+    if (!jwt) return json({ error: "Niet ingelogd." }, 401);
+    const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
+    const { data: caller, error: callerError } = await admin.auth.getUser(jwt);
+    if (callerError || !caller.user) return json({ error: "Sessie ongeldig. Log opnieuw in." }, 401);
+    const { data: profile } = await admin.from("profiles").select("role").eq("user_id", caller.user.id).maybeSingle();
+    if (profile?.role !== "admin") return json({ error: "Geen beheerdersrechten." }, 403);
 
-    if (!to || !subject || !message) {
-      return new Response(
-        JSON.stringify({ error: "to, subject en message zijn verplicht" }),
-        {
-          status: 400,
-          headers: { "Content-Type": "application/json", ...corsHeaders },
-        }
-      );
-    }
-
-    const recipients = Array.isArray(to) ? to : [to];
-
-    if (recipients.length === 0 || recipients.some((e: string) => !e.includes("@"))) {
-      return new Response(
-        JSON.stringify({ error: "Ongeldig e-mailadres" }),
-        {
-          status: 400,
-          headers: { "Content-Type": "application/json", ...corsHeaders },
-        }
-      );
-    }
+    const parsed = BodySchema.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) return json({ error: "Vul een geldig e-mailadres, onderwerp en bericht in." }, 400);
+    const { to, subject, message } = parsed.data;
 
     const html = `
       <div style="font-family:sans-serif;max-width:600px;margin:0 auto">
-        <h2 style="color:#1d4ed8">${subject}</h2>
-        <div style="white-space:pre-wrap;line-height:1.6">${message}</div>
+        <h2 style="color:#1d4ed8">${escape(subject)}</h2>
+        <div style="white-space:pre-wrap;line-height:1.6">${escape(message)}</div>
         <hr style="margin-top:24px;border:none;border-top:1px solid #e5e7eb"/>
         <p style="font-size:12px;color:#6b7280">Dit bericht is verzonden via Rekenslim.</p>
-      </div>
-    `;
+      </div>`;
 
     const resendResponse = await fetch("https://api.resend.com/emails", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${RESEND_API_KEY}`,
-      },
-      body: JSON.stringify({
-        from: FROM_EMAIL,
-        to: recipients,
-        subject,
-        html,
-      }),
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${resendKey}` },
+      body: JSON.stringify({ from: FROM_EMAIL, to: [to], subject, html, reply_to: "info@rekenslim.nl" }),
     });
 
     if (!resendResponse.ok) {
       const errorBody = await resendResponse.text();
-      console.error("Resend error", errorBody);
-      return new Response(
-        JSON.stringify({ error: "Versturen mislukt", details: errorBody }),
+      console.error(`Resend send failed [${resendResponse.status}]: ${errorBody}`);
+      const unverified = ["is not verified", "verify a domain", "verify your domain", "only send testing emails"].some((p) => errorBody.includes(p));
+      return json(
         {
-          status: 502,
-          headers: { "Content-Type": "application/json", ...corsHeaders },
-        }
+          error: unverified
+            ? "Mailen naar leerlingen kan nog niet: het domein rekenslim.nl is nog niet geverifieerd bij Resend."
+            : "Versturen mislukt. Probeer het later opnieuw.",
+        },
+        502,
       );
     }
 
-    return new Response(
-      JSON.stringify({ sent: true }),
-      {
-        status: 200,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      }
-    );
+    return json({ sent: true });
   } catch (error) {
     console.error("send-student-message error", error);
-    return new Response(
-      JSON.stringify({ error: "Unexpected error" }),
-      {
-        status: 500,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      }
-    );
+    return json({ error: "Er ging iets mis bij het versturen." }, 500);
   }
 });

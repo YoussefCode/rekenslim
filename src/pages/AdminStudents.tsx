@@ -932,8 +932,9 @@ const AdminStudents = () => {
       });
 
       if (error) {
-        const msg = typeof error === "object" && "message" in error ? error.message : String(error);
-        throw new Error(msg);
+        // De functie stuurt de echte reden mee; zonder dit ziet de beheerder alleen een technische standaardmelding.
+        const body = await (error as { context?: Response }).context?.json?.().catch(() => null);
+        throw new Error(body?.error || "Versturen mislukt. Probeer het later opnieuw.");
       }
 
       // The function returns JSON – check for application-level errors
