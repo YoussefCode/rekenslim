@@ -30,6 +30,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import DomainResultCard from "@/components/DomainResultCard";
 import ModuleDurationChart from "@/components/ModuleDurationChart";
 import { formatModuleDuration, getModuleDuration } from "@/lib/module-duration";
+import { splitNewStudents } from "@/lib/new-students";
 
 interface Student {
   user_id: string;
@@ -103,6 +104,7 @@ const AdminStudents = () => {
   const { user, profile } = useAuth();
 
   const [students, setStudents] = useState<Student[]>([]);
+  const [studentCreatedAt, setStudentCreatedAt] = useState<Record<string, string>>({});
   const [studentSearch, setStudentSearch] = useState("");
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const [domains, setDomains] = useState<StudentDomain[]>([]);
@@ -254,6 +256,35 @@ const AdminStudents = () => {
     });
   }, [studentSearch, students]);
 
+  const { fresh: newStudents, rest: otherStudents } = useMemo(
+    () => splitNewStudents(filteredStudents, studentCreatedAt),
+    [filteredStudents, studentCreatedAt]
+  );
+
+  const renderStudentRow = (s: Student) => (
+                    <button
+                      key={s.user_id}
+                      onClick={() => selectStudent(s)}
+                      className={`site-list-item w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
+                        selectedStudent?.user_id === s.user_id
+                          ? "bg-primary text-primary-foreground"
+                          : "hover:bg-muted"
+                      }`}
+                    >
+                      <span className="font-medium">
+                        {s.first_name || s.last_name
+                          ? `${s.first_name} ${s.last_name}`.trim()
+                          : s.email}
+                      </span>
+                      {(s.first_name || s.last_name) && (
+                        <span className="block text-xs opacity-70">{s.email}</span>
+                      )}
+                      <span className="block text-xs opacity-70">
+                        Laatste login: {formatLastLogin(s.last_login_at)}
+                      </span>
+                    </button>
+  );
+
   useEffect(() => {
     if (profile?.role !== "admin") {
       navigate("/");
@@ -264,6 +295,19 @@ const AdminStudents = () => {
   }, [profile]);
 
   const fetchStudents = async () => {
+    // Aanmaakdatum apart ophalen: de lijst zelf komt uit een functie die deze niet teruggeeft.
+    void supabase
+      .from("profiles")
+      .select("user_id, created_at")
+      .eq("role", "student")
+      .then(({ data, error }) => {
+        if (error) {
+          console.error("Fout bij laden aanmaakdatums:", error);
+          return;
+        }
+        setStudentCreatedAt(Object.fromEntries((data || []).map((p) => [p.user_id, p.created_at])));
+      });
+
     try {
       const { data: rpcData, error: rpcError } = await supabase.rpc("get_students_with_last_login");
       if (!rpcError) {
@@ -1240,29 +1284,22 @@ const AdminStudents = () => {
                 ) : filteredStudents.length === 0 ? (
                   <p className="text-sm text-muted-foreground">Geen resultaten voor je zoekopdracht</p>
                 ) : (
-                  filteredStudents.map((s) => (
-                    <button
-                      key={s.user_id}
-                      onClick={() => selectStudent(s)}
-                      className={`site-list-item w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
-                        selectedStudent?.user_id === s.user_id
-                          ? "bg-primary text-primary-foreground"
-                          : "hover:bg-muted"
-                      }`}
-                    >
-                      <span className="font-medium">
-                        {s.first_name || s.last_name
-                          ? `${s.first_name} ${s.last_name}`.trim()
-                          : s.email}
-                      </span>
-                      {(s.first_name || s.last_name) && (
-                        <span className="block text-xs opacity-70">{s.email}</span>
-                      )}
-                      <span className="block text-xs opacity-70">
-                        Laatste login: {formatLastLogin(s.last_login_at)}
-                      </span>
-                    </button>
-                  ))
+                  <>
+                    {newStudents.length > 0 && (
+                      <div className="mb-3 rounded-lg border border-primary/20 bg-primary/5 p-2 space-y-1">
+                        <h3 className="px-1 text-xs font-semibold uppercase tracking-wide text-primary">
+                          Nieuwe leerlingen ({newStudents.length})
+                        </h3>
+                        {newStudents.map(renderStudentRow)}
+                      </div>
+                    )}
+                    {newStudents.length > 0 && otherStudents.length > 0 && (
+                      <h3 className="px-1 pt-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                        Alle leerlingen
+                      </h3>
+                    )}
+                    {otherStudents.map(renderStudentRow)}
+                  </>
                 )}
               </CardContent>
             </Card>
