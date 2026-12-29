@@ -33,7 +33,7 @@ import ModuleDurationChart from "@/components/ModuleDurationChart";
 import CombinedQuestionChart from "@/components/CombinedQuestionChart";
 import { formatModuleDuration, getModuleDuration } from "@/lib/module-duration";
 import { splitNewStudents } from "@/lib/new-students";
-import { sortByNewestCreated } from "@/lib/domain-order";
+import { sortByLatestAttempt } from "@/lib/domain-order";
 
 interface Student {
   user_id: string;
@@ -178,7 +178,10 @@ const AdminStudents = () => {
     return "Resultaat beschikbaar";
   };
 
-  const newestFirstDomains = useMemo(() => sortByNewestCreated(domains), [domains]);
+  const newestFirstDomains = useMemo(
+    () => sortByLatestAttempt(domains, domainResults),
+    [domains, domainResults]
+  );
 
   const studentDomainOverview = useMemo(() => {
     return newestFirstDomains
