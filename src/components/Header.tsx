@@ -16,7 +16,7 @@ const Header = ({ compact = false }: HeaderProps) => {
   return <header className="bg-primary text-primary-foreground">
       <div className={`container mx-auto px-4 ${compact ? "py-1.5" : "py-2.5"}`}>
         <div className="flex items-center justify-between">
-          <Link to="/" className="flex items-center space-x-3">
+          <Link to="/" className="site-no-hover flex items-center space-x-3">
             <img
               src={logoBrain}
               alt="Rekenslim.nl logo"

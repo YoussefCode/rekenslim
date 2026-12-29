@@ -290,15 +290,15 @@ All colors MUST be HSL.
 /* A single hover treatment across the website; uploaded iframe documents stay untouched. */
 @layer utilities {
   @media (hover: hover) and (pointer: fine) {
-    :is(button, a[href], [role="button"], [role="tab"], [role="menuitem"], .cursor-pointer, .site-hover-card):not(:disabled):not([aria-disabled="true"]):not(.cursor-text):not(.site-list-item):hover,
-    :is(button, a[href], [role="button"], .cursor-pointer):not(:disabled):not([aria-disabled="true"]):not(.cursor-text):not(.site-list-item):hover > .bg-card {
+    :is(button, a[href], [role="button"], [role="tab"], [role="menuitem"], .cursor-pointer, .site-hover-card):not(:disabled):not([aria-disabled="true"]):not(.cursor-text):not(.site-list-item):not(.site-no-hover):hover,
+    :is(button, a[href], [role="button"], .cursor-pointer):not(:disabled):not([aria-disabled="true"]):not(.cursor-text):not(.site-list-item):not(.site-no-hover):hover > .bg-card {
       background-color: hsl(var(--card-accent)) !important;
       background-image: none !important;
       color: hsl(var(--hover-foreground)) !important;
       border-color: hsl(var(--card-accent)) !important;
     }
 
-    :is(button, a[href], [role="button"], [role="tab"], [role="menuitem"], .cursor-pointer, .site-hover-card):not(:disabled):not([aria-disabled="true"]):not(.cursor-text):not(.site-list-item):hover :is(span, p, h2, h3, svg) {
+    :is(button, a[href], [role="button"], [role="tab"], [role="menuitem"], .cursor-pointer, .site-hover-card):not(:disabled):not([aria-disabled="true"]):not(.cursor-text):not(.site-list-item):not(.site-no-hover):hover :is(span, p, h2, h3, svg) {
       color: hsl(var(--hover-foreground)) !important;
     }
 
@@ -311,15 +311,15 @@ All colors MUST be HSL.
       color: hsl(var(--primary-foreground)) !important;
     }
 
-    /* Cards change color, but their actual action buttons remain blue. */
-    .site-card:hover :is(button, a[href], [role="button"]):not(:disabled):not([aria-disabled="true"]):not(.cursor-text):not(.site-list-item) {
+    /* Cards change color, but only the action button actually under the pointer turns blue. */
+    .site-card:hover :is(button, a[href], [role="button"]):not(:disabled):not([aria-disabled="true"]):not(.cursor-text):not(.site-list-item):hover {
       background-color: hsl(var(--primary)) !important;
       background-image: none !important;
       border-color: hsl(var(--primary)) !important;
       color: hsl(var(--primary-foreground)) !important;
     }
 
-    .site-card:hover :is(button, a[href], [role="button"]):not(:disabled):not([aria-disabled="true"]):not(.cursor-text):not(.site-list-item) :is(span, p, h2, h3, svg) {
+    .site-card:hover :is(button, a[href], [role="button"]):not(:disabled):not([aria-disabled="true"]):not(.cursor-text):not(.site-list-item):hover :is(span, p, h2, h3, svg) {
       color: hsl(var(--primary-foreground)) !important;
     }
 

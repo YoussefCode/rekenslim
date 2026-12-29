@@ -28,7 +28,10 @@
 - [x] Voorpagina teruggezet naar de versie van gister (6 december): blauwe header, geen foto-banner, domeinteugels terug
 - [x] Nieuwe ontvanger info@rekenslim.nl toegevoegd aan alle resultaatmails, gecontroleerd met een testinzending
 - [x] Nieuw Resend-account gekoppeld: sleutel werkt, vangnet naar info@rekenslim.nl via de Resend-testafzender
-- [ ] Domein rekenslim.nl verifiëren bij Resend, dan gaan de mails rechtstreeks naar info@rekenslim.nl
+- [x] Domein rekenslim.nl geverifieerd bij Resend: mails gaan rechtstreeks naar testuitslagen@rekenslim.nl en info@rekenslim.nl
+
+- [x] Hover binnen een kaart alleen op de aangewezen knop; inlogpagina gecontroleerd
+- [x] Logo in de header wordt niet oranje bij aanwijzen
 
 - [x] Standaard oefensets voor iedereen verwijderd uit Oefenen en de voorpagina; oude links leiden naar geüpload oefenmateriaal.
 - [x] Website Tekst-tabblad met zoeken, paginafilter, opslaan en standaardtekst terugzetten; geüploade HTML-inhoud blijft ongewijzigd.
