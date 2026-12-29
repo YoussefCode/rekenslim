@@ -1,5 +1,7 @@
 import WebsiteTextEditor from "@/components/WebsiteTextEditor";
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import PageBar from '@/components/PageBar';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -7,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { Trash2, Edit, Plus, FileText, BarChart3, Users, Home, School } from 'lucide-react';
+import { Trash2, Edit, Plus, FileText, BarChart3, Users, School } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -48,6 +50,7 @@ interface QuizResult {
   }>;
 }
 const Admin = () => {
+  const navigate = useNavigate();
   const [questions, setQuestions] = useState<Question[]>([]);
   const [content, setContent] = useState<Content[]>([]);
   const [results, setResults] = useState<QuizResult[]>([]);
@@ -274,32 +277,24 @@ const Admin = () => {
         <div>Laden...</div>
       </div>;
   }
-  return <div className="min-h-screen bg-gradient-to-br from-primary/5 to-secondary/5 p-4">
-      <div className="max-w-4xl mx-auto">
-        <div className="flex justify-between items-center mb-6">
-          <div>
-            <h1 className="text-3xl font-bold">Admin Beheer</h1>
-            <p className="text-muted-foreground">Beheer quiz vragen en website content</p>
-          </div>
-          <div className="flex gap-2">
-            <Button onClick={() => window.location.hash = '#/'} variant="outline">
-              <Home className="w-4 h-4 mr-2" />
-              Terug naar Home
-            </Button>
-            <Button onClick={() => window.location.hash = '#/admin/oefenvragen'} variant="outline">
-              <FileText className="w-4 h-4 mr-2" />
+  const barButton = "text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground";
+  return <div className="min-h-screen flex flex-col bg-gradient-to-br from-primary/5 to-secondary/5">
+      <PageBar title="Admin Beheer" actions={<>
+            <Button size="sm" variant="ghost" className={barButton} onClick={() => navigate('/admin/oefenvragen')}>
+              <FileText className="w-4 h-4 mr-1" />
               Oefenvragen
             </Button>
-            <Button onClick={() => window.location.hash = '#/admin/leerlingen'} variant="default">
-              <Users className="w-4 h-4 mr-2" />
+            <Button size="sm" variant="ghost" className={barButton} onClick={() => navigate('/admin/leerlingen')}>
+              <Users className="w-4 h-4 mr-1" />
               Leerling Beheer
             </Button>
-            <Button onClick={() => window.location.hash = '#/admin/klassen'} variant="outline">
-              <School className="w-4 h-4 mr-2" />
+            <Button size="sm" variant="ghost" className={barButton} onClick={() => navigate('/admin/klassen')}>
+              <School className="w-4 h-4 mr-1" />
               Klassen Beheer
             </Button>
-          </div>
-        </div>
+          </>} />
+      <div className="max-w-4xl w-full mx-auto p-4">
+        <p className="text-muted-foreground mb-4">Beheer quiz vragen en website content</p>
 
         <Tabs defaultValue="questions" className="w-full">
           <TabsList className="grid w-full grid-cols-3">
